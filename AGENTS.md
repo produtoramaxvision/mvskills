@@ -6,13 +6,17 @@ serves it. Design: `.maxvision/specs/2026-11-06-mvskills-design.md`. Plan:
 
 ## Commands
 
-- `corepack pnpm install` (pnpm is pinned by `packageManager`; Node >= 24)
+- `pnpm dlx pnpm@10.33.2 install` (pnpm is pinned by `packageManager`; Node 24
+  or >= 26, see `.nvmrc`). Corepack is not installed on this machine;
+  alternative: `npm i -g corepack`, then `corepack pnpm install`.
 - `pnpm test` (vitest)
 - `pnpm typecheck` (`tsc --noEmit`, TypeScript 7)
-- `pnpm build` (esbuild bundle to `runtime/mvskills-mcp.mjs`)
-- `pnpm check:dist` (rebuild, then fail if the committed bundle differs)
+- `pnpm build` (esbuild bundle to `runtime/mvskills-mcp.mjs`; available after
+  Tasks 3-4)
+- `pnpm check:dist` (rebuild, then fail if the bundle is untracked, missing or
+  differs from the committed one; available after Tasks 3-4)
 - `pnpm sync` (registry to pinned catalog and report; needs network and a
-  `gh` token; never commits)
+  `gh` token; never commits; available after Tasks 3-4)
 
 ## Layout
 
@@ -29,8 +33,8 @@ serves it. Design: `.maxvision/specs/2026-11-06-mvskills-design.md`. Plan:
   `pnpm build`; commit the rebuilt bundle (`pnpm check:dist` must pass).
 - Every skill stays in the catalog (owner decision). The scan only normalizes
   and flags.
-- The server has no network access and no writes. It reads only files listed
-  in the manifest.
+- The server has no network access and no writes. It reads only `manifest.json`
+  and the files it lists, under `catalog/`.
 - Line endings are LF (`.gitattributes`).
 
 ## Git
