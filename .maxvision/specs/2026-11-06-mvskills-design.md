@@ -112,8 +112,20 @@ and 4 off GitHub):
   and the extras from there. The record gets `upstream: "removed"`,
   `source.commit` = that parent, and `removedIn` = the deleting commit sha.
   When the history has no such commit, the record stays `missing`.
-- Off GitHub: when `rawUrl` is an https URL on another host that answers 200
-  with text (danny.md, shiftnudge.com), store a snapshot. There is no commit:
+- Moved upstream (review of the extension: 8 of the 34 are renames, e.g.
+  raphaelsalaja/skill to `archive/`, jakubkrehel technical-drawing to
+  teardown): when the last-touch commit's file list shows the path as
+  `renamed` (`previous_filename`, paginated: big commits exceed 300 files),
+  follow it to the new path at the pinned head. The record gets
+  `upstream: "moved"` and `movedFrom` (the registry's path), with
+  `source.path`/`source.file` pointing at the new location; the notice reads
+  `[mvskills] Moved upstream from <movedFrom>.`
+- Off GitHub: when `rawUrl` is an https URL whose host is in the committed
+  allowlist `upstream/external-hosts.json` (today `www.danny.md`,
+  `shiftnudge.com`; adding a host is a reviewed PR) and it answers 200 with
+  `text/markdown` or `text/plain`, store a snapshot. Any other host is
+  `missing` with the reason, without a request (no SSRF from the operator's
+  machine). There is no commit:
   the record gets `upstream: "external"`, `source: {url, fetchedAt}` instead of
   repo/commit/path/file, the same normalize/scan/hash, and `license:
   "NOASSERTION"`. The same strict name rules apply; only https, no redirects to
@@ -123,6 +135,9 @@ and 4 off GitHub):
   <removedIn 7>.` or `[mvskills] Snapshot of <host> taken <fetchedAt date>; not
   pinned to a commit.` (before the flags notice, if any). `list_skills` shows
   `upstream` for these records.
+- A change of `upstream` (a skill newly removed or moved) counts as `changed`
+  and the report lists it on its own line ("newly removed upstream in <sha>",
+  "newly moved from <path>"), not only in the cumulative sections.
 - The distributed build treats `external` records as not redistributable
   (license unknown); the desktop on-demand install fetches `source.url` and
   installs only when every sha256 matches.
