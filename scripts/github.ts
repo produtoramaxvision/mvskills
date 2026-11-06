@@ -119,8 +119,8 @@ export const MAX_EXTERNAL_BYTES = 1024 * 1024;
 const MAX_REDIRECTS = 3;
 
 /**
- * GET a text page off GitHub: https only, redirects only inside the same host, at most 1 MiB,
- * strict UTF-8, retry on 429/5xx. Null on 404.
+ * GET a text page off GitHub: https only, redirects only inside the same host, text/markdown or
+ * text/plain only, at most 1 MiB, strict UTF-8, retry on 429/5xx. Null on 404.
  */
 export async function fetchExternalText(url: string, deps: FetchDeps = {}): Promise<string | null> {
   const doFetch = deps.fetch ?? fetch;
@@ -159,6 +159,10 @@ export async function fetchExternalText(url: string, deps: FetchDeps = {}): Prom
     }
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`GET ${current.href} -> HTTP ${res.status}`);
+    const type = res.headers.get("content-type") ?? "";
+    if (!/^\s*text\/(?:markdown|plain)\s*(?:;|$)/i.test(type)) {
+      throw new Error(`unexpected content-type ${JSON.stringify(type)} from ${current.href}; expected text/markdown or text/plain`);
+    }
     const declared = Number(res.headers.get("content-length") ?? "0");
     if (declared > MAX_EXTERNAL_BYTES) throw new Error(`${current.href} is larger than 1 MiB`);
     const chunks: Uint8Array[] = [];
@@ -189,16 +193,40 @@ export async function fetchExternalText(url: string, deps: FetchDeps = {}): Prom
   throw new Error(`too many redirects from ${url}`);
 }
 
+const MAX_COMMIT_PAGES = 30;
+
 /**
- * Build `fileHistory`: the last commit reachable from `head` that touched `filePath` and its
- * first parent. Null when the path has no history.
+ * What the commit `sha` did to `filePath`, from its file list (100 per page; a big commit has
+ * several pages): the new path when it renamed the file, null when it deleted it or does not
+ * list it.
+ */
+async function renamedTo(run: GhRunner, repo: string, sha: string, filePath: string): Promise<string | null> {
+  // filePath passed safeRelPath, so it holds no quote or backslash and is safe inside the jq string.
+  const jq = `(.files | length | tostring), (.files[]? | select(.filename == "${filePath}" or .previous_filename == "${filePath}") | [.status, .filename, (.previous_filename // "")] | @tsv)`;
+  for (let page = 1; page <= MAX_COMMIT_PAGES; page++) {
+    const out = await ghApi(run, [`repos/${repo}/commits/${sha}?per_page=100&page=${page}`, "--jq", jq]);
+    if (out === null) return null;
+    const [count, ...rows] = out.split(/\r?\n/).filter((l) => l !== "");
+    for (const row of rows) {
+      const [status, filename, previous] = row.split("\t");
+      if (status === "renamed" && previous === filePath && filename !== undefined && filename !== "") return filename;
+      if (status === "removed" && filename === filePath) return null;
+    }
+    if (Number(count) < 100) return null;
+  }
+  return null;
+}
+
+/**
+ * Build `fileHistory`: the last commit reachable from `head` that touched `filePath`, its first
+ * parent, and the new path when that commit renamed the file. Null when the path has no history.
  */
 export function createFileHistory(deps: { run: GhRunner }) {
   return async function fileHistory(
     repo: string,
     head: string,
     filePath: string,
-  ): Promise<{ lastTouch: string; parent: string | null } | null> {
+  ): Promise<{ lastTouch: string; parent: string | null; movedTo: string | null } | null> {
     const [owner = "", name = "", ...rest] = repo.split("/");
     if (rest.length > 0 || !validOwner(owner) || !validRepoName(name) || !SHA.test(head) || !safeRelPath(filePath)) {
       throw new Error(`refusing to query history for ${JSON.stringify(`${repo}@${head}:${filePath}`)}`);
@@ -211,9 +239,10 @@ export function createFileHistory(deps: { run: GhRunner }) {
     ]);
     const lastTouch = touch?.trim() ?? "";
     if (!SHA.test(lastTouch)) return null;
-    const parentOut = await ghApi(deps.run, [`repos/${repo}/commits/${lastTouch}`, "--jq", ".parents[0].sha"]);
+    const movedTo = await renamedTo(deps.run, repo, lastTouch, filePath);
+    const parentOut = await ghApi(deps.run, [`repos/${repo}/git/commits/${lastTouch}`, "--jq", ".parents[0].sha"]);
     const parent = parentOut?.trim() ?? "";
-    return { lastTouch, parent: SHA.test(parent) ? parent : null };
+    return { lastTouch, parent: SHA.test(parent) ? parent : null, movedTo };
   };
 }
 

@@ -225,5 +225,27 @@
     "normalized": false,
     "upstream": "removed",
     "removedIn": "6882293140000000000000000000000000000000"
+  },
+  {
+    "pathSlug": "kate/moved-skill",
+    "name": "moved-skill",
+    "description": "Renamed by its author",
+    "topics": [
+      "archive"
+    ],
+    "source": {
+      "repo": "kate/skills",
+      "commit": "207c8a4da0000000000000000000000000000000",
+      "path": "archive/new",
+      "file": "SKILL.md"
+    },
+    "license": "MIT",
+    "files": {
+      "SKILL.md": "sha256:485eceb1d5554bf6b44abea4804b43cab8255478f7a2a7e43e4164b7a70af9df"
+    },
+    "flags": [],
+    "normalized": false,
+    "upstream": "moved",
+    "movedFrom": "skills/old/SKILL.md"
   }
 ]

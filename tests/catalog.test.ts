@@ -134,6 +134,11 @@ describe("path guards (every hash below is correct, so only the guards can refus
       [rec("evil/rm3", {}, { removedIn: "abcdef1" }), /record 0 \(evil\/rm3\).*removedIn/],
       [rec("evil/ext", {}, { upstream: "external" }), /record 0 \(evil\/ext\).*source\.url/],
       [rec("evil/ext2", {}, { upstream: "external", source: { url: "http://x.io/a", fetchedAt: "2026-11-06T00:00:00Z" } }), /record 0 \(evil\/ext2\).*https/],
+      [rec("evil/mv", {}, { upstream: "moved" }), /record 0 \(evil\/mv\).*movedFrom/],
+      [rec("evil/mv2", {}, { upstream: "moved", movedFrom: "../x/SKILL.md" }), /record 0 \(evil\/mv2\).*movedFrom/],
+      [rec("evil/mv3", {}, { movedFrom: "a/SKILL.md" }), /record 0 \(evil\/mv3\).*movedFrom/],
+      [rec("evil/ext4", {}, { upstream: "external", source: { url: "https://[::1", fetchedAt: "2026-11-06T00:00:00Z" } }), /record 0 \(evil\/ext4\).*valid https URL/],
+      [rec("evil/ext5", {}, { upstream: "external", source: { url: "https://a%zz", fetchedAt: "2026-11-06T00:00:00Z" } }), /record 0 \(evil\/ext5\).*valid https URL/],
       [rec("evil/ext3", {}, { upstream: "external", source: { url: "https://x.io/a", fetchedAt: "yesterday" } }), /record 0 \(evil\/ext3\).*ISO/],
     ];
     for (const [r, re] of hostile) {

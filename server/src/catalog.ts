@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { lstat, readFile } from "node:fs/promises";
 import path from "node:path";
-import { assertNoLinks, insideDir, unsafeName, unsafeSlug } from "../../scripts/paths.js";
+import { assertNoLinks, insideDir, safeRelPath, unsafeName, unsafeSlug } from "../../scripts/paths.js";
 import type { ManifestEntry } from "../../scripts/sync.js";
 
 export type Catalog = {
@@ -19,7 +19,7 @@ export type SkillSummary = {
   license: string;
   flags: string[];
   /** Present only for archived ("removed") and snapshot ("external") records. */
-  upstream?: "removed" | "external";
+  upstream?: "removed" | "moved" | "external";
 };
 
 export type Resolved = { ok: true; record: ManifestEntry } | { ok: false; error: string };
@@ -46,15 +46,23 @@ function validateRecord(item: unknown, index: number): ManifestEntry {
   for (const k of ["name", "description", "license"] as const) if (!isStr(r[k])) throw bad(`${k} is not a string`);
   if (!isStrArray(r.topics)) throw bad("topics is not an array of strings");
   if (!isStrArray(r.flags)) throw bad("flags is not an array of strings");
-  if (r.upstream !== undefined && r.upstream !== "removed" && r.upstream !== "external") throw bad("unknown upstream");
+  if (r.upstream !== undefined && !["removed", "moved", "external"].includes(r.upstream as string)) throw bad("unknown upstream");
   const src = r.source as Record<string, unknown> | null;
   if (r.upstream === "external") {
     if (!src || typeof src !== "object" || !isStr(src.url) || !isStr(src.fetchedAt)) {
       throw bad("source.url and source.fetchedAt must be strings");
     }
-    if (!/^https:\/\/[^\s/]+(?:\/\S*)?$/.test(src.url)) throw bad("source.url must be an https URL");
+    let parsedUrl: URL | null = null;
+    try {
+      parsedUrl = new URL(src.url);
+    } catch {
+      parsedUrl = null;
+    }
+    if (parsedUrl === null || parsedUrl.protocol !== "https:" || parsedUrl.hostname === "") {
+      throw bad("source.url must be a valid https URL");
+    }
     if (!/^\d{4}-\d{2}-\d{2}T/.test(src.fetchedAt)) throw bad("source.fetchedAt must be an ISO timestamp");
-    if (r.removedIn !== undefined) throw bad("removedIn is only for removed records");
+    if (r.removedIn !== undefined || r.movedFrom !== undefined) throw bad("removedIn and movedFrom are not for external records");
   } else {
     if (!src || typeof src !== "object" || !["repo", "commit", "path", "file"].every((k) => isStr(src[k]))) {
       throw bad("source.repo, commit, path and file must be strings");
@@ -63,6 +71,11 @@ function validateRecord(item: unknown, index: number): ManifestEntry {
       if (!isStr(r.removedIn) || !/^[0-9a-f]{7,40}$/.test(r.removedIn)) throw bad("removedIn must be a commit sha");
     } else if (r.removedIn !== undefined) {
       throw bad("removedIn is only for removed records");
+    }
+    if (r.upstream === "moved") {
+      if (!isStr(r.movedFrom) || !safeRelPath(r.movedFrom)) throw bad("movedFrom must be a safe relative path");
+    } else if (r.movedFrom !== undefined) {
+      throw bad("movedFrom is only for moved records");
     }
   }
   const files = r.files as Record<string, unknown> | null;
@@ -213,6 +226,7 @@ export function flagNotice(r: ManifestEntry): string | null {
 /** One line for an archived or snapshot record; null for a plain pinned one. */
 export function upstreamNotice(r: ManifestEntry): string | null {
   if (r.upstream === "removed") return `[mvskills] Archived copy: removed upstream in ${r.removedIn.slice(0, 7)}.`;
+  if (r.upstream === "moved") return `[mvskills] Moved upstream from ${r.movedFrom}.`;
   if (r.upstream === "external") {
     return `[mvskills] Snapshot of ${new URL(r.source.url).host} taken ${r.source.fetchedAt.slice(0, 10)}; not pinned to a commit.`;
   }

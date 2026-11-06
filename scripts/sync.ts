@@ -41,14 +41,17 @@ export type ExternalSource = { url: string; fetchedAt: string };
 /**
  * One manifest record. `upstream` tells how the text was obtained when it is not the plain
  * "pinned at a commit of the branch head" case: "removed" = the author deleted the file, the copy
- * is pinned at the parent of the deleting commit (`removedIn`); "external" = a snapshot of a URL
+ * is pinned at the parent of the deleting commit (`removedIn`); "moved" = the author renamed the
+ * file, `source.path`/`source.file` are the new location and `movedFrom` the registry's path;
+ * "external" = a snapshot of a URL
  * off GitHub (no commit).
  */
 export type ManifestEntry = ManifestCommon &
   (
-    | { upstream?: undefined; removedIn?: undefined; source: GithubSource }
-    | { upstream: "removed"; removedIn: string; source: GithubSource }
-    | { upstream: "external"; removedIn?: undefined; source: ExternalSource }
+    | { upstream?: undefined; removedIn?: undefined; movedFrom?: undefined; source: GithubSource }
+    | { upstream: "removed"; removedIn: string; movedFrom?: undefined; source: GithubSource }
+    | { upstream: "moved"; movedFrom: string; removedIn?: undefined; source: GithubSource }
+    | { upstream: "external"; removedIn?: undefined; movedFrom?: undefined; source: ExternalSource }
   );
 
 /** The revision a record is pinned to: the commit, or the snapshot URL. */
@@ -81,11 +84,17 @@ export type SyncOptions = {
   fetchText(url: string): Promise<string | null>;
   repoInfo(repo: string, branch: string): Promise<RepoInfo | null>;
   /**
-   * Last commit reachable from `head` that touched `filePath`, and its first parent. Null when the
-   * path has no history. Without it, a skill whose file was deleted upstream stays `missing`.
+   * Last commit reachable from `head` that touched `filePath`, its first parent, and the new path
+   * when that commit renamed the file. Null when the path has no history. Without it, a skill whose file was deleted upstream stays `missing`.
    */
-  fileHistory?(repo: string, head: string, filePath: string): Promise<{ lastTouch: string; parent: string | null } | null>;
-  /** Fetch an off-GitHub https URL: same host redirects only, 1 MiB cap. Defaults to `fetchText`. */
+  fileHistory?(
+    repo: string,
+    head: string,
+    filePath: string,
+  ): Promise<{ lastTouch: string; parent: string | null; movedTo?: string | null } | null>;
+  /** Hosts allowed for external snapshots. Defaults to `upstream/external-hosts.json` (none if absent). */
+  externalHosts?: string[];
+  /** Fetch an off-GitHub https URL: same host redirects only, 1 MiB cap, text/markdown or text/plain. */
   fetchExternal?(url: string): Promise<string | null>;
   now?: () => Date;
   today: string;
@@ -200,8 +209,8 @@ function matchSource(url: string, re: RegExp): Source | null {
   return { repo: `${owner}/${repo}`, branch, dir: cut < 0 ? "" : rest.slice(0, cut), file: rest.slice(cut + 1) };
 }
 
-/** https URL on a real host name: no credentials, no port, no IP literal, not a single label. */
-function externalUrl(raw: string): string | { reason: string } {
+/** https URL whose host is exactly (case-insensitive, no trailing dot) in the allowlist; no credentials or port. */
+function externalUrl(raw: string, hosts: ReadonlySet<string>): string | { reason: string } {
   let u: URL;
   try {
     u = new URL(raw);
@@ -209,11 +218,24 @@ function externalUrl(raw: string): string | { reason: string } {
     return { reason: `source is not a URL (rawUrl ${raw || "(none)"})` };
   }
   if (u.protocol !== "https:") return { reason: `external source must use https: ${raw}` };
-  const host = u.hostname;
-  if (u.username !== "" || u.password !== "" || u.port !== "" || !/^[a-z0-9.-]+$/i.test(host) || !host.includes(".") || /^[\d.]+$/.test(host)) {
-    return { reason: `external source host is not allowed: ${raw}` };
+  if (u.username !== "" || u.password !== "" || u.port !== "") {
+    return { reason: `external source host is not allowed (credentials or port): ${raw}` };
+  }
+  if (!hosts.has(u.hostname.toLowerCase())) {
+    return { reason: `external host ${u.hostname} is not in upstream/external-hosts.json; no request made` };
   }
   return u.href;
+}
+
+/** Validate the allowlist: lower-case host names, no trailing dot, no wildcard, no IP literal. */
+function parseHosts(value: unknown): Set<string> {
+  if (!isStrings(value)) throw new Error("upstream/external-hosts.json must be an array of host names");
+  for (const h of value) {
+    if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(h) || /^[\d.]+$/.test(h)) {
+      throw new Error(`upstream/external-hosts.json: ${JSON.stringify(h)} is not a lower-case host name`);
+    }
+  }
+  return new Set(value);
 }
 
 /**
@@ -221,7 +243,7 @@ function externalUrl(raw: string): string | { reason: string } {
  * validate). Any other rawUrl falls back to the githubUrl blob URL; without one, an https rawUrl
  * on another host is an external snapshot.
  */
-function parseSource(entry: Entry): { src: Source } | { external: string } | { reason: string } {
+function parseSource(entry: Entry, hosts: ReadonlySet<string>): { src: Source } | { external: string } | { reason: string } {
   if (entry.rawUrl.startsWith("https://raw.githubusercontent.com/")) {
     const src = matchSource(entry.rawUrl, RAW_URL);
     return src === null
@@ -233,7 +255,7 @@ function parseSource(entry: Entry): { src: Source } | { external: string } | { r
   if (entry.rawUrl === "") {
     return { reason: `source is not a GitHub .md file URL (rawUrl (none), githubUrl ${entry.githubUrl || "(none)"})` };
   }
-  const ext = externalUrl(entry.rawUrl);
+  const ext = externalUrl(entry.rawUrl, hosts);
   return typeof ext === "string" ? { external: ext } : ext;
 }
 
@@ -301,6 +323,11 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
     await assertNoLinks(root, parts);
   }
 
+  const externalHosts =
+    opts.externalHosts === undefined
+      ? parseHosts((await readJson(path.join(root, "upstream", "external-hosts.json"))) ?? [])
+      : parseHosts(opts.externalHosts);
+
   // 1. Registry. Unreadable -> throw.
   const registryText = await opts.fetchText(opts.registryUrl);
   if (registryText === null) throw new Error(`registry not found: ${opts.registryUrl}`);
@@ -348,7 +375,7 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
     }
     return p;
   };
-  const fetchExternal = opts.fetchExternal ?? opts.fetchText;
+  const fetchExternal = opts.fetchExternal;
   const now = opts.now ?? ((): Date => new Date());
   const download = async (
     url: string,
@@ -413,7 +440,7 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
       description: entry.description,
       topics: entry.topics,
     };
-    const parsedSource = parseSource(entry);
+    const parsedSource = parseSource(entry, externalHosts);
     const src = "src" in parsedSource ? parsedSource.src : null;
     const repo = src?.repo ?? entry.fallbackRepo;
     let info: RepoInfo | null = null;
@@ -472,6 +499,7 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
       if ("external" in parsedSource) {
         const url = parsedSource.external;
         if (entry.files.length > 0) return failed("external sources with extra files are not supported");
+        if (fetchExternal === undefined) return failed("no fetchExternal function was provided for external sources");
         const got = await download(url, fetchExternal);
         if ("error" in got) return failed(got.error, got.infra);
         if (Buffer.byteLength(got.text, "utf8") > MAX_EXTERNAL_BYTES) return failed(`larger than 1 MiB: ${url}`);
@@ -506,29 +534,48 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
         );
       }
 
-      const rel = src.dir === "" ? "" : `${src.dir}/`;
-      const urlAt = (commit: string, file: string): string => `${RAW}/${src.repo}/${commit}/${rel}${file}`;
+      let dir = src.dir;
+      let mainFile = src.file;
+      const relOf = (d: string): string => (d === "" ? "" : `${d}/`);
+      const urlAt = (commit: string, file: string): string => `${RAW}/${src.repo}/${commit}/${relOf(dir)}${file}`;
+      const registryPath = `${relOf(src.dir)}${src.file}`;
       let commit = info.commit;
       let removedIn: string | undefined;
-      let main = await download(urlAt(commit, src.file));
+      let movedFrom: string | undefined;
+      let main = await download(urlAt(commit, mainFile));
       if ("error" in main && !main.infra && opts.fileHistory !== undefined) {
-        // Deleted upstream? Pin the parent of the commit that deleted the file.
+        // Gone from the branch head. Renamed (follow it) or deleted (pin the parent of the deleting commit)?
         let h: Awaited<ReturnType<NonNullable<SyncOptions["fileHistory"]>>>;
         try {
-          h = await opts.fileHistory(src.repo, info.commit, `${rel}${src.file}`);
+          h = await opts.fileHistory(src.repo, info.commit, registryPath);
         } catch (err) {
           return failed(`${main.error} (history lookup failed: ${msg(err)})`, true);
         }
-        if (h === null || h.parent === null) return failed(`${main.error} (no history for the file)`);
-        const atTouch = await download(urlAt(h.lastTouch, src.file));
-        if (!("error" in atTouch)) {
-          return failed(`${main.error} (the last commit touching it, ${h.lastTouch.slice(0, 7)}, still has the file: not a deletion)`);
+        if (h === null) return failed(`${main.error} (no history for the file)`);
+        if (h.movedTo !== undefined && h.movedTo !== null) {
+          if (!safeRelPath(h.movedTo) || !/\.md$/i.test(h.movedTo)) {
+            return failed(`${main.error} (renamed in ${h.lastTouch.slice(0, 7)} to an unsupported path ${JSON.stringify(h.movedTo)})`);
+          }
+          const cut = h.movedTo.lastIndexOf("/");
+          dir = cut < 0 ? "" : h.movedTo.slice(0, cut);
+          mainFile = h.movedTo.slice(cut + 1);
+          movedFrom = registryPath;
+          main = await download(urlAt(commit, mainFile));
+          if ("error" in main) {
+            return failed(`${main.error} (renamed to ${h.movedTo} in ${h.lastTouch.slice(0, 7)} but not found at the branch head)`, main.infra);
+          }
+        } else {
+          if (h.parent === null) return failed(`${main.error} (no history for the file)`);
+          const atTouch = await download(urlAt(h.lastTouch, mainFile));
+          if (!("error" in atTouch)) {
+            return failed(`${main.error} (the last commit touching it, ${h.lastTouch.slice(0, 7)}, still has the file: not a deletion)`);
+          }
+          if (atTouch.infra) return failed(atTouch.error, true);
+          commit = h.parent;
+          removedIn = h.lastTouch;
+          main = await download(urlAt(commit, mainFile));
+          if ("error" in main) return failed(`${main.error} (parent ${commit.slice(0, 7)} of the deleting commit)`, main.infra);
         }
-        if (atTouch.infra) return failed(atTouch.error, true);
-        commit = h.parent;
-        removedIn = h.lastTouch;
-        main = await download(urlAt(commit, src.file));
-        if ("error" in main) return failed(`${main.error} (parent ${commit.slice(0, 7)} of the deleting commit)`, main.infra);
       }
       if ("error" in main) return failed(main.error, main.infra);
 
@@ -548,9 +595,14 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
         flags: pub.flags,
         normalized: pub.normalized,
       };
-      const source = { repo: src.repo, commit, path: src.dir, file: src.file };
+      const source = { repo: src.repo, commit, path: dir, file: mainFile };
       return {
-        record: removedIn === undefined ? { ...common, source } : { ...common, upstream: "removed", removedIn, source },
+        record:
+          removedIn !== undefined
+            ? { ...common, upstream: "removed", removedIn, source }
+            : movedFrom !== undefined
+              ? { ...common, upstream: "moved", movedFrom, source }
+              : { ...common, source },
         repo,
         info,
         fresh: true,
@@ -616,12 +668,15 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
       report.added.push(rec.pathSlug);
     } else if (
       JSON.stringify(prev.files) !== JSON.stringify(rec.files) ||
-      revisionOf(prev) !== revisionOf(rec)
+      revisionOf(prev) !== revisionOf(rec) ||
+      upstreamChange(prev, rec) !== null
     ) {
       report.changed.push(rec.pathSlug);
       details.set(
         `changed:${rec.pathSlug}`,
-        `${revLabel(prev)} -> ${revLabel(rec)}, ${diffSummary(prev.files, rec.files)}`,
+        [`${revLabel(prev)} -> ${revLabel(rec)}`, diffSummary(prev.files, rec.files), upstreamChange(prev, rec)]
+          .filter((x): x is string => x !== null)
+          .join(", "),
       );
     } else if (prev.status === "stale") {
       recovered.push(rec.pathSlug);
@@ -690,6 +745,15 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
   await writeAtomic(root, ["reports", `${today}-sync.md`], renderReport(today, sorted, report, details, recovered));
   await writeAtomic(root, ["upstream", "registry.json"], registryText);
   return report;
+}
+
+/** What changed in how the text is obtained (newly removed or moved upstream...), or null. */
+function upstreamChange(prev: ManifestEntry, rec: ManifestEntry): string | null {
+  if (prev.upstream === rec.upstream && prev.removedIn === rec.removedIn && prev.movedFrom === rec.movedFrom) return null;
+  if (rec.upstream === "removed") return `newly removed upstream in ${rec.removedIn.slice(0, 7)}`;
+  if (rec.upstream === "moved") return `newly moved from ${rec.movedFrom}`;
+  if (rec.upstream === "external") return "newly an external snapshot";
+  return `no longer ${prev.upstream ?? "special"} upstream`;
 }
 
 const revLabel = (r: ManifestEntry): string =>
@@ -763,6 +827,15 @@ function renderReport(
     (s) => {
       const r = archived.find((x) => x.pathSlug === s);
       return r === undefined ? "" : `${r.source.repo} pinned at ${r.source.commit.slice(0, 7)}, deleted in ${r.removedIn.slice(0, 7)}`;
+    },
+  );
+  const moved = records.filter((r): r is Extract<ManifestEntry, { upstream: "moved" }> => r.upstream === "moved");
+  section(
+    "moved upstream",
+    moved.map((r) => r.pathSlug),
+    (s) => {
+      const r = moved.find((x) => x.pathSlug === s);
+      return r === undefined ? "" : `${r.source.repo}: ${r.movedFrom} -> ${r.source.path === "" ? "" : `${r.source.path}/`}${r.source.file}`;
     },
   );
   const external = records.filter((r): r is Extract<ManifestEntry, { upstream: "external" }> => r.upstream === "external");

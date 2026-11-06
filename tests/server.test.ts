@@ -115,10 +115,10 @@ describe("list_skills", () => {
     const two = await list({ limit: 2 });
     expect(two.skills).toHaveLength(2);
     expect(two.count).toBe(2);
-    expect(two.total).toBe(9);
+    expect(two.total).toBe(10);
     expect(two.truncated).toBe(true);
     const all = await list();
-    expect(all).toMatchObject({ count: 9, total: 9, truncated: false });
+    expect(all).toMatchObject({ count: 10, total: 10, truncated: false });
     expect((await list({ limit: 200 })).count).toBeGreaterThan(0);
     const r = await call("list_skills", { limit: 201 });
     expect(r.isError).toBe(true);
@@ -179,6 +179,11 @@ describe("get_skill", () => {
     );
   });
 
+  it("moved record starts with the moved-from notice", async () => {
+    const r = await call("get_skill", { name: "kate/moved-skill" });
+    expect(textOf(r)).toBe("[mvskills] Moved upstream from skills/old/SKILL.md.\n\n# Moved\n");
+  });
+
   it("the archive notice comes before the flags notice", async () => {
     const r = await call("get_skill", { name: "judy/archived-risky" });
     const lines = textOf(r).split("\n");
@@ -193,6 +198,7 @@ describe("get_skill", () => {
     expect(by["heidi/archived-skill"]).toBe("removed");
     expect(by["judy/archived-risky"]).toBe("removed");
     expect(by["ivan/snapshot-skill"]).toBe("external");
+    expect(by["kate/moved-skill"]).toBe("moved");
     expect(Object.hasOwn(all.find((s) => s.pathSlug === "alice/scroll-reveal") ?? {}, "upstream")).toBe(false);
   });
 

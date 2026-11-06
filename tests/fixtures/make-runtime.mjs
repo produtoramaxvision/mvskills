@@ -139,6 +139,11 @@ add(
     flags: ["network-command"],
   },
 );
+add("kate/moved-skill", "moved-skill", "Renamed by its author", ["archive"], { "SKILL.md": "# Moved\n" }, {
+  upstream: "moved",
+  movedFrom: "skills/old/SKILL.md",
+  source: { repo: "kate/skills", commit: PARENT, path: "archive/new", file: "SKILL.md" },
+});
 add("ivan/snapshot-skill", "snapshot-skill", "A page off GitHub", ["archive"], { "SKILL.md": "# Snapshot\n" }, {
   upstream: "external",
   source: { url: "https://www.example.org/skills/snapshot/raw", fetchedAt: "2026-11-06T15:30:00.000Z" },

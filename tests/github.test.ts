@@ -243,27 +243,80 @@ describe("fetchExternalText", () => {
     expect((await fetchExternalText("https://www.danny.md/a", { fetch: async () => resp(200, exact), sleep: noSleep }))?.length).toBe(MAX_EXTERNAL_BYTES);
   });
 
+  const md = { "content-type": "text/markdown; charset=utf-8" };
+  const bytesResp = (b: Uint8Array): Response => new Response(b, { status: 200, headers: md });
+
+  it("accepts only text/markdown and text/plain; a soft-200 HTML page or no type is refused", async () => {
+    for (const type of ["text/markdown", "text/plain; charset=utf-8", "TEXT/MARKDOWN;charset=UTF-8"]) {
+      const r = new Response("ok", { status: 200, headers: { "content-type": type } });
+      expect(await fetchExternalText("https://www.danny.md/a", { fetch: async () => r, sleep: noSleep })).toBe("ok");
+    }
+    for (const type of ["text/html; charset=utf-8", "application/json", "text/plainish", ""]) {
+      const r = new Response("<html></html>", { status: 200, headers: type === "" ? {} : { "content-type": type } });
+      if (type === "") r.headers.delete("content-type");
+      await expect(fetchExternalText("https://www.danny.md/a", { fetch: async () => r, sleep: noSleep })).rejects.toThrow(/unexpected content-type/);
+    }
+  });
+
   it("retries 5xx, keeps a BOM and rejects invalid UTF-8", async () => {
-    const answers = [resp(502), resp(200, new Uint8Array([0xef, 0xbb, 0xbf, 0x68]))];
+    const answers = [resp(502), bytesResp(new Uint8Array([0xef, 0xbb, 0xbf, 0x68]))];
     expect(await fetchExternalText("https://www.danny.md/a", { fetch: async () => answers.shift()!, sleep: noSleep })).toBe("﻿h");
     await expect(
-      fetchExternalText("https://www.danny.md/a", { fetch: async () => resp(200, new Uint8Array([0xff])), sleep: noSleep }),
+      fetchExternalText("https://www.danny.md/a", { fetch: async () => bytesResp(new Uint8Array([0xff])), sleep: noSleep }),
     ).rejects.toThrow(/UTF-8/);
   });
 });
 
 describe("fileHistory", () => {
   const SHA2 = "b".repeat(40);
+  const PARENT = "c".repeat(40);
+  const touchKey = `repos/O/R/commits?sha=${SHA}&path=skills/core/SKILL.md&per_page=1`;
+  const page = (n: number): string => `repos/O/R/commits/${SHA2}?per_page=100&page=${n}`;
+  const parentKey = `repos/O/R/git/commits/${SHA2}`;
+  const P = "skills/core/SKILL.md";
 
-  it("returns the last commit touching the path and its first parent", async () => {
+  it("returns the last commit touching the path, no move for a deletion, and the parent from git/commits", async () => {
+    const gh = fakeGh({ [touchKey]: `${SHA2}\n`, [page(1)]: "2\nremoved\tskills/core/SKILL.md\t\n", [parentKey]: `${PARENT}\n` });
+    const out = await createFileHistory({ run: gh.run })("O/R", SHA, P);
+    expect(out).toEqual({ lastTouch: SHA2, parent: PARENT, movedTo: null });
+    expect(gh.calls[0]).toEqual(["api", touchKey, "--jq", ".[0].sha"]);
+    expect(gh.calls[1]?.[1]).toBe(page(1));
+    expect(gh.calls[1]?.[3]).toContain(`.filename == "${P}" or .previous_filename == "${P}"`);
+    expect(gh.calls[2]).toEqual(["api", parentKey, "--jq", ".parents[0].sha"]);
+  });
+
+  it("follows a rename to the new path, paging through a big commit", async () => {
     const gh = fakeGh({
-      [`repos/O/R/commits?sha=${SHA}&path=skills/core/SKILL.md&per_page=1`]: `${SHA2}\n`,
-      [`repos/O/R/commits/${SHA2}`]: `${"c".repeat(40)}\n`,
+      [touchKey]: SHA2,
+      [page(1)]: "100\n",
+      [page(2)]: "100\n",
+      [page(3)]: "100\nrenamed\tarchive/core/SKILL.md\tskills/core/SKILL.md\n",
+      [parentKey]: PARENT,
     });
-    const out = await createFileHistory({ run: gh.run })("O/R", SHA, "skills/core/SKILL.md");
-    expect(out).toEqual({ lastTouch: SHA2, parent: "c".repeat(40) });
-    expect(gh.calls[0]).toEqual(["api", `repos/O/R/commits?sha=${SHA}&path=skills/core/SKILL.md&per_page=1`, "--jq", ".[0].sha"]);
-    expect(gh.calls[1]).toEqual(["api", `repos/O/R/commits/${SHA2}`, "--jq", ".parents[0].sha"]);
+    const out = await createFileHistory({ run: gh.run })("O/R", SHA, P);
+    expect(out).toEqual({ lastTouch: SHA2, parent: PARENT, movedTo: "archive/core/SKILL.md" });
+    expect(gh.calls.filter((c) => c[1]?.includes("?per_page=100")).length).toBe(3);
+  });
+
+  it("finds a deletion on a late page and stops when the pages run out", async () => {
+    const pages: Record<string, string> = { [touchKey]: SHA2, [parentKey]: PARENT };
+    for (let n = 1; n <= 4; n++) pages[page(n)] = "100\n";
+    pages[page(5)] = "100\nremoved\tskills/core/SKILL.md\t\n";
+    const late = fakeGh(pages);
+    expect((await createFileHistory({ run: late.run })("O/R", SHA, P))?.movedTo).toBeNull();
+    expect(late.calls.filter((c) => c[1]?.includes("?per_page=100")).length).toBe(5);
+    const short = fakeGh({ [touchKey]: SHA2, [page(1)]: "3\n", [parentKey]: PARENT });
+    expect((await createFileHistory({ run: short.run })("O/R", SHA, P))?.movedTo).toBeNull();
+    expect(short.calls.filter((c) => c[1]?.includes("?per_page=100")).length).toBe(1);
+  });
+
+  it("ignores a rename whose destination is the path and a copy of it", async () => {
+    const gh = fakeGh({
+      [touchKey]: SHA2,
+      [page(1)]: "2\nrenamed\tskills/core/SKILL.md\told/SKILL.md\nadded\tskills/core/SKILL.md\t\n",
+      [parentKey]: PARENT,
+    });
+    expect((await createFileHistory({ run: gh.run })("O/R", SHA, P))?.movedTo).toBeNull();
   });
 
   it("is null when the path has no history (jq prints null or nothing) and parent null for a root commit", async () => {
@@ -271,8 +324,8 @@ describe("fileHistory", () => {
       const gh = fakeGh({ "repos/O/R/commits?sha=": out });
       expect(await createFileHistory({ run: gh.run })("O/R", SHA, "a/SKILL.md")).toBeNull();
     }
-    const gh = fakeGh({ "repos/O/R/commits?sha=": SHA2, [`repos/O/R/commits/${SHA2}`]: "null\n" });
-    expect(await createFileHistory({ run: gh.run })("O/R", SHA, "a/SKILL.md")).toEqual({ lastTouch: SHA2, parent: null });
+    const gh = fakeGh({ "repos/O/R/commits?sha=": SHA2, [page(1)]: "1\n", [parentKey]: "null\n" });
+    expect(await createFileHistory({ run: gh.run })("O/R", SHA, "a/SKILL.md")).toEqual({ lastTouch: SHA2, parent: null, movedTo: null });
   });
 
   it("is null on a 404 and rethrows other gh errors with the stderr line", async () => {
@@ -282,7 +335,7 @@ describe("fileHistory", () => {
     await expect(createFileHistory({ run: bad.run })("O/R", SHA, "a/SKILL.md")).rejects.toThrow("gh: HTTP 403: rate limit exceeded");
   });
 
-  it("encodes the path per segment and refuses unsafe input without calling gh", async () => {
+  it("keeps dots in the path and refuses unsafe input (no quote can reach the jq string) without calling gh", async () => {
     const ok = fakeGh({ "repos/O/R/commits?sha=": "null" });
     await createFileHistory({ run: ok.run })("O/R", SHA, ".claude/skills/x/SKILL.md");
     expect(ok.calls[0]?.[1]).toContain("path=.claude/skills/x/SKILL.md");
@@ -293,6 +346,7 @@ describe("fileHistory", () => {
       ["O/R", "main", "a/SKILL.md"],
       ["O/R", SHA, "../SKILL.md"],
       ["O/R", SHA, "a b/SKILL.md"],
+      ["O/R", SHA, 'a"b/SKILL.md'],
     ] as const) {
       await expect(fh(repo, head, p)).rejects.toThrow(/refusing/);
     }
