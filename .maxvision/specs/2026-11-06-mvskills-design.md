@@ -106,7 +106,7 @@ directory is replaced only when all its files were written; any error inside
 one skill marks that skill failed (`stale`/`missing` with `failure`), never the
 run; `manifest.json`, `ATTRIBUTION.md` and the report are written to a temp
 file and renamed; owner, repo, branch, path segments and file names must match
-`^[A-Za-z0-9._-]+$` per segment (owner `^[A-Za-z0-9-]{1,39}$`), no Windows
+`^[A-Za-z0-9._-]+$` per segment, not starting with `.` (owner `^[A-Za-z0-9-]{1,39}$`), no Windows
 reserved names (`con`, `prn`, `aux`, `nul`, `com1-9`, `lpt1-9`, with or without
 extension), no case-insensitive duplicates, no file that is also a directory
 prefix; every ancestor from the repository root down is checked with `lstat`
@@ -119,7 +119,11 @@ never voids the commit.
 
 Failures: a skill that cannot be downloaded keeps its previous files and
 manifest record and is listed in the report (`stale`); the run exits non-zero
-only when the registry itself cannot be read. A path that escapes
+only when the registry itself cannot be read, a run-level directory (`runtime`,
+`runtime/catalog`, `runtime/licenses`, `upstream`, `reports`) is a symlink or
+junction, or no skill could be synced while lookups or downloads failed for
+infrastructure reasons (for example `gh` logged out); in those cases nothing is
+written. A path that escapes
 `runtime/catalog/<pathSlug>/` (`..`, absolute, symlink) is rejected and reported.
 
 ## Scan (`scripts/scan.ts`)
