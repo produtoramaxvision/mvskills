@@ -1,0 +1,163 @@
+[
+  {
+    "pathSlug": "alice/scroll-reveal",
+    "name": "scroll-reveal",
+    "description": "Scroll animation helpers for reveal effects",
+    "topics": [
+      "animation"
+    ],
+    "source": {
+      "repo": "alice/skills",
+      "commit": "c0ffee1234567890",
+      "path": "skills/x",
+      "file": "SKILL.md"
+    },
+    "license": "MIT",
+    "files": {
+      "SKILL.md": "sha256:c4b79946afa10a75ab657932bc95dea83a26916582895373e08f380022a7e39f",
+      "references/notes.md": "sha256:19245615133367c7f69eb12c649871bc3867d615110b70c4c7f4b8aed48d3910",
+      "assets/extra.md": "sha256:5f0847de8d9cbce07c53583e3e7181875d3bc382998909875499d0c00f584b18"
+    },
+    "flags": [],
+    "normalized": false
+  },
+  {
+    "pathSlug": "bob/scroll-reveal",
+    "name": "scroll-reveal",
+    "description": "Another take on revealing things",
+    "topics": [
+      "layout"
+    ],
+    "source": {
+      "repo": "bob/skills",
+      "commit": "c0ffee1234567890",
+      "path": "skills/x",
+      "file": "SKILL.md"
+    },
+    "license": "MIT",
+    "files": {
+      "SKILL.md": "sha256:1b6db8e8aaf07c574e7484152406ad4eec96be227c8274e9b62cfcb8f0a4683e"
+    },
+    "flags": [],
+    "normalized": false
+  },
+  {
+    "pathSlug": "carol/flagged-skill",
+    "name": "flagged-skill",
+    "description": "Downloads a helper",
+    "topics": [
+      "tooling"
+    ],
+    "source": {
+      "repo": "carol/skills",
+      "commit": "c0ffee1234567890",
+      "path": "skills/x",
+      "file": "SKILL.md"
+    },
+    "license": "MIT",
+    "files": {
+      "SKILL.md": "sha256:7dc8e1bc79bb8da60100bfa724047a288eb2dab4057473a18f84594fadacfe92"
+    },
+    "flags": [
+      "network-command",
+      "shell-pipe"
+    ],
+    "normalized": false
+  },
+  {
+    "pathSlug": "dave/gone",
+    "name": "gone",
+    "description": "Scroll animation that vanished",
+    "topics": [
+      "animation"
+    ],
+    "source": {
+      "repo": "dave/skills",
+      "commit": "",
+      "path": "",
+      "file": "SKILL.md"
+    },
+    "license": "unknown",
+    "files": {},
+    "flags": [],
+    "normalized": false,
+    "status": "missing",
+    "failure": "upstream returned 404"
+  },
+  {
+    "pathSlug": "dave/gone2",
+    "name": "gone2",
+    "description": "Missing with a known commit",
+    "topics": [],
+    "source": {
+      "repo": "dave/skills",
+      "commit": "abc123abc123",
+      "path": "",
+      "file": "SKILL.md"
+    },
+    "license": "unknown",
+    "files": {},
+    "flags": [],
+    "normalized": false,
+    "status": "missing",
+    "failure": "fetch failed"
+  },
+  {
+    "pathSlug": "erin/old-skill",
+    "name": "old-skill",
+    "description": "Stale but served",
+    "topics": [
+      "tooling"
+    ],
+    "source": {
+      "repo": "erin/skills",
+      "commit": "c0ffee1234567890",
+      "path": "skills/x",
+      "file": "SKILL.md"
+    },
+    "license": "MIT",
+    "files": {
+      "SKILL.md": "sha256:2bd1c9d82e62c534580dd16ee0419c16de66b302c32819b95e7ad72ebedb7383"
+    },
+    "flags": [],
+    "normalized": false,
+    "status": "stale",
+    "failure": "refresh failed"
+  },
+  {
+    "pathSlug": "frank/tampered",
+    "name": "tampered",
+    "description": "Hash does not match",
+    "topics": [],
+    "source": {
+      "repo": "frank/skills",
+      "commit": "c0ffee1234567890",
+      "path": "skills/x",
+      "file": "SKILL.md"
+    },
+    "license": "MIT",
+    "files": {
+      "SKILL.md": "sha256:a9fef449ea4aae624245139e28678d27afda6715d86690bfa9f82df13dc4c60a"
+    },
+    "flags": [],
+    "normalized": false
+  },
+  {
+    "pathSlug": "grace/nofile",
+    "name": "nofile",
+    "description": "Listed but not on disk",
+    "topics": [],
+    "source": {
+      "repo": "grace/skills",
+      "commit": "c0ffee1234567890",
+      "path": "skills/x",
+      "file": "SKILL.md"
+    },
+    "license": "MIT",
+    "files": {
+      "SKILL.md": "sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    "flags": [],
+    "normalized": false
+  }
+]
