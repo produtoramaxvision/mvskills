@@ -35391,8 +35391,8 @@ ${body}` : body);
   );
   return server;
 }
-async function main() {
-  const root = process.env.MVSKILLS_ROOT || path3.dirname(fileURLToPath(import.meta.url));
+var resolveRoot = () => path3.resolve(process.env.MVSKILLS_ROOT || path3.dirname(fileURLToPath(import.meta.url)));
+async function main(root) {
   const cat = await loadCatalog(root);
   serveStdio(() => createServer(cat), {
     onerror: (err) => process.stderr.write(`mvskills: ${message(err)}
@@ -35408,8 +35408,9 @@ async function isEntrypoint() {
   }
 }
 if (await isEntrypoint()) {
-  main().catch((err) => {
-    process.stderr.write(`mvskills: ${message(err)}
+  const root = resolveRoot();
+  main(root).catch((err) => {
+    process.stderr.write(`mvskills: ${message(err)} (root: ${root})
 `);
     process.exit(1);
   });

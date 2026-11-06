@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -23,6 +24,17 @@ describe("built bundle", () => {
     for (const word of ["writeFile", "appendFile", "node:http", "node:https", "node:net", "child_process"]) {
       expect(text, word).not.toContain(word);
     }
+  });
+
+  it("a startup failure names the resolved root on stderr and exits 1", () => {
+    const missing = path.join(tmpdir(), "mvskills-no-such-root");
+    const r = spawnSync(process.execPath, [BUNDLE], {
+      env: { ...process.env, MVSKILLS_ROOT: missing },
+      encoding: "utf8",
+      input: "",
+    });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(`manifest.json could not be read (ENOENT) (root: ${path.resolve(missing)})`);
   });
 
   describe("run from its own directory", () => {

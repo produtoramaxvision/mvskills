@@ -5,13 +5,24 @@
 //   frank/tampered  the file on disk differs from the manifest hash
 //   grace/nofile    the manifest lists SKILL.md but no file is on disk
 import { createHash } from "node:crypto";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(process.argv[2] ?? path.join(here, "runtime"));
-rmSync(root, { recursive: true, force: true });
+const defaultRoot = path.join(here, "runtime");
+const root = path.resolve(process.argv[2] ?? defaultRoot);
+
+// Only the committed fixture path may be replaced. Any other destination must
+// not exist or must be an empty directory; nothing else is ever deleted.
+if (root === defaultRoot) {
+  rmSync(root, { recursive: true, force: true });
+} else if (existsSync(root)) {
+  if (!statSync(root).isDirectory() || readdirSync(root).length > 0) {
+    console.error(`make-runtime: refusing ${root}: it exists and is not an empty directory. Pass a new or empty directory, or no argument for tests/fixtures/runtime.`);
+    process.exit(1);
+  }
+}
 
 const h = (s) => "sha256:" + createHash("sha256").update(Buffer.from(s, "utf8")).digest("hex");
 const put = (slug, file, text) => {

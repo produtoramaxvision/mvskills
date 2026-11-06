@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ManifestEntry } from "../scripts/sync.js";
 import { loadCatalog, readSkillFile, renderSkill, searchSkills } from "../server/src/catalog.js";
 import type { Catalog } from "../server/src/catalog.js";
+import { insideDir, unsafeName } from "../scripts/paths.js";
 
 // Pass-through mock that makes readFile fail with an EPERM whose message holds the absolute path.
 vi.mock("node:fs/promises", async (orig) => {
@@ -134,16 +136,15 @@ describe("path guards (every hash below is correct, so only the guards can refus
     }
   });
 
-  it("loadCatalog refuses a manifest.json that is a link", async () => {
+  it("loadCatalog refuses a manifest.json that is a link", async (ctx) => {
     const dir = mkdtempSync(path.join(base, "l-"));
     writeFileSync(path.join(dir, "real.json"), "[]");
-    const { symlink } = await import("node:fs/promises");
-    await symlink(path.join(dir, "real.json"), path.join(dir, "manifest.json"), "file").catch(() => undefined);
-    // Creating a file symlink may need privileges on Windows; assert only when it exists.
-    const { lstat } = await import("node:fs/promises");
-    const st = await lstat(path.join(dir, "manifest.json")).catch(() => null);
-    if (st?.isSymbolicLink()) await expect(loadCatalog(dir)).rejects.toThrow(/regular file/);
-    else expect(st).toBeNull();
+    try {
+      await symlink(path.join(dir, "real.json"), path.join(dir, "manifest.json"), "file");
+    } catch (err) {
+      ctx.skip(`OS denied symlink creation (${(err as NodeJS.ErrnoException).code}); enable Developer Mode or run elevated to run this test`);
+    }
+    await expect(loadCatalog(dir)).rejects.toThrow(/regular file/);
   });
 });
 
@@ -200,5 +201,43 @@ describe("searchSkills limits", () => {
     const out = searchSkills(many, { limit: 200 });
     expect(out.skills).toHaveLength(60);
     expect(out.total).toBe(60);
+  });
+});
+
+describe("insideDir invariant", () => {
+  // Deterministic generator: no name that unsafeName accepts may resolve outside the directory.
+  const pool = [
+    ".", "..", "...", String.fromCodePoint(0xFF0E), String.fromCodePoint(0xFF0E, 0xFF0E), String.fromCodePoint(0xFF0F), String.fromCodePoint(0x2025), String.fromCodePoint(0x2024), String.fromCodePoint(0x2215), String.fromCodePoint(0x29F8), "\0", " ", "\\", ":",
+    "a", "b.md", "CON", "nul.txt", ".hidden", "x ", "x.", "C:", "~", "%2e%2e", String.fromCodePoint(0x202E), "\n", "*", "?",
+  ];
+  const seps = ["/", "\\", "//", ""];
+  let seed = 12345;
+  const rnd = (n: number): number => {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    return seed % n;
+  };
+  const names: string[] = [...pool];
+  for (let i = 0; i < 20000; i++) {
+    const parts = Array.from({ length: 1 + rnd(5) }, () => pool[rnd(pool.length)]!);
+    let name = parts[0]!;
+    for (const part of parts.slice(1)) name += seps[rnd(seps.length)]! + part;
+    names.push(name);
+  }
+
+  it("!unsafeName(f) implies insideDir(dir, f) for a broad generated set", () => {
+    const dir = path.join(tmpdir(), "mvskills-dir", "catalog", "user", "skill");
+    let accepted = 0;
+    for (const f of names) {
+      if (unsafeName(f)) continue;
+      accepted++;
+      expect(insideDir(dir, f), JSON.stringify(f)).toBe(true);
+    }
+    expect(accepted).toBeGreaterThan(0);
+    expect(names.some((f) => unsafeName(f))).toBe(true);
+  });
+
+  it("insideDir itself refuses the classic escapes", () => {
+    const dir = path.join(tmpdir(), "mvskills-dir", "catalog", "user", "skill");
+    for (const f of ["../x", "../../x", "a/../../x", "..", "."]) expect(insideDir(dir, f), f).toBe(false);
   });
 });

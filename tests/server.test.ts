@@ -228,7 +228,7 @@ describe("get_skill_file", () => {
     );
   });
 
-  it("does not serve SKILL.md here (it would skip the notice)", async () => {
+  it("refuses SKILL.md and points to get_skill", async () => {
     const r = await call("get_skill_file", { name: "carol/flagged-skill", file: "SKILL.md" });
     expect(r.isError).toBe(true);
   });

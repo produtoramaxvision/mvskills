@@ -92,8 +92,9 @@ export function createServer(cat: Catalog): McpServer {
   return server;
 }
 
-async function main(): Promise<void> {
-  const root = process.env.MVSKILLS_ROOT || path.dirname(fileURLToPath(import.meta.url));
+const resolveRoot = (): string => path.resolve(process.env.MVSKILLS_ROOT || path.dirname(fileURLToPath(import.meta.url)));
+
+async function main(root: string): Promise<void> {
   const cat = await loadCatalog(root);
   serveStdio(() => createServer(cat), {
     onerror: (err) => process.stderr.write(`mvskills: ${message(err)}\n`),
@@ -111,8 +112,9 @@ async function isEntrypoint(): Promise<boolean> {
 }
 
 if (await isEntrypoint()) {
-  main().catch((err: unknown) => {
-    process.stderr.write(`mvskills: ${message(err)}\n`);
+  const root = resolveRoot();
+  main(root).catch((err: unknown) => {
+    process.stderr.write(`mvskills: ${message(err)} (root: ${root})\n`);
     process.exit(1);
   });
 }
