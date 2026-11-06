@@ -1,9 +1,18 @@
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { fetchText as ghFetchText, repoInfo as ghRepoInfo } from "./github.js";
-import { insideDir, unsafeName, unsafeSlug } from "./paths.js";
+import {
+  assertNoLinks,
+  insideDir,
+  safeRelPath,
+  safeSegment,
+  unsafeName,
+  unsafeSlug,
+  validOwner,
+  validRepoName,
+} from "./paths.js";
 import { normalize, scanFileName, scanText } from "./scan.js";
 import type { FlagCode } from "./scan.js";
 
@@ -12,12 +21,13 @@ export type ManifestEntry = {
   name: string;
   description: string;
   topics: string[];
-  source: { repo: string; commit: string; path: string };
+  source: { repo: string; commit: string; path: string; file: string };
   license: string;
   files: Record<string, string>;
   flags: FlagCode[];
   normalized: boolean;
   status?: "missing" | "stale";
+  failure?: string;
 };
 
 export type SyncReport = {
@@ -30,7 +40,12 @@ export type SyncReport = {
   rejected: string[];
 };
 
-type RepoInfo = { commit: string; license: string; licenseFiles: Record<string, string> };
+type RepoInfo = {
+  commit: string;
+  license: string;
+  licenseFiles: Record<string, string>;
+  licenseError?: string;
+};
 
 export type SyncOptions = {
   root: string;
@@ -42,64 +57,94 @@ export type SyncOptions = {
 
 const RAW = "https://raw.githubusercontent.com";
 const CONCURRENCY = 8;
-const SKILL_URL =
-  /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(?:(.+)\/)?SKILL\.md$/;
+const RAW_URL = /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+\.md)$/i;
+const BLOB_URL = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+\.md)$/i;
 
 type Entry = {
   pathSlug: string;
   name: string;
   description: string;
   topics: string[];
-  rawUrl: string;
   files: string[];
+  rawUrl: string;
+  githubUrl: string;
+  fallbackRepo: string;
 };
 
-type Parsed = { repo: string; branch: string; srcPath: string };
+type Source = { repo: string; branch: string; dir: string; file: string };
 
-type Outcome = { record: ManifestEntry; repo: string; info: RepoInfo | null };
+type InfoResult = { info: RepoInfo | null; error?: string };
+
+type Outcome = {
+  record: ManifestEntry;
+  repo: string;
+  info: RepoInfo | null;
+  fresh: boolean;
+  infra: boolean;
+};
 
 const sha256 = (bytes: Buffer): string => `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 const isStrings = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((x) => typeof x === "string");
 const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+const msg = (err: unknown): string => (err instanceof Error ? err.message : String(err)).split("\n")[0] ?? "";
 
 /** Validate one registry entry. Returns the entry or the reason it is rejected. */
 function parseEntry(raw: unknown): { entry: Entry } | { slug: string; reason: string } {
   const r = (raw ?? {}) as Record<string, unknown>;
   const slug = typeof r.pathSlug === "string" ? r.pathSlug : "(no pathSlug)";
   if (typeof r.pathSlug !== "string" || unsafeSlug(r.pathSlug)) return { slug, reason: "unsafe pathSlug" };
-  if (typeof r.rawUrl !== "string" || typeof r.name !== "string") return { slug, reason: "malformed entry" };
+  if (typeof r.name !== "string") return { slug, reason: "malformed entry" };
   const files = r.files === undefined ? [] : r.files;
   const topics = r.topics === undefined ? [] : r.topics;
   if (!isStrings(files) || !isStrings(topics)) return { slug, reason: "malformed entry" };
-  for (const f of files) {
+  const extras = [...new Set(files)].filter((f) => f !== "SKILL.md");
+  for (const f of extras) {
     if (unsafeName(f)) return { slug, reason: `unsafe file name ${JSON.stringify(f)}` };
   }
+  // Case-insensitive uniqueness (SKILL.md is stored too) and no file that is also a directory.
+  const seen = new Set<string>(["skill.md"]);
+  for (const f of extras) {
+    const key = f.toLowerCase();
+    if (seen.has(key)) return { slug, reason: `file name collision ${JSON.stringify(f)}` };
+    seen.add(key);
+  }
+  for (const key of seen) {
+    const parts = key.split("/");
+    for (let i = 1; i < parts.length; i++) {
+      if (seen.has(parts.slice(0, i).join("/"))) {
+        return { slug, reason: `file and directory share the name ${JSON.stringify(parts.slice(0, i).join("/"))}` };
+      }
+    }
+  }
+  const str = (v: unknown): string => (typeof v === "string" ? v : "");
   return {
     entry: {
       pathSlug: r.pathSlug,
       name: r.name,
-      description: typeof r.description === "string" ? r.description : "",
+      description: str(r.description),
       topics,
-      rawUrl: r.rawUrl,
-      files: [...new Set(files)].filter((f) => f !== "SKILL.md"),
+      files: extras,
+      rawUrl: str(r.rawUrl),
+      githubUrl: str(r.githubUrl),
+      fallbackRepo: str(r.user) !== "" && str(r.repo) !== "" ? `${str(r.user)}/${str(r.repo)}` : "",
     },
   };
 }
 
-function parseRawUrl(rawUrl: string): Parsed | null {
-  const m = SKILL_URL.exec(rawUrl);
+function matchSource(url: string, re: RegExp): Source | null {
+  const m = re.exec(url);
   if (m === null) return null;
-  const user = m[1] ?? "";
-  const repo = m[2] ?? "";
-  const branch = m[3] ?? "";
-  const srcPath = m[4] ?? "";
-  if (unsafeName(user) || unsafeName(repo) || unsafeName(branch)) return null;
-  if (srcPath !== "" && unsafeName(srcPath)) return null;
-  return { repo: `${user}/${repo}`, branch, srcPath };
+  const [owner = "", repo = "", branch = "", rest = ""] = m.slice(1);
+  if (!validOwner(owner) || !validRepoName(repo) || !safeSegment(branch) || !safeRelPath(rest)) return null;
+  const cut = rest.lastIndexOf("/");
+  return { repo: `${owner}/${repo}`, branch, dir: cut < 0 ? "" : rest.slice(0, cut), file: rest.slice(cut + 1) };
 }
 
-const encodePath = (p: string): string => p.split("/").map(encodeURIComponent).join("/");
+/** rawUrl on raw.githubusercontent.com, else githubUrl (blob), else null. */
+function parseSource(entry: Entry): Source | null {
+  return matchSource(entry.rawUrl, RAW_URL) ?? matchSource(entry.githubUrl, BLOB_URL);
+}
 
 async function readJson(file: string): Promise<unknown> {
   try {
@@ -110,31 +155,34 @@ async function readJson(file: string): Promise<unknown> {
   }
 }
 
-/** Make `<catalog>/<user>` a real directory; a symlink or junction in the way is unlinked, never followed. */
-async function ensureUserDir(catalog: string, user: string): Promise<void> {
-  const userDir = path.join(catalog, user);
-  const st = await lstat(userDir).catch(() => null);
-  if (st?.isSymbolicLink()) await rm(userDir, { force: true });
-  await mkdir(userDir, { recursive: true });
-}
-
-/** Create a fresh, empty skill directory; a symlink or junction in the way is unlinked, never followed. */
-async function freshSkillDir(catalog: string, slug: string): Promise<string> {
-  const dir = path.join(catalog, slug);
-  await rm(dir, { recursive: true, force: true });
-  await mkdir(dir);
-  return dir;
-}
-
-async function writeText(file: string, text: string): Promise<void> {
+/** Write to a temp file in the same directory, then rename over the target. */
+async function writeAtomic(root: string, parts: string[], text: string): Promise<void> {
+  await assertNoLinks(root, parts);
+  const file = path.join(root, ...parts);
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, text, { encoding: "utf8", flag: "wx" });
+  const tmp = `${file}.tmp-${process.pid}`;
+  await writeFile(tmp, text, "utf8");
+  await rename(tmp, file);
+}
+
+/** lstat-guarded recursive delete: refuses a symlink or junction at the target or above it. */
+async function safeRm(root: string, parts: string[]): Promise<void> {
+  await assertNoLinks(root, parts);
+  await rm(path.join(root, ...parts), { recursive: true, force: true });
+}
+
+const exists = (p: string): Promise<boolean> => lstat(p).then(() => true, () => false);
+
+function diffSummary(prev: Record<string, string>, next: Record<string, string>): string {
+  const added = Object.keys(next).filter((f) => !(f in prev));
+  const removed = Object.keys(prev).filter((f) => !(f in next));
+  const modified = Object.keys(next).filter((f) => f in prev && prev[f] !== next[f]);
+  return `files +${added.length} -${removed.length} ~${modified.length}`;
 }
 
 export async function runSync(opts: SyncOptions): Promise<SyncReport> {
   const { root, today } = opts;
-  const runtime = path.join(root, "runtime");
-  const catalog = path.join(runtime, "catalog");
+  const catalogParts = ["runtime", "catalog"];
   const report: SyncReport = {
     added: [],
     changed: [],
@@ -144,6 +192,13 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
     stale: [],
     rejected: [],
   };
+  const details = new Map<string, string>();
+  const recovered: string[] = [];
+
+  // Run-level directories must be real directories.
+  for (const parts of [["runtime"], catalogParts, ["runtime", "licenses"], ["upstream"], ["reports"], [".tmp"]]) {
+    await assertNoLinks(root, parts);
+  }
 
   // 1. Registry. Unreadable -> throw.
   const registryText = await opts.fetchText(opts.registryUrl);
@@ -154,147 +209,190 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
     if (!Array.isArray(parsed.registry)) throw new Error("no registry array");
     rawEntries = parsed.registry;
   } catch (err) {
-    throw new Error(`registry unreadable: ${(err as Error).message}`);
+    throw new Error(`registry unreadable: ${msg(err)}`);
   }
-  await mkdir(path.join(root, "upstream"), { recursive: true });
-  await writeFile(path.join(root, "upstream", "registry.json"), registryText, "utf8");
 
-  const previousRaw = await readJson(path.join(runtime, "manifest.json"));
+  const previousRaw = await readJson(path.join(root, "runtime", "manifest.json"));
   const previous = new Map<string, ManifestEntry>(
     (Array.isArray(previousRaw) ? (previousRaw as ManifestEntry[]) : []).map((e) => [e.pathSlug, e]),
   );
+  const previousByKey = new Map([...previous].map(([slug, rec]) => [slug.toLowerCase(), rec]));
 
   const entries: Entry[] = [];
-  const registrySlugs = new Set<string>();
+  const registryKeys = new Set<string>();
   for (const raw of rawEntries) {
     const parsed = parseEntry(raw);
     if ("reason" in parsed) {
       report.rejected.push(`${parsed.slug} (${parsed.reason})`);
-      registrySlugs.add(parsed.slug);
-    } else if (registrySlugs.has(parsed.entry.pathSlug)) {
+      registryKeys.add(parsed.slug.toLowerCase());
+    } else if (registryKeys.has(parsed.entry.pathSlug.toLowerCase())) {
       report.rejected.push(`${parsed.entry.pathSlug} (duplicate pathSlug)`);
     } else {
-      registrySlugs.add(parsed.entry.pathSlug);
+      registryKeys.add(parsed.entry.pathSlug.toLowerCase());
       entries.push(parsed.entry);
     }
   }
 
-  // 2. Repo info, once per repo + branch. A throwing lookup counts as "not available".
-  const infoCache = new Map<string, Promise<RepoInfo | null>>();
-  const infoFor = (repo: string, branch: string): Promise<RepoInfo | null> => {
+  // 2. Repo info, once per repo + branch. A throwing lookup is an infrastructure error.
+  const infoCache = new Map<string, Promise<InfoResult>>();
+  const infoFor = (repo: string, branch: string): Promise<InfoResult> => {
     const key = `${repo.toLowerCase()}@${branch}`;
     let p = infoCache.get(key);
     if (p === undefined) {
-      p = opts.repoInfo(repo, branch).catch(() => null);
+      p = opts.repoInfo(repo, branch).then(
+        (info) => ({ info }),
+        (err: unknown) => ({ info: null, error: msg(err) }),
+      );
       infoCache.set(key, p);
     }
     return p;
   };
-  const download = async (url: string): Promise<string | null> => {
+  const download = async (url: string): Promise<{ text: string } | { error: string; infra: boolean }> => {
     try {
-      return await opts.fetchText(url);
-    } catch {
-      return null;
+      const text = await opts.fetchText(url);
+      return text === null ? { error: `not found: ${url}`, infra: false } : { text };
+    } catch (err) {
+      return { error: `${msg(err)}`, infra: true };
     }
   };
 
-  // A user dir is prepared once (lazily, so a user with no downloads gets none); workers share the promise.
-  const userDirs = new Map<string, Promise<void>>();
-  const userDirOnce = (user: string): Promise<void> => {
-    let p = userDirs.get(user);
-    if (p === undefined) {
-      p = ensureUserDir(catalog, user);
-      userDirs.set(user, p);
+  const stageRoot = path.join(root, ".tmp", `sync-${process.pid}-${Date.now()}`);
+  let stageCount = 0;
+
+  /** Replace the skill directory with the staged one; restore the old one if the swap fails. */
+  const swapIn = async (stage: string, slug: string, prevSlug: string | undefined): Promise<void> => {
+    const targets = [...new Set([slug, prevSlug ?? slug])];
+    const trash = path.join(stageRoot, `old-${stageCount++}`);
+    const moved: Array<[string, string]> = [];
+    try {
+      for (const t of targets) {
+        await assertNoLinks(root, [...catalogParts, ...t.split("/")]);
+      }
+      await mkdir(path.join(root, ...catalogParts, slug.split("/")[0] ?? ""), { recursive: true });
+      await mkdir(trash, { recursive: true });
+      for (const [i, t] of targets.entries()) {
+        const from = path.join(root, ...catalogParts, ...t.split("/"));
+        if (!(await exists(from))) continue;
+        const to = path.join(trash, String(i));
+        await rename(from, to);
+        moved.push([from, to]);
+      }
+      await rename(stage, path.join(root, ...catalogParts, ...slug.split("/")));
+    } catch (err) {
+      for (const [from, to] of moved.reverse()) {
+        await mkdir(path.dirname(from), { recursive: true }).catch(() => undefined);
+        await rename(to, from).catch(() => undefined);
+      }
+      throw err;
     }
-    return p;
+    await rm(trash, { recursive: true, force: true });
   };
 
-  // 3-4. Per skill: download at the pinned commit, scan raw, normalize, hash, write.
+  // 3-4. Per skill: download at the pinned commit, scan raw, normalize, hash, stage, swap in.
   const processEntry = async (entry: Entry): Promise<Outcome | null> => {
-    const parsed = parseRawUrl(entry.rawUrl);
-    if (parsed === null) {
-      report.rejected.push(`${entry.pathSlug} (unsupported rawUrl)`);
-      return null;
-    }
-    const prev = previous.get(entry.pathSlug);
-    const info = await infoFor(parsed.repo, parsed.branch);
+    const prev = previous.get(entry.pathSlug) ?? previousByKey.get(entry.pathSlug.toLowerCase());
     const base = {
       pathSlug: entry.pathSlug,
       name: entry.name,
       description: entry.description,
       topics: entry.topics,
     };
-    const source = { repo: parsed.repo, commit: info?.commit ?? "", path: parsed.srcPath };
+    const src = parseSource(entry);
+    const repo = src?.repo ?? entry.fallbackRepo;
+    let info: RepoInfo | null = null;
 
     // Had files before: keep them and the record, mark stale. Never had: missing.
-    const failed = (): Outcome => {
+    const failed = (reason: string, infra = false): Outcome => {
       if (prev !== undefined && Object.keys(prev.files).length > 0) {
-        return { record: { ...prev, status: "stale" }, repo: parsed.repo, info };
+        return { record: { ...prev, status: "stale", failure: reason }, repo, info, fresh: false, infra };
       }
       return {
         record: {
           ...base,
-          source,
-          license: info?.license ?? "NOASSERTION",
+          source: { repo, commit: "", path: src?.dir ?? "", file: src?.file ?? "" },
+          license: info?.license ?? prev?.license ?? "NOASSERTION",
           files: {},
           flags: [],
           normalized: false,
           status: "missing",
+          failure: reason,
         },
-        repo: parsed.repo,
+        repo,
         info,
+        fresh: false,
+        infra,
       };
     };
-    if (info === null) return failed();
 
-    const dirUrl = `${RAW}/${parsed.repo}/${info.commit}/${parsed.srcPath === "" ? "" : `${encodePath(parsed.srcPath)}/`}`;
-    const texts = new Map<string, string>();
-    for (const file of ["SKILL.md", ...entry.files]) {
-      const text = await download(dirUrl + encodePath(file));
-      if (text === null) return failed();
-      texts.set(file, text);
-    }
-
-    const flags = new Set<FlagCode>();
-    let normalized = false;
-    const hashes: Record<string, string> = {};
-    const stored = new Map<string, string>();
-    for (const file of [...texts.keys()].sort(byText)) {
-      const raw = texts.get(file) ?? "";
-      // Scan the raw text (scanText folds internally); store and hash the normalized text.
-      for (const f of scanText(raw)) flags.add(f);
-      if (file !== "SKILL.md") for (const f of scanFileName(file)) flags.add(f);
-      const n = normalize(raw);
-      if (n.changed) normalized = true;
-      stored.set(file, n.text);
-      hashes[file] = sha256(Buffer.from(n.text, "utf8"));
-    }
-
-    await userDirOnce(entry.pathSlug.split("/")[0] ?? "");
-    const dir = await freshSkillDir(catalog, entry.pathSlug);
-    for (const [file, text] of stored) {
-      if (!insideDir(dir, file)) {
-        await rm(dir, { recursive: true, force: true });
-        report.rejected.push(`${entry.pathSlug} (file escapes the skill directory)`);
-        return null;
+    try {
+      if (src === null) {
+        return failed(`source is not a GitHub .md file URL (rawUrl ${entry.rawUrl || "(none)"}, githubUrl ${entry.githubUrl || "(none)"})`);
       }
-      await writeText(path.join(dir, file), text);
+      const looked = await infoFor(src.repo, src.branch);
+      info = looked.info;
+      if (info === null) {
+        return failed(
+          looked.error === undefined
+            ? `repository or branch not found: ${src.repo}@${src.branch}`
+            : `repository lookup failed: ${looked.error}`,
+          looked.error !== undefined,
+        );
+      }
+
+      const dirUrl = `${RAW}/${src.repo}/${info.commit}/${src.dir === "" ? "" : `${src.dir}/`}`;
+      const texts = new Map<string, string>();
+      const wanted: Array<[string, string]> = [["SKILL.md", src.file], ...entry.files.map((f): [string, string] => [f, f])];
+      for (const [local, remote] of wanted) {
+        const got = await download(dirUrl + remote);
+        if ("error" in got) return failed(got.error, got.infra);
+        texts.set(local, got.text);
+      }
+
+      const flags = new Set<FlagCode>();
+      let normalized = false;
+      const hashes: Record<string, string> = {};
+      const stored = new Map<string, string>();
+      for (const file of [...texts.keys()].sort(byText)) {
+        const rawText = texts.get(file) ?? "";
+        // Scan the raw text (scanText folds internally); store and hash the normalized text.
+        for (const f of scanText(rawText)) flags.add(f);
+        if (file !== "SKILL.md") for (const f of scanFileName(file)) flags.add(f);
+        const n = normalize(rawText);
+        if (n.changed) normalized = true;
+        stored.set(file, n.text);
+        hashes[file] = sha256(Buffer.from(n.text, "utf8"));
+      }
+
+      const stage = path.join(stageRoot, `new-${stageCount++}`);
+      await mkdir(stage, { recursive: true });
+      for (const [file, text] of stored) {
+        if (!insideDir(stage, file)) throw new Error(`file escapes the skill directory: ${file}`);
+        await mkdir(path.dirname(path.join(stage, file)), { recursive: true });
+        await writeFile(path.join(stage, file), text, { encoding: "utf8", flag: "wx" });
+      }
+      await swapIn(stage, entry.pathSlug, prev?.pathSlug);
+
+      const licenseKept = info.licenseError !== undefined && prev !== undefined;
+      return {
+        record: {
+          ...base,
+          source: { repo: src.repo, commit: info.commit, path: src.dir, file: src.file },
+          license: licenseKept ? prev.license : info.license,
+          files: hashes,
+          flags: [...flags].sort(),
+          normalized,
+        },
+        repo,
+        info,
+        fresh: true,
+        infra: false,
+      };
+    } catch (err) {
+      return failed(`error: ${msg(err)}`);
     }
-    return {
-      record: {
-        ...base,
-        source,
-        license: info.license,
-        files: hashes,
-        flags: [...flags].sort(),
-        normalized,
-      },
-      repo: parsed.repo,
-      info,
-    };
   };
 
-  const outcomes: (Outcome | null)[] = new Array<Outcome | null>(entries.length).fill(null);
+  const outcomes: Array<Outcome | null> = new Array<Outcome | null>(entries.length).fill(null);
   let next = 0;
   await Promise.all(
     Array.from({ length: Math.min(CONCURRENCY, entries.length) }, async () => {
@@ -305,75 +403,113 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
       }
     }),
   );
+  await rm(stageRoot, { recursive: true, force: true });
+
+  // Nothing worked and something broke on the way (gh missing, network down): fail the run.
+  const done = outcomes.filter((o): o is Outcome => o !== null);
+  const infra = done.find((o) => o.infra);
+  if (entries.length > 0 && !done.some((o) => o.fresh) && infra !== undefined) {
+    throw new Error(`no skill could be synced: ${infra.record.failure ?? "infrastructure error"}`);
+  }
 
   const records = new Map<string, ManifestEntry>();
   const licenseRepos = new Map<string, { repo: string; info: RepoInfo }>();
-  for (const out of outcomes) {
-    if (out === null) continue;
+  for (const out of done) {
     records.set(out.record.pathSlug, out.record);
     const key = out.repo.toLowerCase();
-    if (out.info !== null && !licenseRepos.has(key)) licenseRepos.set(key, { repo: out.repo, info: out.info });
+    if (out.fresh && out.info !== null && !licenseRepos.has(key)) licenseRepos.set(key, { repo: out.repo, info: out.info });
   }
   // A rejected entry keeps its previous record, if any, so nothing silently disappears.
   for (const [slug, prev] of previous) {
-    if (!records.has(slug) && registrySlugs.has(slug)) records.set(slug, prev);
+    if (!records.has(slug) && !done.some((o) => o.record.pathSlug.toLowerCase() === slug.toLowerCase()) && registryKeys.has(slug.toLowerCase())) {
+      records.set(slug, prev);
+    }
   }
 
   for (const rec of records.values()) {
-    const prev = previous.get(rec.pathSlug);
+    const prev = previous.get(rec.pathSlug) ?? previousByKey.get(rec.pathSlug.toLowerCase());
     const hadFiles = prev !== undefined && Object.keys(prev.files).length > 0;
-    if (rec.status === "missing") report.missing.push(rec.pathSlug);
-    else if (rec.status === "stale") report.stale.push(rec.pathSlug);
-    else if (prev === undefined || !hadFiles) report.added.push(rec.pathSlug);
-    else if (
+    if (rec.status === "missing") {
+      report.missing.push(rec.pathSlug);
+      details.set(`missing:${rec.pathSlug}`, rec.failure ?? "");
+    } else if (rec.status === "stale") {
+      report.stale.push(rec.pathSlug);
+      details.set(`stale:${rec.pathSlug}`, rec.failure ?? "");
+    } else if (prev === undefined || !hadFiles) {
+      report.added.push(rec.pathSlug);
+    } else if (
       JSON.stringify(prev.files) !== JSON.stringify(rec.files) ||
       prev.source.commit !== rec.source.commit
     ) {
       report.changed.push(rec.pathSlug);
+      details.set(
+        `changed:${rec.pathSlug}`,
+        `${prev.source.commit.slice(0, 7) || "none"} -> ${rec.source.commit.slice(0, 7)}, ${diffSummary(prev.files, rec.files)}`,
+      );
+    } else if (prev.status === "stale") {
+      recovered.push(rec.pathSlug);
     }
-    if (rec.flags.length > 0) report.flagged.push(rec.pathSlug);
+    if (rec.flags.length > 0) {
+      report.flagged.push(rec.pathSlug);
+      details.set(`flagged:${rec.pathSlug}`, rec.flags.join(", "));
+    }
   }
 
   // Removed: in the previous manifest, gone from the registry.
   for (const slug of previous.keys()) {
-    if (registrySlugs.has(slug)) continue;
+    if (registryKeys.has(slug.toLowerCase())) continue;
     report.removed.push(slug);
     if (typeof slug !== "string" || unsafeSlug(slug)) {
       report.rejected.push(`${String(slug)} (unsafe pathSlug in previous manifest, not deleted)`);
       continue;
     }
-    await rm(path.join(catalog, slug), { recursive: true, force: true });
-    const userDir = path.join(catalog, slug.split("/")[0] ?? "");
-    const left = await readdir(userDir).catch(() => null);
-    if (left !== null && left.length === 0) await rm(userDir, { recursive: true, force: true });
+    try {
+      await safeRm(root, [...catalogParts, ...slug.split("/")]);
+      const user = slug.split("/")[0] ?? "";
+      const userDir = path.join(root, ...catalogParts, user);
+      const left = await readdir(userDir).catch(() => null);
+      if (left !== null && left.length === 0) await safeRm(root, [...catalogParts, user]);
+    } catch (err) {
+      report.rejected.push(`${slug} (not deleted: ${msg(err)})`);
+    }
   }
 
-  // 5. Licenses at the pinned commit root, normalized like the skills. A repo whose lookup
-  // failed this run keeps its previous license files.
-  const licensesDir = path.join(runtime, "licenses");
+  // 5. Licenses at the pinned commit root, normalized like the skills. Only repos with a fresh
+  // skill are rewritten, and a failed license lookup keeps what is there.
+  const licenseParts = ["runtime", "licenses"];
   for (const { repo, info } of licenseRepos.values()) {
-    if (Object.keys(info.licenseFiles).length === 0) continue;
-    const dir = path.join(licensesDir, repo.replace("/", "__"));
-    await rm(dir, { recursive: true, force: true });
-    await mkdir(dir, { recursive: true });
-    for (const [name, text] of Object.entries(info.licenseFiles)) {
-      if (unsafeName(name) || name.includes("/")) continue;
-      await writeText(path.join(dir, name), normalize(text).text);
+    if (info.licenseError !== undefined) continue;
+    const dirName = repo.replace("/", "__");
+    try {
+      await safeRm(root, [...licenseParts, dirName]);
+      for (const [name, text] of Object.entries(info.licenseFiles)) {
+        if (unsafeName(name)) continue;
+        await mkdir(path.join(root, ...licenseParts, dirName), { recursive: true });
+        await writeFile(path.join(root, ...licenseParts, dirName, name), normalize(text).text, { encoding: "utf8", flag: "wx" });
+      }
+    } catch (err) {
+      report.rejected.push(`licenses/${dirName} (${msg(err)})`);
     }
   }
   const keep = new Set([...records.values()].map((r) => r.source.repo.replace("/", "__").toLowerCase()));
+  const licensesDir = path.join(root, ...licenseParts);
   for (const d of await readdir(licensesDir).catch(() => [] as string[])) {
-    if (!keep.has(d.toLowerCase())) await rm(path.join(licensesDir, d), { recursive: true, force: true });
+    if (keep.has(d.toLowerCase())) continue;
+    try {
+      await safeRm(root, [...licenseParts, d]);
+    } catch (err) {
+      report.rejected.push(`licenses/${d} (not deleted: ${msg(err)})`);
+    }
   }
 
-  // 6. Manifest, attribution, report.
+  // 6. Registry snapshot, manifest, attribution, report.
   const sorted = [...records.values()].sort((a, b) => byText(a.pathSlug, b.pathSlug));
-  await mkdir(runtime, { recursive: true });
-  await writeFile(path.join(runtime, "manifest.json"), `${JSON.stringify(sorted, null, 2)}\n`, "utf8");
-  await writeFile(path.join(runtime, "ATTRIBUTION.md"), attribution(sorted), "utf8");
-  for (const k of Object.keys(report) as (keyof SyncReport)[]) report[k].sort(byText);
-  await mkdir(path.join(root, "reports"), { recursive: true });
-  await writeFile(path.join(root, "reports", `${today}-sync.md`), renderReport(today, sorted.length, report), "utf8");
+  for (const k of Object.keys(report) as Array<keyof SyncReport>) report[k].sort(byText);
+  recovered.sort(byText);
+  await writeAtomic(root, ["upstream", "registry.json"], registryText);
+  await writeAtomic(root, ["runtime", "manifest.json"], `${JSON.stringify(sorted, null, 2)}\n`);
+  await writeAtomic(root, ["runtime", "ATTRIBUTION.md"], attribution(sorted));
+  await writeAtomic(root, ["reports", `${today}-sync.md`], renderReport(today, sorted.length, report, details, recovered));
   return report;
 }
 
@@ -403,25 +539,43 @@ function attribution(records: ManifestEntry[]): string {
   return `${lines.join("\n")}\n`;
 }
 
-function renderReport(today: string, total: number, report: SyncReport): string {
+function renderReport(
+  today: string,
+  total: number,
+  report: SyncReport,
+  details: Map<string, string>,
+  recovered: string[],
+): string {
   const lines = [`# Sync ${today}`, "", `Skills in manifest: ${total}`, ""];
-  for (const key of ["added", "changed", "removed", "flagged", "missing", "stale", "rejected"] as const) {
-    lines.push(`## ${key} (${report[key].length})`, "");
-    if (report[key].length === 0) lines.push("- none");
-    for (const slug of report[key]) lines.push(`- ${slug}`);
+  const section = (key: string, items: string[], detail: (item: string) => string): void => {
+    lines.push(`## ${key} (${items.length})`, "");
+    if (items.length === 0) lines.push("- none");
+    for (const item of items) {
+      const d = detail(item);
+      lines.push(d === "" ? `- ${item}` : `- ${item}: ${d}`);
+    }
     lines.push("");
-  }
+  };
+  section("added", report.added, () => "");
+  section("changed", report.changed, (s) => details.get(`changed:${s}`) ?? "");
+  section("removed", report.removed, () => "");
+  section("flagged", report.flagged, (s) => details.get(`flagged:${s}`) ?? "");
+  section("missing", report.missing, (s) => details.get(`missing:${s}`) ?? "");
+  section("stale", report.stale, (s) => details.get(`stale:${s}`) ?? "");
+  section("recovered", recovered, () => "back from stale, files identical");
+  section("rejected", report.rejected, () => "");
   return lines.join("\n");
 }
 
 async function main(): Promise<void> {
   const root = path.resolve(import.meta.dirname, "..");
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
   const report = await runSync({
     root,
     registryUrl: "https://www.ui-skills.com/skills/registry.json",
     fetchText: ghFetchText,
     repoInfo: ghRepoInfo,
-    today: new Date().toISOString().slice(0, 10),
+    today,
   });
   for (const [k, v] of Object.entries(report)) console.log(`${k}: ${v.length}`);
 }

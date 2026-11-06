@@ -140,6 +140,15 @@ describe("runSync happy path", () => {
       expect(url).toContain(`/Alice/Skills/${C1}/`);
       expect(url).not.toContain("/main/");
     }
+    expect([...env.requested].sort()).toEqual(
+      [
+        REGISTRY_URL,
+        skillUrl(C1, "skills/clean-skill/SKILL.md"),
+        skillUrl(C1, "skills/with-extras/SKILL.md"),
+        skillUrl(C1, "skills/with-extras/ARTICLE.md"),
+        skillUrl(C1, "skills/with-extras/scripts/run.sh"),
+      ].sort(),
+    );
     expect(raw).toContain(skillUrl(C1, "skills/with-extras/scripts/run.sh"));
     expect(raw).toContain(skillUrl(C1, "skills/with-extras/ARTICLE.md"));
     expect(raw).not.toContain(skillUrl(C1, "skills/clean-skill/README.md"));
@@ -244,6 +253,15 @@ describe("path safety", () => {
     "C:/x.md",
     "",
     "a//b.md",
+    "a?b.md",
+    "a<b>.md",
+    'q"r.md',
+    "a|b.md",
+    "a*b.md",
+    "con.md",
+    "cat/NUL",
+    "dir/com1.txt",
+    "lpt9",
   ];
   for (const bad of badFiles) {
     it(`rejects file name ${JSON.stringify(bad)} and writes nothing for the skill`, async () => {
@@ -257,7 +275,7 @@ describe("path safety", () => {
     });
   }
 
-  for (const bad of ["../evil/x", "a/b/c", "alice", "alice/..", "/abs/x", "al\\ice/x", "alice/x."]) {
+  for (const bad of ["../evil/x", "a/b/c", "alice", "alice/..", "/abs/x", "al\\ice/x", "alice/x.", "alice/con", "alice/a?b"]) {
     it(`rejects pathSlug ${JSON.stringify(bad)}`, async () => {
       env.entry("alice/clean-skill").pathSlug = bad;
       const report = await env.run();
@@ -270,41 +288,124 @@ describe("path safety", () => {
     });
   }
 
-  it("rejects a duplicate pathSlug and an unparsable rawUrl", async () => {
+  it("rejects a duplicate pathSlug, also when only the case differs", async () => {
     env.registry.registry.push({ ...env.entry("alice/clean-skill") });
-    env.registry.registry.push({ ...env.entry("alice/clean-skill"), pathSlug: "alice/odd", rawUrl: "http://x/y" });
+    env.registry.registry.push({ ...env.entry("alice/clean-skill"), pathSlug: "Alice/Clean-Skill" });
     const report = await env.run();
     expect(report.rejected).toEqual([
+      expect.stringContaining("Alice/Clean-Skill (duplicate"),
       expect.stringContaining("alice/clean-skill (duplicate"),
-      expect.stringContaining("alice/odd"),
     ]);
   });
 
-  it("never follows a junction/symlink at the user dir or the skill dir", async () => {
-    const outside = path.join(env.root, "..", `outside-${path.basename(env.root)}`);
-    const outside2 = `${outside}-2`;
-    await mkdir(outside, { recursive: true });
-    await mkdir(outside2, { recursive: true });
-    await writeFile(path.join(outside, "keep.txt"), "keep");
-    await writeFile(path.join(outside2, "keep.txt"), "keep");
+  /** A directory the sync must never touch. */
+  async function victim(): Promise<{ dir: string; done: () => Promise<void> }> {
+    const dir = await mkdtemp(path.join(tmpdir(), "mvskills-victim-"));
+    await writeFile(path.join(dir, "victim.txt"), "precious");
+    await mkdir(path.join(dir, "sub"));
+    await writeFile(path.join(dir, "sub", "deep.txt"), "precious");
+    return { dir, done: () => rm(dir, { recursive: true, force: true }) };
+  }
+  const untouched = async (dir: string): Promise<void> => {
+    expect((await readdir(dir)).sort()).toEqual(["sub", "victim.txt"]);
+    expect(await readdir(path.join(dir, "sub"))).toEqual(["deep.txt"]);
+  };
+
+  for (const rel of ["runtime", "runtime/catalog", "runtime/licenses", "upstream", "reports"]) {
+    it(`refuses a junction at ${rel} and leaves the target untouched`, async () => {
+      const v = await victim();
+      try {
+        await mkdir(path.join(env.root, path.dirname(rel)), { recursive: true });
+        await symlink(v.dir, path.join(env.root, rel), "junction");
+        await expect(env.run()).rejects.toThrow(/symlink or junction/);
+        await untouched(v.dir);
+      } finally {
+        await v.done();
+      }
+    });
+  }
+
+  it("fails the skills under a junction at the user dir or at the skill dir, writes nothing through it", async () => {
+    const v = await victim();
     try {
       const catalog = path.join(env.root, "runtime", "catalog");
       await mkdir(catalog, { recursive: true });
-      await symlink(outside, path.join(catalog, "alice"), "junction");
-      await env.run();
-      expect(await readdir(outside)).toEqual(["keep.txt"]);
-      expect((await lstat(path.join(catalog, "alice"))).isSymbolicLink()).toBe(false);
+      await symlink(v.dir, path.join(catalog, "alice"), "junction");
+      const report = await env.run();
+      expect(report.missing).toEqual(["alice/clean-skill", "alice/with-extras", "carol/gone-skill"]);
+      expect((await env.record("alice/clean-skill")).failure).toMatch(/symlink or junction/);
+      await untouched(v.dir);
 
-      await rm(path.join(catalog, "alice", "clean-skill"), { recursive: true });
-      await symlink(outside2, path.join(catalog, "alice", "clean-skill"), "junction");
-      await env.run();
-      expect(await readdir(outside2)).toEqual(["keep.txt"]);
-      expect((await lstat(path.join(catalog, "alice", "clean-skill"))).isSymbolicLink()).toBe(false);
-      expect(await env.read("runtime/catalog/alice/clean-skill/SKILL.md")).toContain("calm palette");
+      await rm(path.join(catalog, "alice"), { force: true });
+      await mkdir(path.join(catalog, "alice"));
+      await symlink(v.dir, path.join(catalog, "alice", "clean-skill"), "junction");
+      const again = await env.run();
+      expect(again.missing).toEqual(["alice/clean-skill", "carol/gone-skill"]);
+      expect(again.added).toEqual(["alice/with-extras"]);
+      await untouched(v.dir);
     } finally {
-      await rm(outside, { recursive: true, force: true });
-      await rm(outside2, { recursive: true, force: true });
+      await v.done();
     }
+  });
+
+  it("does not delete through a junction when a skill is removed from the registry", async () => {
+    const v = await victim();
+    try {
+      await env.run();
+      const dir = path.join(env.root, "runtime/catalog/alice/with-extras");
+      await rm(dir, { recursive: true });
+      await symlink(v.dir, dir, "junction");
+      env.registry.registry = env.registry.registry.filter((r) => r.pathSlug !== "alice/with-extras");
+      const report = await env.run();
+      expect(report.rejected).toEqual([expect.stringContaining("alice/with-extras (not deleted")]);
+      await untouched(v.dir);
+    } finally {
+      await v.done();
+    }
+  });
+
+  it("does not clean a license directory that is a junction", async () => {
+    const v = await victim();
+    try {
+      await env.run();
+      env.infos["Alice/Skills@main"]!.licenseFiles = { LICENSE: "new\n" };
+      const lic = path.join(env.root, "runtime/licenses/Alice__Skills");
+      await rm(lic, { recursive: true });
+      await symlink(v.dir, lic, "junction");
+      const report = await env.run();
+      expect(report.rejected).toEqual([expect.stringContaining("licenses/Alice__Skills")]);
+      await untouched(v.dir);
+    } finally {
+      await v.done();
+    }
+  });
+
+  it("a write error inside one skill fails that skill only and the run completes", async () => {
+    await env.run();
+    const before = await env.record("alice/with-extras");
+    const catalog = path.join(env.root, "runtime", "catalog");
+    await rm(path.join(catalog, "alice"), { recursive: true });
+    await writeFile(path.join(catalog, "alice"), "i am a file, not a directory");
+    const report = await env.run();
+    expect(report.stale).toEqual(["alice/clean-skill", "alice/with-extras"]);
+    const rec = await env.record("alice/with-extras");
+    expect(rec).toMatchObject({ status: "stale", files: before.files });
+    expect(rec.failure).toMatch(/^error:/);
+    expect(await env.record("carol/gone-skill")).toMatchObject({ status: "missing" });
+  });
+
+  it("a staging failure leaves the previous directory and files untouched", async () => {
+    await env.run();
+    const target = path.join(env.root, "runtime/catalog/alice/with-extras");
+    const before = await walk(target);
+    env.web.set(skillUrl(C1, "skills/with-extras/SKILL.md"), "# changed\n");
+    // A file named .tmp makes staging impossible for every skill.
+    await rm(path.join(env.root, ".tmp"), { recursive: true, force: true });
+    await writeFile(path.join(env.root, ".tmp"), "a file, so staging cannot be created");
+    const report = await env.run();
+    expect(report.stale).toEqual(["alice/clean-skill", "alice/with-extras"]);
+    expect(await walk(target)).toEqual(before);
+    expect(await readFile(path.join(target, "SKILL.md"), "utf8")).toContain("curl -s");
   });
 });
 
@@ -315,7 +416,8 @@ describe("missing and stale", () => {
     expect(report.missing).toEqual(["alice/with-extras", "carol/gone-skill"]);
     expect(report.stale).toEqual([]);
     const rec = await env.record("alice/with-extras");
-    expect(rec).toMatchObject({ status: "missing", files: {}, license: "MIT", source: { commit: C1 } });
+    expect(rec).toMatchObject({ status: "missing", files: {}, license: "MIT", source: { commit: "" } });
+    expect(rec.failure).toContain("ARTICLE.md");
     await expect(lstat(path.join(env.root, "runtime/catalog/alice/with-extras"))).rejects.toThrow();
   });
 
@@ -337,10 +439,10 @@ describe("missing and stale", () => {
     expect(report.stale).toEqual(["alice/with-extras"]);
     expect(report.changed).toEqual([]);
     expect(report.missing).toEqual(["carol/gone-skill"]);
-    expect(await env.record("alice/with-extras")).toEqual({ ...before, status: "stale" });
+    expect(await env.record("alice/with-extras")).toMatchObject({ ...before, status: "stale" });
     const dir = path.join(env.root, "runtime/catalog/alice/with-extras");
     expect(await walk(dir)).toEqual(["ARTICLE.md", "SKILL.md", "scripts/run.sh"].sort());
-    expect(await env.read(`reports/${TODAY}-sync.md`)).toContain("## stale (1)\n\n- alice/with-extras");
+    expect(await env.read(`reports/${TODAY}-sync.md`)).toContain("## stale (1)\n\n- alice/with-extras: not found: ");
   });
 
   it("goes stale for every skill of a repo that disappears, then recovers", async () => {
@@ -356,23 +458,72 @@ describe("missing and stale", () => {
     expect((await env.record("alice/clean-skill")).status).toBeUndefined();
   });
 
-  it("treats a throwing fetchText or repoInfo as a failure, not a crash", async () => {
+  it("a repoInfo that throws for one repo only makes that repo stale, with the reason", async () => {
+    env.registry.registry.push({
+      ...env.entry("alice/clean-skill"),
+      pathSlug: "bob/ok",
+      rawUrl: `${RAW}/Bob/Pack/main/ok/SKILL.md`,
+    });
+    env.infos["Bob/Pack@main"] = { commit: C2, license: "MIT", licenseFiles: {} };
+    env.web.set(`${RAW}/Bob/Pack/${C2}/ok/SKILL.md`, "# ok\n");
     await env.run();
-    env.web.set(REGISTRY_URL, JSON.stringify(env.registry));
     const report = await runSync({
       root: env.root,
       registryUrl: REGISTRY_URL,
       today: TODAY,
-      fetchText: async (url) => {
-        if (url === REGISTRY_URL) return JSON.stringify(env.registry);
-        throw new Error("network down");
-      },
-      repoInfo: async () => {
-        throw new Error("gh failed");
+      fetchText: async (url) => (url === REGISTRY_URL ? JSON.stringify(env.registry) : env.web.get(url) ?? null),
+      repoInfo: async (repo, branch) => {
+        if (repo === "Alice/Skills") throw new Error("gh exploded");
+        return env.infos[`${repo}@${branch}`] ?? null;
       },
     });
     expect(report.stale).toEqual(["alice/clean-skill", "alice/with-extras"]);
-    expect(report.missing).toEqual(["carol/gone-skill"]);
+    expect((await env.record("alice/clean-skill")).failure).toBe("repository lookup failed: gh exploded");
+  });
+
+  it("fails the run, writing nothing, when every lookup throws (gh missing or logged out)", async () => {
+    await expect(
+      runSync({
+        root: env.root,
+        registryUrl: REGISTRY_URL,
+        today: TODAY,
+        fetchText: async (url) => (url === REGISTRY_URL ? JSON.stringify(env.registry) : null),
+        repoInfo: async () => {
+          throw new Error("spawn gh ENOENT");
+        },
+      }),
+    ).rejects.toThrow(/no skill could be synced: repository lookup failed: spawn gh ENOENT/);
+    await expect(lstat(path.join(env.root, "runtime", "manifest.json"))).rejects.toThrow();
+  });
+
+  it("fails the run when every download throws, but not when downloads merely 404", async () => {
+    await expect(
+      runSync({
+        root: env.root,
+        registryUrl: REGISTRY_URL,
+        today: TODAY,
+        fetchText: async (url) => {
+          if (url === REGISTRY_URL) return JSON.stringify(env.registry);
+          throw new Error("network down");
+        },
+        repoInfo: async (repo, branch) => env.infos[`${repo}@${branch}`] ?? null,
+      }),
+    ).rejects.toThrow(/network down/);
+    for (const k of [...env.web.keys()]) if (k.startsWith(RAW)) env.web.set(k, null);
+    const report = await env.run();
+    expect(report.missing).toHaveLength(3);
+  });
+
+  it("lists a skill back from stale with identical files as recovered", async () => {
+    await env.run();
+    env.web.set(skillUrl(C1, "skills/clean-skill/SKILL.md"), null);
+    await env.run();
+    const url = skillUrl(C1, "skills/clean-skill/SKILL.md");
+    env.web.set(url, "# Clean skill\n\nUse a calm palette.\n");
+    const report = await env.run();
+    expect(report).toMatchObject({ stale: [], changed: [], added: [] });
+    expect(await env.read(`reports/${TODAY}-sync.md`)).toContain("## recovered (1)\n\n- alice/clean-skill");
+    expect((await env.record("alice/clean-skill")).failure).toBeUndefined();
   });
 });
 
@@ -434,5 +585,148 @@ describe("registry failures", () => {
       ).rejects.toThrow(/registry/);
     }
     await expect(lstat(path.join(env.root, "upstream"))).rejects.toThrow();
+  });
+});
+
+describe("main file names and source fallback", () => {
+  const add = (slug: string, rawUrl: string, githubUrl = "", extra: RegistryEntry = {}): void => {
+    env.registry.registry.push({
+      ...env.entry("alice/clean-skill"),
+      pathSlug: slug,
+      name: slug.split("/")[1],
+      rawUrl,
+      githubUrl,
+      ...extra,
+    });
+  };
+
+  it("accepts any .md main file, several skills in one directory, and stores each as SKILL.md", async () => {
+    add("alice/animate", `${RAW}/Alice/Skills/main/skill/reference/animate.md`);
+    add("alice/adapt", `${RAW}/Alice/Skills/main/skill/reference/adapt.md`);
+    add("alice/root-md", `${RAW}/Alice/Skills/main/rad-spacing.md`);
+    add("alice/lower", `${RAW}/Alice/Skills/main/skills/graphify/skill.md`);
+    for (const f of ["skill/reference/animate.md", "skill/reference/adapt.md", "rad-spacing.md", "skills/graphify/skill.md"]) {
+      env.web.set(skillUrl(C1, f), `# ${f}\n`);
+    }
+    const report = await env.run();
+    expect(report.missing).toEqual(["carol/gone-skill"]);
+    expect(report.rejected).toEqual([]);
+    const animate = await env.record("alice/animate");
+    expect(animate.source).toEqual({ repo: "Alice/Skills", commit: C1, path: "skill/reference", file: "animate.md" });
+    expect(animate.files).toHaveProperty(["SKILL.md"]);
+    expect((await env.record("alice/root-md")).source).toMatchObject({ path: "", file: "rad-spacing.md" });
+    expect(await env.read("runtime/catalog/alice/lower/SKILL.md")).toBe("# skills/graphify/skill.md\n");
+    expect(env.requested).toContain(skillUrl(C1, "rad-spacing.md"));
+  });
+
+  it("falls back to githubUrl (blob) when rawUrl is not on raw.githubusercontent.com", async () => {
+    add("alice/rams", "https://www.rams.ai/rams.md", "https://github.com/Alice/Skills/blob/main/skills/clean-skill/SKILL.md");
+    const report = await env.run();
+    expect(report.added).toContain("alice/rams");
+    expect(await env.record("alice/rams")).toMatchObject({
+      source: { repo: "Alice/Skills", commit: C1, path: "skills/clean-skill", file: "SKILL.md" },
+    });
+  });
+
+  it("records off-GitHub sources as missing with the reason, never rejected", async () => {
+    add("danny/motion-ad", "https://www.danny.md/skills/motion-ad/raw", "https://www.danny.md/skills/motion-ad", { user: "danny", repo: "danny-md" });
+    add("shiftnudge/x", "https://shiftnudge.com/.well-known/agent-skills/x/SKILL.md", "https://shiftnudge.com/skill");
+    const report = await env.run();
+    expect(report.rejected).toEqual([]);
+    expect(report.missing).toEqual(["carol/gone-skill", "danny/motion-ad", "shiftnudge/x"]);
+    const rec = await env.record("danny/motion-ad");
+    expect(rec).toMatchObject({ status: "missing", files: {}, source: { repo: "danny/danny-md", commit: "" } });
+    expect(rec.failure).toContain("not a GitHub .md file URL");
+    expect(await env.read(`reports/${TODAY}-sync.md`)).toContain("- danny/motion-ad: source is not a GitHub");
+  });
+
+  it("does not query GitHub for a template-looking owner or repo ({owner}/{repo})", async () => {
+    add("alice/tpl", `${RAW}/%7Bowner%7D/%7Brepo%7D/main/SKILL.md`);
+    add("alice/tpl2", `${RAW}/{owner}/{repo}/main/SKILL.md`);
+    add("alice/tpl3", `${RAW}/Alice/Skills/ma in/SKILL.md`);
+    const report = await env.run();
+    expect(report.missing).toEqual(["alice/tpl", "alice/tpl2", "alice/tpl3", "carol/gone-skill"]);
+    expect(env.infoCalls.filter((c) => c.includes("{") || c.includes("%"))).toEqual([]);
+  });
+});
+
+describe("case-only slug change", () => {
+  it("keeps the files when alice/Old becomes alice/old", async () => {
+    env.entry("alice/clean-skill").pathSlug = "alice/Old";
+    await env.run();
+    env.entry("alice/Old").pathSlug = "alice/old";
+    const report = await env.run();
+    expect(report.removed).toEqual([]);
+    const slugs = (await env.manifest()).map((m) => m.pathSlug);
+    expect(slugs).toContain("alice/old");
+    expect(slugs).not.toContain("alice/Old");
+    expect(await env.read("runtime/catalog/alice/old/SKILL.md")).toContain("calm palette");
+  });
+});
+
+describe("file name collisions", () => {
+  const cases: Array<[string, string[]]> = [
+    ["case-only duplicate", ["X.md", "x.md"]],
+    ["file and directory prefix", ["scripts", "scripts/run.sh"]],
+    ["extra named like SKILL.md in another case", ["skill.md"]],
+  ];
+  for (const [label, files] of cases) {
+    it(`rejects ${label} and the run still completes`, async () => {
+      env.entry("alice/with-extras").files = files;
+      const report = await env.run();
+      expect(report.rejected).toEqual([expect.stringContaining("alice/with-extras")]);
+      expect(report.added).toEqual(["alice/clean-skill"]);
+      expect(await env.read(`reports/${TODAY}-sync.md`)).toContain("alice/with-extras (");
+    });
+  }
+
+  it("a later run with a bad extra keeps the previous files and manifest intact", async () => {
+    await env.run();
+    const before = await env.manifestText();
+    env.entry("alice/with-extras").files = ["ARTICLE.md", "a?b.md"];
+    const report = await env.run();
+    expect(report.rejected).toEqual([expect.stringContaining("alice/with-extras")]);
+    expect(await env.manifestText()).toBe(before);
+    expect(await walk(path.join(env.root, "runtime/catalog/alice/with-extras"))).toEqual(
+      ["ARTICLE.md", "SKILL.md", "scripts/run.sh"].sort(),
+    );
+  });
+});
+
+describe("report details and licenses", () => {
+  it("shows flag codes, failure reasons and old -> new commit with a file diff summary", async () => {
+    await env.run();
+    for (const [k, v] of [...env.web]) {
+      if (k.includes(`/Alice/Skills/${C1}/`)) env.web.set(k.replace(C1, C2), v);
+    }
+    env.web.set(skillUrl(C2, "skills/clean-skill/SKILL.md"), "# new\n");
+    env.web.set(skillUrl(C2, "skills/with-extras/ARTICLE.md"), null);
+    env.infos["Alice/Skills@main"] = { commit: C2, license: "MIT", licenseFiles: {} };
+    await env.run();
+    const md = await env.read(`reports/${TODAY}-sync.md`);
+    expect(md).toContain("- alice/clean-skill: 1111111 -> 2222222, files +0 -0 ~1");
+    expect(md).toContain("- alice/with-extras: executable-file, network-command, shell-pipe");
+    expect(md).toContain("- alice/with-extras: not found: ");
+    expect(md).toContain("- carol/gone-skill: repository or branch not found: Carol/Gone@main");
+  });
+
+  it("lists rejected items in the report file", async () => {
+    env.entry("alice/with-extras").files = ["../x.md"];
+    await env.run();
+    expect(await env.read(`reports/${TODAY}-sync.md`)).toContain("## rejected (1)\n\n- alice/with-extras (unsafe file name");
+  });
+
+  it("drops the old license text when the new commit has none, keeps it when the lookup errored", async () => {
+    await env.run();
+    expect(await env.read("runtime/licenses/Alice__Skills/LICENSE")).toContain("MIT License");
+    env.infos["Alice/Skills@main"] = { commit: C1, license: "NOASSERTION", licenseFiles: {}, licenseError: "boom" } as Info;
+    env.web.set(skillUrl(C1, "skills/clean-skill/SKILL.md"), "# edited\n");
+    await env.run();
+    expect(await env.read("runtime/licenses/Alice__Skills/LICENSE")).toContain("MIT License");
+    expect((await env.record("alice/clean-skill")).license).toBe("MIT");
+    env.infos["Alice/Skills@main"] = { commit: C1, license: "NONE", licenseFiles: {} };
+    await env.run();
+    await expect(lstat(path.join(env.root, "runtime/licenses/Alice__Skills"))).rejects.toThrow();
+    expect((await env.record("alice/clean-skill")).license).toBe("NONE");
   });
 });
