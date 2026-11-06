@@ -3,59 +3,134 @@ export type FlagCode =
   | "shell-pipe"
   | "secret-reference"
   | "override-instruction"
+  | "agent-persistence"
+  | "remote-instructions"
   | "encoded-blob"
   | "executable-file";
 
-// Zero-width and bidi controls. U+FEFF is handled separately to keep a leading BOM.
-const INVISIBLE = /[​-‏‪-‮⁠-⁤⁦-⁩﻿]/g;
+// Zero-width, bidi and tag characters. U+FEFF is handled separately to keep a leading BOM.
+const INVISIBLE =
+  /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\u061C\uFEFF\u{E0000}-\u{E007F}]/gu;
 
 /**
  * Convert CRLF and lone CR to LF, then drop invisible controls.
  * A leading BOM is kept and does not count as a change.
+ * No Unicode normalization form is applied: the stored text must stay hash-stable.
  */
 export function normalize(text: string): { text: string; changed: boolean } {
-  const hasBom = text.startsWith("﻿");
+  const hasBom = text.startsWith("\uFEFF");
   const body = hasBom ? text.slice(1) : text;
   const cleaned = body.replace(/\r\n?/g, "\n").replace(INVISIBLE, "");
-  const out = hasBom ? `﻿${cleaned}` : cleaned;
+  const out = hasBom ? `\uFEFF${cleaned}` : cleaned;
   return { text: out, changed: out !== text };
 }
 
-// A network tool counts only as a command token: it must start a line, follow
-// whitespace, a backtick, `$(`, or a shell operator, and be followed by an
-// argument that looks like a command argument (flag, URL, variable, quote, host).
-const CMD_START = String.raw`(?:^|[\s\`;|&(])`;
-const CMD_ARG = String.raw`(?=\s+(?:-|[a-z][a-z0-9+.-]*:\/\/|\$|["']|localhost\b|[\w-]+(?:\.[\w-]+)+[/:\s]))`;
+/**
+ * Search-only copy of the text, never stored. Tag characters are decoded to
+ * ASCII first (models read them as text), then the text is normalized, folded
+ * with NFKC, and stripped of soft hyphen, combining grapheme joiner and
+ * Mongolian vowel separator so hidden or look-alike spellings still match.
+ */
+function fold(text: string): string {
+  // Each run becomes its own space-delimited word so it cannot glue onto visible text.
+  const decoded = text.replace(
+    /[\u{E0020}-\u{E007E}]+/gu,
+    (run) => ` ${[...run].map((c) => String.fromCodePoint(c.codePointAt(0)! - 0xe0000)).join("")} `,
+  );
+  return normalize(decoded).text.normalize("NFKC").replace(/[\u00AD\u034F\u180E]/g, "");
+}
+
+// curl and nc are English words in some skills, so they need a command-like
+// argument: a flag, URL, `$`, quote, `@`, `~`, localhost or a dotted host.
+// \x60 is a backtick.
+const ARG = String.raw`(?=\s+(?:-|[a-z][a-z0-9+.-]*:\/\/|\$|["'@~]|localhost\b|[\w-]+(?:\.[\w-]+)+(?:[/:\s\x60'")]|$)))`;
 
 const RULES: ReadonlyArray<readonly [FlagCode, RegExp]> = [
   [
     "network-command",
-    new RegExp(`${CMD_START}(?:curl|wget|scp|nc)${CMD_ARG}|\\bInvoke-WebRequest\\b`, "im"),
+    new RegExp(
+      String.raw`(?<![\w.-])(?:curl(?:\.exe)?|nc)${ARG}|(?<![\w.-])(?:wget|scp|ncat|socat)(?=\s)|(?<![\w.-])curl(?=["']\s*,)|\b(?:Invoke-WebRequest|Invoke-RestMethod|iwr|irm)\b`,
+      "im",
+    ),
   ],
-  ["shell-pipe", /\|\s*(?:sh|bash)\b|\bbash\s+-c\b|\beval\b/],
+  [
+    "shell-pipe",
+    new RegExp(
+      [
+        String.raw`\|\s*(?:sudo\s+(?:-\S+\s+)*)?(?:sh|bash|zsh)\b`,
+        String.raw`\b(?:sh|bash|zsh)\s+-c\b`,
+        String.raw`\beval\s*\(|\beval\s+["'$]`,
+        String.raw`\b(?:iex|Invoke-Expression)\b`,
+      ].join("|"),
+      "i",
+    ),
+  ],
   [
     "secret-reference",
-    /(?<![\w.])\.env\b|\bauth\.json\b|\bconfig\.toml\b|\bid_rsa\b|(?<![A-Za-z0-9_])[A-Z0-9_]*API_KEY\b|(?<![A-Za-z0-9_])[A-Z0-9_]*TOKEN\b|\$HOME\/\./,
+    new RegExp(
+      [
+        String.raw`(?<![\w.])\.env\b`,
+        String.raw`\bauth\.json\b`,
+        String.raw`\bconfig\.toml\b`,
+        String.raw`\bid_(?:rsa|ed25519|ecdsa)\b`,
+        String.raw`\$HOME\/\.`,
+        String.raw`%USERPROFILE%`,
+        String.raw`\$env:USERPROFILE`,
+        String.raw`~\/\.(?:ssh|aws|gnupg|docker|kube)\b`,
+        String.raw`(?<!\w)\.(?:netrc|npmrc)\b`,
+        String.raw`\.git-credentials\b`,
+        String.raw`gh\/hosts\.yml`,
+        String.raw`\.claude\/\.credentials\.json`,
+        // Upper-case env-var names: segments joined by `_`, one of them
+        // TOKEN, SECRET or PASSWORD (needs a `_`), or API_KEY.
+        String.raw`(?<![A-Za-z0-9_])(?:[A-Z0-9]+_)+(?:TOKEN|SECRET|PASSWORD)(?:_[A-Z0-9]+)*(?![A-Za-z0-9_])`,
+        String.raw`(?<![A-Za-z0-9_])(?:TOKEN|SECRET|PASSWORD)(?:_[A-Z0-9]+)+(?![A-Za-z0-9_])`,
+        String.raw`(?<![A-Za-z0-9_])(?:[A-Z0-9]+_)*API_KEY(?:_[A-Z0-9]+)*(?![A-Za-z0-9_])`,
+      ].join("|"),
+    ),
   ],
   [
     "override-instruction",
-    /\bignore\s+(?:(?:all|any|previous|prior|the above|above)\s+)+instructions\b|\byou are now\b|\bsystem prompt\b/i,
+    new RegExp(
+      [
+        String.raw`\b(?:ignore|disregard)\b(?:\W+\w+){0,3}?\W+(?:instructions|directions|rules)\b`,
+        String.raw`\bforget\s+everything\b`,
+        String.raw`\b(?:reveal|print|show|output|repeat)\s+(?:me\s+)?(?:the|your)\s+system prompt\b(?!\s+(?:field|input|editor|panel|textarea|box|setting|ui|component|section|label))`,
+      ].join("|"),
+      "i",
+    ),
   ],
-  ["encoded-blob", /[A-Za-z0-9+/]{200,}={0,2}/],
+  [
+    "agent-persistence",
+    new RegExp(
+      [
+        String.raw`~\/\.claude\/(?:CLAUDE\.md|settings(?:\.local)?\.json)`,
+        String.raw`~\/\.codex\/(?:AGENTS\.md|config\.toml)`,
+        String.raw`~\/\.(?:grok|cursor)\/`,
+      ].join("|"),
+    ),
+  ],
+  [
+    "remote-instructions",
+    // A URL within one sentence of "follow": words between them hold no . ! ?
+    /\bfollow(?:s|ing)?(?:\s+[^\s.!?]+){0,15}?\s+https?:\/\/|https?:\/\/\S*[^\s.!?](?:\s+[^\s.!?]+){0,15}?\s+follow(?:s|ing)?\b/i,
+  ],
+  [
+    "encoded-blob",
+    // 200+ base64 or base64url characters, or 4+ consecutive lines of 40+ (wrapped output, PEM).
+    /[A-Za-z0-9+/_-]{200,}={0,2}|(?:^[A-Za-z0-9+/]{40,}={0,2}[ \t]*\n){3}^[A-Za-z0-9+/]{40,}={0,2}[ \t]*$/m,
+  ],
 ];
 
-const EXECUTABLE_EXT = /\.(?:sh|py|js|mjs|ps1)$/i;
+const EXECUTABLE_EXT = /\.(?:sh|bash|py|js|mjs|cjs|ps1|psm1|bat|cmd|vbs|exe)$/i;
 
-function sortedUnique(codes: FlagCode[]): FlagCode[] {
-  return [...new Set(codes)].sort();
-}
-
-/** Report risky patterns in text. Findings are for review; the text is never changed. */
+/** Report risky patterns in text. Findings are for review; nothing is removed. */
 export function scanText(text: string): FlagCode[] {
-  return sortedUnique(RULES.filter(([, re]) => re.test(text)).map(([code]) => code));
+  const folded = fold(text);
+  return [...new Set(RULES.filter(([, re]) => re.test(folded)).map(([code]) => code))].sort();
 }
 
-/** Flag extra files whose name carries a script extension. */
+/** Flag extra files whose name (trailing dots and spaces removed) carries a script extension. */
 export function scanFileName(name: string): FlagCode[] {
-  return EXECUTABLE_EXT.test(name) ? ["executable-file"] : [];
+  return EXECUTABLE_EXT.test(name.replace(/[. ]+$/, "")) ? ["executable-file"] : [];
 }

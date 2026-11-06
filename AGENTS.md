@@ -9,6 +9,9 @@ serves it. Design: `.maxvision/specs/2026-11-06-mvskills-design.md`. Plan:
 - `pnpm dlx pnpm@10.33.2 install` (pnpm is pinned by `packageManager`; Node 24
   or >= 26, see `.nvmrc`). Corepack is not installed on this machine;
   alternative: `npm i -g corepack`, then `corepack pnpm install`.
+  `pnpm-workspace.yaml` sets `useNodeVersion: 24.22.2`, so pnpm scripts
+  (`pnpm test`, `pnpm exec`, `pnpm node`) run Node 24.22.2. Calling `node` or
+  `npx` directly uses the system Node.
 - `pnpm test` (vitest)
 - `pnpm typecheck` (`tsc --noEmit`, TypeScript 7)
 - `pnpm build` (esbuild bundle to `runtime/mvskills-mcp.mjs`; available after
