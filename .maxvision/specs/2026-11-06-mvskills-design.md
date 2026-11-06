@@ -239,6 +239,16 @@ has one) and lists the normalized Apache-2.0 skills as modified. The filter
 is a build step of the consumer, driven by the manifest; this repository
 keeps everything.
 
+Owner, 2026-11-06: every skill is still offered to customers. The desktop app
+embeds the MIT/Apache-2.0 ones and lists the others with an Install action
+that downloads them on the customer's machine from the author's public
+repository: `https://raw.githubusercontent.com/<repo>/<commit>/<path>/<file>`
+(omit `<path>/` when `path` is empty) at the manifest's pinned commit, never a
+branch, applies the same `normalize`, and installs only when every sha256
+matches the manifest. It shows attribution, the source link and the skill's
+flags before installing; a deleted commit or a hash mismatch fails with a
+clear message.
+
 ## Update cadence
 
 On demand, suggested weekly: `pnpm sync` -> PR in mvskills -> merge -> bump
