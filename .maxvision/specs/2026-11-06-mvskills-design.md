@@ -135,8 +135,11 @@ Amended 2026-11-06 after the Task 2 review measured 604 real SKILL.md files.
     `~/.claude/CLAUDE.md`, `~/.claude/settings.json`, `~/.codex/AGENTS.md`,
     `~/.codex/config.toml`, `~/.grok/`, `~/.cursor/` (not `~/.claude/skills/`,
     which is the normal install path);
-  - `remote-instructions`: an http(s) URL within one sentence of "follow" (for
-    example "fetch <url> and follow every step"), which reintroduces live text;
+  - `remote-instructions`: an http(s) URL (bare or in a Markdown link) within
+    about 15 words of "follow" plus an object ("follow it", "follow every
+    step", "follow the instructions/steps/guide/playbook/rules"), for example
+    "fetch <url> and follow every step", which reintroduces live text;
+    "following", "follows" and "follow-up" do not count;
   - `encoded-blob`: a base64 or base64url run of 200+ characters, or 4+
     consecutive lines of 40+ base64 characters (wrapped output, PEM);
   - `executable-file`: an extra file whose name (trailing dots and spaces
