@@ -45,6 +45,9 @@ function fold(text: string): string {
 // \x60 is a backtick.
 const ARG = String.raw`(?=\s+(?:-|[a-z][a-z0-9+.-]*:\/\/|\$|["'@~]|localhost\b|[\w-]+(?:\.[\w-]+)+(?:[/:\s\x60'")]|$)))`;
 
+const FOLLOW = String.raw`\bfollow\s+(?:it|them|this|that|these|those|every|each|all|its|their|the\s+(?:steps?|instructions?|directions?|playbook|guide|prompt|rules))\b`;
+const WORD = String.raw`\s+\S*[^\s.!?]`;
+
 const RULES: ReadonlyArray<readonly [FlagCode, RegExp]> = [
   [
     "network-command",
@@ -112,8 +115,12 @@ const RULES: ReadonlyArray<readonly [FlagCode, RegExp]> = [
   ],
   [
     "remote-instructions",
-    // A URL within one sentence of "follow": words between them hold no . ! ?
-    /\bfollow(?:s|ing)?(?:\s+[^\s.!?]+){0,15}?\s+https?:\/\/|https?:\/\/\S*[^\s.!?](?:\s+[^\s.!?]+){0,15}?\s+follow(?:s|ing)?\b/i,
+    // An http(s) URL within ~15 words of "follow" plus an object ("follow every step",
+    // "follow the guide"). "following", "follows" and "follow-up" do not count.
+    new RegExp(
+      String.raw`${FOLLOW}(?:${WORD}){0,15}?\s+\S*?https?:\/\/|https?:\/\/\S*[^\s.!?](?:${WORD}){0,15}?\s+${FOLLOW}`,
+      "i",
+    ),
   ],
   [
     "encoded-blob",
