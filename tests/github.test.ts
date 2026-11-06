@@ -78,7 +78,15 @@ describe("repoInfo", () => {
     const gh = fakeGh({ "repos/O/R/commits/main": Object.assign(new Error("spawn gh ENOENT"), { code: "ENOENT" }) });
     await expect(createRepoInfo({ run: gh.run, fetchText: async () => null })("O/R", "main")).rejects.toThrow(/ENOENT/);
     const gh2 = fakeGh({ "repos/O/R/commits/main": new GhError("Command failed", "gh: HTTP 401: Bad credentials") });
-    await expect(createRepoInfo({ run: gh2.run, fetchText: async () => null })("O/R", "main")).rejects.toThrow();
+    await expect(createRepoInfo({ run: gh2.run, fetchText: async () => null })("O/R", "main")).rejects.toThrow("gh: HTTP 401: Bad credentials");
+  });
+
+  it("rethrows the first stderr line of gh, not the command line", async () => {
+    const err = new GhError("Command failed: gh api repos/O/R/commits/main --jq .sha", "\nTo get started with GitHub CLI, please run:  gh auth login\nOr set GH_TOKEN\n");
+    const gh = fakeGh({ "repos/O/R/commits/main": err });
+    await expect(createRepoInfo({ run: gh.run, fetchText: async () => null })("O/R", "main")).rejects.toThrow(
+      /^To get started with GitHub CLI, please run:  gh auth login$/,
+    );
   });
 
   it("a license lookup failure keeps the commit and says so", async () => {
@@ -88,7 +96,7 @@ describe("repoInfo", () => {
       "repos/O/R": "Apache-2.0",
     });
     const info = await createRepoInfo({ run: gh.run, fetchText: async () => null })("O/R", "main");
-    expect(info).toMatchObject({ commit: SHA, license: "Apache-2.0", licenseFiles: {}, licenseError: expect.stringContaining("Command failed") });
+    expect(info).toMatchObject({ commit: SHA, license: "Apache-2.0", licenseFiles: {}, licenseError: "gh: HTTP 502" });
   });
 
   it("reports NONE when GitHub detected no license", async () => {

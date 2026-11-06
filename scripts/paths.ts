@@ -14,9 +14,9 @@ export function safeRelPath(p: string): boolean {
   return p !== "" && p.split("/").every(safeSegment);
 }
 
-/** A name that may be created locally: safe segments and no Windows reserved device names. */
+/** A name that may be created locally: safe segments, no Windows reserved device names, no leading dot. */
 export function safeLocalPath(p: string): boolean {
-  return safeRelPath(p) && !p.split("/").some((s) => RESERVED.test(s));
+  return safeRelPath(p) && !p.split("/").some((s) => RESERVED.test(s) || s.startsWith("."));
 }
 
 /** True when a relative name could escape or misbehave on disk (POSIX or Windows). */

@@ -64,7 +64,9 @@ async function ghApi(run: GhRunner, args: string[]): Promise<string | null> {
   } catch (err) {
     const text = `${(err as { stderr?: string }).stderr ?? ""} ${(err as Error).message}`;
     if (/HTTP (?:404|422)|Not Found|No commit found/i.test(text)) return null;
-    throw err;
+    // execFile's message is the command line; gh's own words are in stderr.
+    const stderrLine = ((err as { stderr?: string }).stderr ?? "").split(/\r?\n/).find((l) => l.trim() !== "");
+    throw stderrLine === undefined ? err : new Error(stderrLine.trim());
   }
 }
 

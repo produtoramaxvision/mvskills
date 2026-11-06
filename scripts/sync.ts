@@ -87,7 +87,29 @@ const sha256 = (bytes: Buffer): string => `sha256:${createHash("sha256").update(
 const isStrings = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((x) => typeof x === "string");
 const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
-const msg = (err: unknown): string => (err instanceof Error ? err.message : String(err)).split("\n")[0] ?? "";
+
+/** The swap failed and the old files could not be put back; they are left at `where`. */
+class SwapLostError extends Error {
+  constructor(
+    public where: string,
+    detail: string,
+  ) {
+    super(`swap failed and restore failed (${detail}); old files left in ${where}`);
+  }
+}
+
+const RETRY_CODES = new Set(["EPERM", "EACCES", "EBUSY"]);
+/** rename with a few retries on the transient Windows errors. */
+async function renameRetry(from: string, to: string): Promise<void> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await rename(from, to);
+    } catch (err) {
+      if (attempt >= 3 || !RETRY_CODES.has((err as NodeJS.ErrnoException).code ?? "")) throw err;
+      await new Promise((r) => setTimeout(r, 50 * (attempt + 1)));
+    }
+  }
+}
 
 /** Validate one registry entry. Returns the entry or the reason it is rejected. */
 function parseEntry(raw: unknown): { entry: Entry } | { slug: string; reason: string } {
@@ -141,9 +163,23 @@ function matchSource(url: string, re: RegExp): Source | null {
   return { repo: `${owner}/${repo}`, branch, dir: cut < 0 ? "" : rest.slice(0, cut), file: rest.slice(cut + 1) };
 }
 
-/** rawUrl on raw.githubusercontent.com, else githubUrl (blob), else null. */
-function parseSource(entry: Entry): Source | null {
-  return matchSource(entry.rawUrl, RAW_URL) ?? matchSource(entry.githubUrl, BLOB_URL);
+/**
+ * A rawUrl on raw.githubusercontent.com is used as is (and fails with the reason when it does not
+ * validate). Only a rawUrl on another host falls back to the githubUrl blob URL.
+ */
+function parseSource(entry: Entry): { src: Source } | { reason: string } {
+  if (entry.rawUrl.startsWith("https://raw.githubusercontent.com/")) {
+    const src = matchSource(entry.rawUrl, RAW_URL);
+    return src === null
+      ? { reason: `rawUrl is not a valid .md file URL (owner, repo, branch and path must be safe): ${entry.rawUrl}` }
+      : { src };
+  }
+  const src = matchSource(entry.githubUrl, BLOB_URL);
+  return src === null
+    ? {
+        reason: `source is not a GitHub .md file URL (rawUrl ${entry.rawUrl || "(none)"}, githubUrl ${entry.githubUrl || "(none)"})`,
+      }
+    : { src };
 }
 
 async function readJson(file: string): Promise<unknown> {
@@ -182,6 +218,16 @@ function diffSummary(prev: Record<string, string>, next: Record<string, string>)
 
 export async function runSync(opts: SyncOptions): Promise<SyncReport> {
   const { root, today } = opts;
+  /** First line of an error, without absolute paths or run-specific staging names. */
+  const msg = (err: unknown): string => {
+    const text = (err instanceof Error ? err.message : String(err)).split("\n")[0] ?? "";
+    const rootFwd = root.replaceAll("\\", "/");
+    return text
+      .replaceAll("\\", "/")
+      .replaceAll(`${rootFwd}/`, "")
+      .replaceAll(rootFwd, "")
+      .replace(/\.tmp\/sync-[^/\s']+(?:\/(?:new|old)-\d+(?:\/\d+)?)?/g, ".tmp");
+  };
   const catalogParts = ["runtime", "catalog"];
   const report: SyncReport = {
     added: [],
@@ -258,6 +304,7 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
 
   const stageRoot = path.join(root, ".tmp", `sync-${process.pid}-${Date.now()}`);
   let stageCount = 0;
+  const lostTrash = new Set<string>();
 
   /** Replace the skill directory with the staged one; restore the old one if the swap fails. */
   const swapIn = async (stage: string, slug: string, prevSlug: string | undefined): Promise<void> => {
@@ -277,11 +324,20 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
         await rename(from, to);
         moved.push([from, to]);
       }
-      await rename(stage, path.join(root, ...catalogParts, ...slug.split("/")));
+      await renameRetry(stage, path.join(root, ...catalogParts, ...slug.split("/")));
     } catch (err) {
+      let stuck = false;
       for (const [from, to] of moved.reverse()) {
-        await mkdir(path.dirname(from), { recursive: true }).catch(() => undefined);
-        await rename(to, from).catch(() => undefined);
+        try {
+          await mkdir(path.dirname(from), { recursive: true });
+          await renameRetry(to, from);
+        } catch {
+          stuck = true;
+        }
+      }
+      if (stuck) {
+        lostTrash.add(trash);
+        throw new SwapLostError(path.relative(root, trash).replaceAll("\\", "/"), msg(err));
       }
       throw err;
     }
@@ -297,13 +353,14 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
       description: entry.description,
       topics: entry.topics,
     };
-    const src = parseSource(entry);
+    const parsedSource = parseSource(entry);
+    const src = "src" in parsedSource ? parsedSource.src : null;
     const repo = src?.repo ?? entry.fallbackRepo;
     let info: RepoInfo | null = null;
 
     // Had files before: keep them and the record, mark stale. Never had: missing.
-    const failed = (reason: string, infra = false): Outcome => {
-      if (prev !== undefined && Object.keys(prev.files).length > 0) {
+    const failed = (reason: string, infra = false, lost = false): Outcome => {
+      if (!lost && prev !== undefined && Object.keys(prev.files).length > 0) {
         return { record: { ...prev, status: "stale", failure: reason }, repo, info, fresh: false, infra };
       }
       return {
@@ -325,9 +382,7 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
     };
 
     try {
-      if (src === null) {
-        return failed(`source is not a GitHub .md file URL (rawUrl ${entry.rawUrl || "(none)"}, githubUrl ${entry.githubUrl || "(none)"})`);
-      }
+      if (src === null) return failed("reason" in parsedSource ? parsedSource.reason : "no source");
       const looked = await infoFor(src.repo, src.branch);
       info = looked.info;
       if (info === null) {
@@ -388,6 +443,7 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
         infra: false,
       };
     } catch (err) {
+      if (err instanceof SwapLostError) return failed(err.message, false, true);
       return failed(`error: ${msg(err)}`);
     }
   };
@@ -403,7 +459,14 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
       }
     }),
   );
-  await rm(stageRoot, { recursive: true, force: true });
+  // Trash that could not be restored is the only copy of the old files: keep it.
+  if (lostTrash.size === 0) {
+    await rm(stageRoot, { recursive: true, force: true });
+  } else {
+    for (const name of await readdir(stageRoot).catch(() => [] as string[])) {
+      if (!lostTrash.has(path.join(stageRoot, name))) await rm(path.join(stageRoot, name), { recursive: true, force: true });
+    }
+  }
 
   // Nothing worked and something broke on the way (gh missing, network down): fail the run.
   const done = outcomes.filter((o): o is Outcome => o !== null);
@@ -506,10 +569,10 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
   const sorted = [...records.values()].sort((a, b) => byText(a.pathSlug, b.pathSlug));
   for (const k of Object.keys(report) as Array<keyof SyncReport>) report[k].sort(byText);
   recovered.sort(byText);
-  await writeAtomic(root, ["upstream", "registry.json"], registryText);
   await writeAtomic(root, ["runtime", "manifest.json"], `${JSON.stringify(sorted, null, 2)}\n`);
   await writeAtomic(root, ["runtime", "ATTRIBUTION.md"], attribution(sorted));
   await writeAtomic(root, ["reports", `${today}-sync.md`], renderReport(today, sorted.length, report, details, recovered));
+  await writeAtomic(root, ["upstream", "registry.json"], registryText);
   return report;
 }
 

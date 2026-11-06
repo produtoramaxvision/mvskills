@@ -262,6 +262,9 @@ describe("path safety", () => {
     "cat/NUL",
     "dir/com1.txt",
     "lpt9",
+    ".git/config",
+    ".gitignore",
+    "docs/.hidden.md",
   ];
   for (const bad of badFiles) {
     it(`rejects file name ${JSON.stringify(bad)} and writes nothing for the skill`, async () => {
@@ -275,7 +278,7 @@ describe("path safety", () => {
     });
   }
 
-  for (const bad of ["../evil/x", "a/b/c", "alice", "alice/..", "/abs/x", "al\\ice/x", "alice/x.", "alice/con", "alice/a?b"]) {
+  for (const bad of ["../evil/x", "a/b/c", "alice", "alice/..", "/abs/x", "al\\ice/x", "alice/x.", "alice/con", "alice/a?b", "alice/.git", ".alice/x"]) {
     it(`rejects pathSlug ${JSON.stringify(bad)}`, async () => {
       env.entry("alice/clean-skill").pathSlug = bad;
       const report = await env.run();
@@ -391,6 +394,9 @@ describe("path safety", () => {
     const rec = await env.record("alice/with-extras");
     expect(rec).toMatchObject({ status: "stale", files: before.files });
     expect(rec.failure).toMatch(/^error:/);
+    expect(rec.failure).toContain("runtime/catalog/alice");
+    expect(rec.failure).not.toContain(env.root.replaceAll("\\", "/"));
+    expect(rec.failure).not.toContain(".tmp");
     expect(await env.record("carol/gone-skill")).toMatchObject({ status: "missing" });
   });
 
@@ -728,5 +734,38 @@ describe("report details and licenses", () => {
     await env.run();
     await expect(lstat(path.join(env.root, "runtime/licenses/Alice__Skills"))).rejects.toThrow();
     expect((await env.record("alice/clean-skill")).license).toBe("NONE");
+  });
+});
+
+describe("source URL rules and write order", () => {
+  it("source directories may start with a dot (.claude/skills/x), local names may not", async () => {
+    env.registry.registry.push({
+      ...env.entry("alice/clean-skill"),
+      pathSlug: "alice/dotted",
+      rawUrl: `${RAW}/Alice/Skills/main/.claude/skills/dotted/SKILL.md`,
+    });
+    env.web.set(skillUrl(C1, ".claude/skills/dotted/SKILL.md"), "# dotted\n");
+    const report = await env.run();
+    expect(report.added).toContain("alice/dotted");
+    expect((await env.record("alice/dotted")).source.path).toBe(".claude/skills/dotted");
+  });
+
+  it("an invalid raw.githubusercontent.com rawUrl is not rescued by githubUrl", async () => {
+    env.registry.registry.push({
+      ...env.entry("alice/clean-skill"),
+      pathSlug: "alice/badraw",
+      rawUrl: `${RAW}/Alice/Skills/main/skills/a b/SKILL.md`,
+      githubUrl: "https://github.com/Alice/Skills/blob/main/skills/clean-skill/SKILL.md",
+    });
+    const report = await env.run();
+    expect(report.missing).toContain("alice/badraw");
+    expect((await env.record("alice/badraw")).failure).toContain("rawUrl is not a valid .md file URL");
+  });
+
+  it("writes the manifest before upstream/registry.json", async () => {
+    await mkdir(path.join(env.root, "upstream", "registry.json"), { recursive: true });
+    await expect(env.run()).rejects.toThrow();
+    expect((await env.manifest()).map((m) => m.pathSlug)).toContain("alice/clean-skill");
+    expect(await readdir(path.join(env.root, "reports"))).toEqual([`${TODAY}-sync.md`]);
   });
 });
