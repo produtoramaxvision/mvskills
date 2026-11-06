@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { safeLocalPath, validOwner, validRepoName } from "./paths.js";
+import { safeLocalPath, safeRelPath, validOwner, validRepoName } from "./paths.js";
 
 const execFileP = promisify(execFile);
 
@@ -114,3 +114,107 @@ export function createRepoInfo(deps: { run: GhRunner; fetchText: (url: string) =
 }
 
 export const repoInfo = createRepoInfo({ run: ghRun, fetchText: (u) => fetchText(u) });
+
+export const MAX_EXTERNAL_BYTES = 1024 * 1024;
+const MAX_REDIRECTS = 3;
+
+/**
+ * GET a text page off GitHub: https only, redirects only inside the same host, at most 1 MiB,
+ * strict UTF-8, retry on 429/5xx. Null on 404.
+ */
+export async function fetchExternalText(url: string, deps: FetchDeps = {}): Promise<string | null> {
+  const doFetch = deps.fetch ?? fetch;
+  const sleep = deps.sleep ?? defaultSleep;
+  const retries = deps.retries ?? 3;
+  let current = new URL(url);
+  if (current.protocol !== "https:") throw new Error(`external sources must use https: ${url}`);
+  const host = current.host;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    let res: Response | undefined;
+    let lastError: Error = new Error(`GET ${current.href} failed`);
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      if (attempt > 0) await sleep(500 * 2 ** (attempt - 1));
+      try {
+        const r = await doFetch(current.href, { redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS) });
+        if (r.status === 429 || r.status >= 500) {
+          lastError = new Error(`GET ${current.href} -> HTTP ${r.status}`);
+          continue;
+        }
+        res = r;
+        break;
+      } catch (err) {
+        lastError = err as Error;
+      }
+    }
+    if (res === undefined) throw lastError;
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get("location");
+      if (location === null) throw new Error(`GET ${current.href}: redirect without location`);
+      const next = new URL(location, current);
+      if (next.protocol !== "https:" || next.host !== host) {
+        throw new Error(`redirect from ${host} to ${next.host} refused`);
+      }
+      current = next;
+      continue;
+    }
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`GET ${current.href} -> HTTP ${res.status}`);
+    const declared = Number(res.headers.get("content-length") ?? "0");
+    if (declared > MAX_EXTERNAL_BYTES) throw new Error(`${current.href} is larger than 1 MiB`);
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    const reader = res.body?.getReader();
+    for (;;) {
+      const part = reader === undefined ? { done: true as const, value: undefined } : await reader.read();
+      if (part.done) break;
+      size += part.value.byteLength;
+      if (size > MAX_EXTERNAL_BYTES) {
+        await reader?.cancel().catch(() => undefined);
+        throw new Error(`${current.href} is larger than 1 MiB`);
+      }
+      chunks.push(part.value);
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const c of chunks) {
+      bytes.set(c, offset);
+      offset += c.byteLength;
+    }
+    try {
+      return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    } catch {
+      throw new Error(`GET ${current.href}: body is not valid UTF-8`);
+    }
+  }
+  throw new Error(`too many redirects from ${url}`);
+}
+
+/**
+ * Build `fileHistory`: the last commit reachable from `head` that touched `filePath` and its
+ * first parent. Null when the path has no history.
+ */
+export function createFileHistory(deps: { run: GhRunner }) {
+  return async function fileHistory(
+    repo: string,
+    head: string,
+    filePath: string,
+  ): Promise<{ lastTouch: string; parent: string | null } | null> {
+    const [owner = "", name = "", ...rest] = repo.split("/");
+    if (rest.length > 0 || !validOwner(owner) || !validRepoName(name) || !SHA.test(head) || !safeRelPath(filePath)) {
+      throw new Error(`refusing to query history for ${JSON.stringify(`${repo}@${head}:${filePath}`)}`);
+    }
+    const encoded = filePath.split("/").map(encodeURIComponent).join("/");
+    const touch = await ghApi(deps.run, [
+      `repos/${repo}/commits?sha=${head}&path=${encoded}&per_page=1`,
+      "--jq",
+      ".[0].sha",
+    ]);
+    const lastTouch = touch?.trim() ?? "";
+    if (!SHA.test(lastTouch)) return null;
+    const parentOut = await ghApi(deps.run, [`repos/${repo}/commits/${lastTouch}`, "--jq", ".parents[0].sha"]);
+    const parent = parentOut?.trim() ?? "";
+    return { lastTouch, parent: SHA.test(parent) ? parent : null };
+  };
+}
+
+export const fileHistory = createFileHistory({ run: ghRun });

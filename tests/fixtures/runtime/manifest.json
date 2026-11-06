@@ -160,5 +160,70 @@
     },
     "flags": [],
     "normalized": false
+  },
+  {
+    "pathSlug": "heidi/archived-skill",
+    "name": "archived-skill",
+    "description": "Deleted by its author, kept here",
+    "topics": [
+      "archive"
+    ],
+    "source": {
+      "repo": "heidi/skills",
+      "commit": "207c8a4da0000000000000000000000000000000",
+      "path": "skills/archived",
+      "file": "SKILL.md"
+    },
+    "license": "MIT",
+    "files": {
+      "SKILL.md": "sha256:5f031d59cd7867ac7c5ead7588a977876328960427be6d6f76515473e91f3d58"
+    },
+    "flags": [],
+    "normalized": false,
+    "upstream": "removed",
+    "removedIn": "6882293140000000000000000000000000000000"
+  },
+  {
+    "pathSlug": "ivan/snapshot-skill",
+    "name": "snapshot-skill",
+    "description": "A page off GitHub",
+    "topics": [
+      "archive"
+    ],
+    "source": {
+      "url": "https://www.example.org/skills/snapshot/raw",
+      "fetchedAt": "2026-11-06T15:30:00.000Z"
+    },
+    "license": "NOASSERTION",
+    "files": {
+      "SKILL.md": "sha256:429c8aa64839faeebefd51105eb959ff1404d55db262ea1897ad597d4cc52bde"
+    },
+    "flags": [],
+    "normalized": false,
+    "upstream": "external"
+  },
+  {
+    "pathSlug": "judy/archived-risky",
+    "name": "archived-risky",
+    "description": "Deleted and risky",
+    "topics": [
+      "archive"
+    ],
+    "source": {
+      "repo": "judy/skills",
+      "commit": "207c8a4da0000000000000000000000000000000",
+      "path": "",
+      "file": "SKILL.md"
+    },
+    "license": "MIT",
+    "files": {
+      "SKILL.md": "sha256:633cae12a6b6112b609b608e286ec08c3a7a22ff2316ca74b1bd57411d0fb76a"
+    },
+    "flags": [
+      "network-command"
+    ],
+    "normalized": false,
+    "upstream": "removed",
+    "removedIn": "6882293140000000000000000000000000000000"
   }
 ]

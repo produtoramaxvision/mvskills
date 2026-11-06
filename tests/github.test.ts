@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRepoInfo, fetchText } from "../scripts/github.js";
+import { MAX_EXTERNAL_BYTES, createFileHistory, createRepoInfo, fetchExternalText, fetchText } from "../scripts/github.js";
 import type { GhRunner } from "../scripts/github.js";
 
 const SHA = "a".repeat(40);
@@ -182,5 +182,120 @@ describe("fetchText", () => {
     expect(await fetchText("https://x/y", { fetch: async () => resp(200, bom), sleep: noSleep })).toBe("﻿hi");
     const bad = new Uint8Array([0x68, 0xff, 0xfe]);
     await expect(fetchText("https://x/y", { fetch: async () => resp(200, bad), sleep: noSleep })).rejects.toThrow(/UTF-8/);
+  });
+});
+
+describe("fetchExternalText", () => {
+  const noSleep = async (): Promise<void> => undefined;
+  const redirect = (to: string, status = 302): Response => new Response(null, { status, headers: { location: to } });
+
+  it("returns the text, null on 404, and sends redirect: manual with a timeout", async () => {
+    let init: RequestInit | undefined;
+    const text = await fetchExternalText("https://www.danny.md/a", {
+      fetch: async (_u, i) => {
+        init = i;
+        return resp(200, "page");
+      },
+      sleep: noSleep,
+    });
+    expect(text).toBe("page");
+    expect(init?.redirect).toBe("manual");
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+    expect(await fetchExternalText("https://www.danny.md/a", { fetch: async () => resp(404), sleep: noSleep })).toBeNull();
+  });
+
+  it("refuses a non-https URL before any request", async () => {
+    let n = 0;
+    await expect(fetchExternalText("http://www.danny.md/a", { fetch: async () => (n++, resp(200)), sleep: noSleep })).rejects.toThrow(/https/);
+    expect(n).toBe(0);
+  });
+
+  it("follows redirects inside the same host", async () => {
+    const answers: Record<string, Response> = {
+      "https://www.danny.md/a": redirect("/b"),
+      "https://www.danny.md/b": redirect("https://www.danny.md/c", 301),
+      "https://www.danny.md/c": resp(200, "end"),
+    };
+    expect(await fetchExternalText("https://www.danny.md/a", { fetch: async (u) => answers[String(u)]!, sleep: noSleep })).toBe("end");
+  });
+
+  it("refuses a redirect to another host, to http, and a redirect loop", async () => {
+    await expect(
+      fetchExternalText("https://www.danny.md/a", { fetch: async () => redirect("https://evil.example/x"), sleep: noSleep }),
+    ).rejects.toThrow(/to evil\.example refused/);
+    await expect(
+      fetchExternalText("https://www.danny.md/a", { fetch: async () => redirect("http://www.danny.md/x"), sleep: noSleep }),
+    ).rejects.toThrow(/refused/);
+    await expect(
+      fetchExternalText("https://www.danny.md/a", { fetch: async () => redirect("/a"), sleep: noSleep }),
+    ).rejects.toThrow(/too many redirects/);
+    await expect(
+      fetchExternalText("https://www.danny.md/a", { fetch: async () => new Response(null, { status: 302 }), sleep: noSleep }),
+    ).rejects.toThrow(/without location/);
+  });
+
+  it("refuses a body over 1 MiB, by header or while streaming, and accepts exactly 1 MiB", async () => {
+    const big = "a".repeat(MAX_EXTERNAL_BYTES + 1);
+    await expect(fetchExternalText("https://www.danny.md/a", { fetch: async () => resp(200, big), sleep: noSleep })).rejects.toThrow(/larger than 1 MiB/);
+    const declared = new Response("tiny", { status: 200, headers: { "content-length": String(MAX_EXTERNAL_BYTES + 1) } });
+    await expect(fetchExternalText("https://www.danny.md/a", { fetch: async () => declared, sleep: noSleep })).rejects.toThrow(/larger than 1 MiB/);
+    const exact = "b".repeat(MAX_EXTERNAL_BYTES);
+    expect((await fetchExternalText("https://www.danny.md/a", { fetch: async () => resp(200, exact), sleep: noSleep }))?.length).toBe(MAX_EXTERNAL_BYTES);
+  });
+
+  it("retries 5xx, keeps a BOM and rejects invalid UTF-8", async () => {
+    const answers = [resp(502), resp(200, new Uint8Array([0xef, 0xbb, 0xbf, 0x68]))];
+    expect(await fetchExternalText("https://www.danny.md/a", { fetch: async () => answers.shift()!, sleep: noSleep })).toBe("﻿h");
+    await expect(
+      fetchExternalText("https://www.danny.md/a", { fetch: async () => resp(200, new Uint8Array([0xff])), sleep: noSleep }),
+    ).rejects.toThrow(/UTF-8/);
+  });
+});
+
+describe("fileHistory", () => {
+  const SHA2 = "b".repeat(40);
+
+  it("returns the last commit touching the path and its first parent", async () => {
+    const gh = fakeGh({
+      [`repos/O/R/commits?sha=${SHA}&path=skills/core/SKILL.md&per_page=1`]: `${SHA2}\n`,
+      [`repos/O/R/commits/${SHA2}`]: `${"c".repeat(40)}\n`,
+    });
+    const out = await createFileHistory({ run: gh.run })("O/R", SHA, "skills/core/SKILL.md");
+    expect(out).toEqual({ lastTouch: SHA2, parent: "c".repeat(40) });
+    expect(gh.calls[0]).toEqual(["api", `repos/O/R/commits?sha=${SHA}&path=skills/core/SKILL.md&per_page=1`, "--jq", ".[0].sha"]);
+    expect(gh.calls[1]).toEqual(["api", `repos/O/R/commits/${SHA2}`, "--jq", ".parents[0].sha"]);
+  });
+
+  it("is null when the path has no history (jq prints null or nothing) and parent null for a root commit", async () => {
+    for (const out of ["null\n", "\n"]) {
+      const gh = fakeGh({ "repos/O/R/commits?sha=": out });
+      expect(await createFileHistory({ run: gh.run })("O/R", SHA, "a/SKILL.md")).toBeNull();
+    }
+    const gh = fakeGh({ "repos/O/R/commits?sha=": SHA2, [`repos/O/R/commits/${SHA2}`]: "null\n" });
+    expect(await createFileHistory({ run: gh.run })("O/R", SHA, "a/SKILL.md")).toEqual({ lastTouch: SHA2, parent: null });
+  });
+
+  it("is null on a 404 and rethrows other gh errors with the stderr line", async () => {
+    const nf = fakeGh({ "repos/O/R/commits?sha=": notFound });
+    expect(await createFileHistory({ run: nf.run })("O/R", SHA, "a/SKILL.md")).toBeNull();
+    const bad = fakeGh({ "repos/O/R/commits?sha=": new GhError("Command failed", "gh: HTTP 403: rate limit exceeded") });
+    await expect(createFileHistory({ run: bad.run })("O/R", SHA, "a/SKILL.md")).rejects.toThrow("gh: HTTP 403: rate limit exceeded");
+  });
+
+  it("encodes the path per segment and refuses unsafe input without calling gh", async () => {
+    const ok = fakeGh({ "repos/O/R/commits?sha=": "null" });
+    await createFileHistory({ run: ok.run })("O/R", SHA, ".claude/skills/x/SKILL.md");
+    expect(ok.calls[0]?.[1]).toContain("path=.claude/skills/x/SKILL.md");
+    const none = fakeGh({});
+    const fh = createFileHistory({ run: none.run });
+    for (const [repo, head, p] of [
+      ["{owner}/{repo}", SHA, "a/SKILL.md"],
+      ["O/R", "main", "a/SKILL.md"],
+      ["O/R", SHA, "../SKILL.md"],
+      ["O/R", SHA, "a b/SKILL.md"],
+    ] as const) {
+      await expect(fh(repo, head, p)).rejects.toThrow(/refusing/);
+    }
+    expect(none.calls).toEqual([]);
   });
 });

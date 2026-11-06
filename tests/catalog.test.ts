@@ -25,7 +25,7 @@ vi.mock("node:fs/promises", async (orig) => {
 
 const h = (b: Buffer | string): string => `sha256:${createHash("sha256").update(b).digest("hex")}`;
 
-const rec = (pathSlug: string, files: Record<string, string>, extra: Partial<ManifestEntry> = {}): ManifestEntry => ({
+const rec = (pathSlug: string, files: Record<string, string>, extra: Record<string, unknown> = {}): ManifestEntry => ({
   pathSlug,
   name: pathSlug.split("/").pop() ?? pathSlug,
   description: "test",
@@ -127,7 +127,14 @@ describe("path guards (every hash below is correct, so only the guards can refus
       [rec("evil/topics", {}, { topics: [1] as unknown as string[] }), /record 0 \(evil\/topics\).*topics/],
       [rec("evil/flags", {}, { flags: [1] as unknown as never[] }), /record 0 \(evil\/flags\).*flags/],
       [rec("evil/hash", { "SKILL.md": 5 as unknown as string }), /record 0 \(evil\/hash\).*hash/],
-      [rec("evil/src", {}, { source: { repo: 1 } as unknown as ManifestEntry["source"] }), /record 0 \(evil\/src\).*source/],
+      [rec("evil/src", {}, { source: { repo: 1 } as never }), /record 0 \(evil\/src\).*source/],
+      [rec("evil/up", {}, { upstream: "weird" }), /record 0 \(evil\/up\).*upstream/],
+      [rec("evil/rm", {}, { upstream: "removed" }), /record 0 \(evil\/rm\).*removedIn/],
+      [rec("evil/rm2", {}, { upstream: "removed", removedIn: "../x" }), /record 0 \(evil\/rm2\).*removedIn/],
+      [rec("evil/rm3", {}, { removedIn: "abcdef1" }), /record 0 \(evil\/rm3\).*removedIn/],
+      [rec("evil/ext", {}, { upstream: "external" }), /record 0 \(evil\/ext\).*source\.url/],
+      [rec("evil/ext2", {}, { upstream: "external", source: { url: "http://x.io/a", fetchedAt: "2026-11-06T00:00:00Z" } }), /record 0 \(evil\/ext2\).*https/],
+      [rec("evil/ext3", {}, { upstream: "external", source: { url: "https://x.io/a", fetchedAt: "yesterday" } }), /record 0 \(evil\/ext3\).*ISO/],
     ];
     for (const [r, re] of hostile) {
       const dir = mkdtempSync(path.join(base, "m-"));

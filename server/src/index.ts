@@ -6,9 +6,9 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod/v4";
 import {
-  flagNotice,
   loadCatalog,
   missingMessage,
+  notices,
   readSkillFile,
   renderSkill,
   resolveSkill,
@@ -81,7 +81,7 @@ export function createServer(cat: Catalog): McpServer {
       if (file === "SKILL.md") return fail("Use get_skill for SKILL.md.");
       try {
         const body = await readSkillFile(cat, res.record, file);
-        const notice = flagNotice(res.record);
+        const notice = notices(res.record);
         return ok(notice ? `${notice}\n\n${body}` : body);
       } catch (err) {
         return fail(message(err));

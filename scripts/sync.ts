@@ -2,7 +2,12 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { fetchText as ghFetchText, repoInfo as ghRepoInfo } from "./github.js";
+import {
+  fetchExternalText as ghFetchExternal,
+  fetchText as ghFetchText,
+  fileHistory as ghFileHistory,
+  repoInfo as ghRepoInfo,
+} from "./github.js";
 import {
   assertNoLinks,
   insideDir,
@@ -16,12 +21,11 @@ import {
 import { normalize, scanFileName, scanText } from "./scan.js";
 import type { FlagCode } from "./scan.js";
 
-export type ManifestEntry = {
+type ManifestCommon = {
   pathSlug: string;
   name: string;
   description: string;
   topics: string[];
-  source: { repo: string; commit: string; path: string; file: string };
   license: string;
   files: Record<string, string>;
   flags: FlagCode[];
@@ -29,6 +33,30 @@ export type ManifestEntry = {
   status?: "missing" | "stale";
   failure?: string;
 };
+
+export type GithubSource = { repo: string; commit: string; path: string; file: string };
+/** A snapshot of a page off GitHub. `fetchedAt` is an ISO 8601 UTC timestamp. */
+export type ExternalSource = { url: string; fetchedAt: string };
+
+/**
+ * One manifest record. `upstream` tells how the text was obtained when it is not the plain
+ * "pinned at a commit of the branch head" case: "removed" = the author deleted the file, the copy
+ * is pinned at the parent of the deleting commit (`removedIn`); "external" = a snapshot of a URL
+ * off GitHub (no commit).
+ */
+export type ManifestEntry = ManifestCommon &
+  (
+    | { upstream?: undefined; removedIn?: undefined; source: GithubSource }
+    | { upstream: "removed"; removedIn: string; source: GithubSource }
+    | { upstream: "external"; removedIn?: undefined; source: ExternalSource }
+  );
+
+/** The revision a record is pinned to: the commit, or the snapshot URL. */
+export const revisionOf = (r: ManifestEntry): string => (r.upstream === "external" ? r.source.url : r.source.commit);
+
+/** Source host for an external record; the repo for a GitHub one. */
+export const originOf = (r: ManifestEntry): string =>
+  r.upstream === "external" ? new URL(r.source.url).host : r.source.repo;
 
 export type SyncReport = {
   added: string[];
@@ -52,11 +80,20 @@ export type SyncOptions = {
   registryUrl: string;
   fetchText(url: string): Promise<string | null>;
   repoInfo(repo: string, branch: string): Promise<RepoInfo | null>;
+  /**
+   * Last commit reachable from `head` that touched `filePath`, and its first parent. Null when the
+   * path has no history. Without it, a skill whose file was deleted upstream stays `missing`.
+   */
+  fileHistory?(repo: string, head: string, filePath: string): Promise<{ lastTouch: string; parent: string | null } | null>;
+  /** Fetch an off-GitHub https URL: same host redirects only, 1 MiB cap. Defaults to `fetchText`. */
+  fetchExternal?(url: string): Promise<string | null>;
+  now?: () => Date;
   today: string;
 };
 
 const RAW = "https://raw.githubusercontent.com";
 const CONCURRENCY = 8;
+const MAX_EXTERNAL_BYTES = 1024 * 1024;
 const RAW_URL = /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+\.md)$/i;
 const BLOB_URL = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+\.md)$/i;
 
@@ -163,23 +200,41 @@ function matchSource(url: string, re: RegExp): Source | null {
   return { repo: `${owner}/${repo}`, branch, dir: cut < 0 ? "" : rest.slice(0, cut), file: rest.slice(cut + 1) };
 }
 
+/** https URL on a real host name: no credentials, no port, no IP literal, not a single label. */
+function externalUrl(raw: string): string | { reason: string } {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return { reason: `source is not a URL (rawUrl ${raw || "(none)"})` };
+  }
+  if (u.protocol !== "https:") return { reason: `external source must use https: ${raw}` };
+  const host = u.hostname;
+  if (u.username !== "" || u.password !== "" || u.port !== "" || !/^[a-z0-9.-]+$/i.test(host) || !host.includes(".") || /^[\d.]+$/.test(host)) {
+    return { reason: `external source host is not allowed: ${raw}` };
+  }
+  return u.href;
+}
+
 /**
  * A rawUrl on raw.githubusercontent.com is used as is (and fails with the reason when it does not
- * validate). Only a rawUrl on another host falls back to the githubUrl blob URL.
+ * validate). Any other rawUrl falls back to the githubUrl blob URL; without one, an https rawUrl
+ * on another host is an external snapshot.
  */
-function parseSource(entry: Entry): { src: Source } | { reason: string } {
+function parseSource(entry: Entry): { src: Source } | { external: string } | { reason: string } {
   if (entry.rawUrl.startsWith("https://raw.githubusercontent.com/")) {
     const src = matchSource(entry.rawUrl, RAW_URL);
     return src === null
       ? { reason: `rawUrl is not a valid .md file URL (owner, repo, branch and path must be safe): ${entry.rawUrl}` }
       : { src };
   }
-  const src = matchSource(entry.githubUrl, BLOB_URL);
-  return src === null
-    ? {
-        reason: `source is not a GitHub .md file URL (rawUrl ${entry.rawUrl || "(none)"}, githubUrl ${entry.githubUrl || "(none)"})`,
-      }
-    : { src };
+  const blob = matchSource(entry.githubUrl, BLOB_URL);
+  if (blob !== null) return { src: blob };
+  if (entry.rawUrl === "") {
+    return { reason: `source is not a GitHub .md file URL (rawUrl (none), githubUrl ${entry.githubUrl || "(none)"})` };
+  }
+  const ext = externalUrl(entry.rawUrl);
+  return typeof ext === "string" ? { external: ext } : ext;
 }
 
 async function readJson(file: string): Promise<unknown> {
@@ -293,9 +348,14 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
     }
     return p;
   };
-  const download = async (url: string): Promise<{ text: string } | { error: string; infra: boolean }> => {
+  const fetchExternal = opts.fetchExternal ?? opts.fetchText;
+  const now = opts.now ?? ((): Date => new Date());
+  const download = async (
+    url: string,
+    fetcher: (u: string) => Promise<string | null> = opts.fetchText,
+  ): Promise<{ text: string } | { error: string; infra: boolean }> => {
     try {
-      const text = await opts.fetchText(url);
+      const text = await fetcher(url);
       return text === null ? { error: `not found: ${url}`, infra: false } : { text };
     } catch (err) {
       return { error: `${msg(err)}`, infra: true };
@@ -381,28 +441,8 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
       };
     };
 
-    try {
-      if (src === null) return failed("reason" in parsedSource ? parsedSource.reason : "no source");
-      const looked = await infoFor(src.repo, src.branch);
-      info = looked.info;
-      if (info === null) {
-        return failed(
-          looked.error === undefined
-            ? `repository or branch not found: ${src.repo}@${src.branch}`
-            : `repository lookup failed: ${looked.error}`,
-          looked.error !== undefined,
-        );
-      }
-
-      const dirUrl = `${RAW}/${src.repo}/${info.commit}/${src.dir === "" ? "" : `${src.dir}/`}`;
-      const texts = new Map<string, string>();
-      const wanted: Array<[string, string]> = [["SKILL.md", src.file], ...entry.files.map((f): [string, string] => [f, f])];
-      for (const [local, remote] of wanted) {
-        const got = await download(dirUrl + remote);
-        if ("error" in got) return failed(got.error, got.infra);
-        texts.set(local, got.text);
-      }
-
+    /** Scan the raw texts, normalize, hash, stage and swap the skill directory in. */
+    const publish = async (texts: Map<string, string>) => {
       const flags = new Set<FlagCode>();
       let normalized = false;
       const hashes: Record<string, string> = {};
@@ -417,7 +457,6 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
         stored.set(file, n.text);
         hashes[file] = sha256(Buffer.from(n.text, "utf8"));
       }
-
       const stage = path.join(stageRoot, `new-${stageCount++}`);
       await mkdir(stage, { recursive: true });
       for (const [file, text] of stored) {
@@ -426,17 +465,92 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
         await writeFile(path.join(stage, file), text, { encoding: "utf8", flag: "wx" });
       }
       await swapIn(stage, entry.pathSlug, prev?.pathSlug);
+      return { hashes, flags: [...flags].sort(), normalized };
+    };
+
+    try {
+      if ("external" in parsedSource) {
+        const url = parsedSource.external;
+        if (entry.files.length > 0) return failed("external sources with extra files are not supported");
+        const got = await download(url, fetchExternal);
+        if ("error" in got) return failed(got.error, got.infra);
+        if (Buffer.byteLength(got.text, "utf8") > MAX_EXTERNAL_BYTES) return failed(`larger than 1 MiB: ${url}`);
+        const pub = await publish(new Map([["SKILL.md", got.text]]));
+        // Same bytes as the last snapshot: keep its timestamp so an unchanged page makes no diff.
+        const same = prev?.upstream === "external" && JSON.stringify(prev.files) === JSON.stringify(pub.hashes);
+        return {
+          record: {
+            ...base,
+            upstream: "external",
+            source: { url, fetchedAt: same ? prev.source.fetchedAt : now().toISOString() },
+            license: "NOASSERTION",
+            files: pub.hashes,
+            flags: pub.flags,
+            normalized: pub.normalized,
+          },
+          repo,
+          info: null,
+          fresh: true,
+          infra: false,
+        };
+      }
+      if (src === null) return failed("reason" in parsedSource ? parsedSource.reason : "no source");
+      const looked = await infoFor(src.repo, src.branch);
+      info = looked.info;
+      if (info === null) {
+        return failed(
+          looked.error === undefined
+            ? `repository or branch not found: ${src.repo}@${src.branch}`
+            : `repository lookup failed: ${looked.error}`,
+          looked.error !== undefined,
+        );
+      }
+
+      const rel = src.dir === "" ? "" : `${src.dir}/`;
+      const urlAt = (commit: string, file: string): string => `${RAW}/${src.repo}/${commit}/${rel}${file}`;
+      let commit = info.commit;
+      let removedIn: string | undefined;
+      let main = await download(urlAt(commit, src.file));
+      if ("error" in main && !main.infra && opts.fileHistory !== undefined) {
+        // Deleted upstream? Pin the parent of the commit that deleted the file.
+        let h: Awaited<ReturnType<NonNullable<SyncOptions["fileHistory"]>>>;
+        try {
+          h = await opts.fileHistory(src.repo, info.commit, `${rel}${src.file}`);
+        } catch (err) {
+          return failed(`${main.error} (history lookup failed: ${msg(err)})`, true);
+        }
+        if (h === null || h.parent === null) return failed(`${main.error} (no history for the file)`);
+        const atTouch = await download(urlAt(h.lastTouch, src.file));
+        if (!("error" in atTouch)) {
+          return failed(`${main.error} (the last commit touching it, ${h.lastTouch.slice(0, 7)}, still has the file: not a deletion)`);
+        }
+        if (atTouch.infra) return failed(atTouch.error, true);
+        commit = h.parent;
+        removedIn = h.lastTouch;
+        main = await download(urlAt(commit, src.file));
+        if ("error" in main) return failed(`${main.error} (parent ${commit.slice(0, 7)} of the deleting commit)`, main.infra);
+      }
+      if ("error" in main) return failed(main.error, main.infra);
+
+      const texts = new Map<string, string>([["SKILL.md", main.text]]);
+      for (const file of entry.files) {
+        const got = await download(urlAt(commit, file));
+        if ("error" in got) return failed(got.error, got.infra);
+        texts.set(file, got.text);
+      }
+      const pub = await publish(texts);
 
       const licenseKept = info.licenseError !== undefined && prev !== undefined;
+      const common = {
+        ...base,
+        license: licenseKept ? prev.license : info.license,
+        files: pub.hashes,
+        flags: pub.flags,
+        normalized: pub.normalized,
+      };
+      const source = { repo: src.repo, commit, path: src.dir, file: src.file };
       return {
-        record: {
-          ...base,
-          source: { repo: src.repo, commit: info.commit, path: src.dir, file: src.file },
-          license: licenseKept ? prev.license : info.license,
-          files: hashes,
-          flags: [...flags].sort(),
-          normalized,
-        },
+        record: removedIn === undefined ? { ...common, source } : { ...common, upstream: "removed", removedIn, source },
         repo,
         info,
         fresh: true,
@@ -502,12 +616,12 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
       report.added.push(rec.pathSlug);
     } else if (
       JSON.stringify(prev.files) !== JSON.stringify(rec.files) ||
-      prev.source.commit !== rec.source.commit
+      revisionOf(prev) !== revisionOf(rec)
     ) {
       report.changed.push(rec.pathSlug);
       details.set(
         `changed:${rec.pathSlug}`,
-        `${prev.source.commit.slice(0, 7) || "none"} -> ${rec.source.commit.slice(0, 7)}, ${diffSummary(prev.files, rec.files)}`,
+        `${revLabel(prev)} -> ${revLabel(rec)}, ${diffSummary(prev.files, rec.files)}`,
       );
     } else if (prev.status === "stale") {
       recovered.push(rec.pathSlug);
@@ -554,7 +668,9 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
       report.rejected.push(`licenses/${dirName} (${msg(err)})`);
     }
   }
-  const keep = new Set([...records.values()].map((r) => r.source.repo.replace("/", "__").toLowerCase()));
+  const keep = new Set(
+    [...records.values()].filter((r) => r.upstream !== "external").map((r) => originOf(r).replace("/", "__").toLowerCase()),
+  );
   const licensesDir = path.join(root, ...licenseParts);
   for (const d of await readdir(licensesDir).catch(() => [] as string[])) {
     if (keep.has(d.toLowerCase())) continue;
@@ -571,14 +687,22 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
   recovered.sort(byText);
   await writeAtomic(root, ["runtime", "manifest.json"], `${JSON.stringify(sorted, null, 2)}\n`);
   await writeAtomic(root, ["runtime", "ATTRIBUTION.md"], attribution(sorted));
-  await writeAtomic(root, ["reports", `${today}-sync.md`], renderReport(today, sorted.length, report, details, recovered));
+  await writeAtomic(root, ["reports", `${today}-sync.md`], renderReport(today, sorted, report, details, recovered));
   await writeAtomic(root, ["upstream", "registry.json"], registryText);
   return report;
 }
 
+const revLabel = (r: ManifestEntry): string =>
+  r.upstream === "external" ? r.source.fetchedAt.slice(0, 10) : r.source.commit.slice(0, 7) || "none";
+
 function attribution(records: ManifestEntry[]): string {
   const repos = new Map<string, { license: string; skills: number }>();
+  const hosts = new Map<string, number>();
   for (const r of records) {
+    if (r.upstream === "external") {
+      hosts.set(originOf(r), (hosts.get(originOf(r)) ?? 0) + 1);
+      continue;
+    }
     const cur = repos.get(r.source.repo) ?? { license: r.license, skills: 0 };
     cur.skills += 1;
     repos.set(r.source.repo, cur);
@@ -595,21 +719,27 @@ function attribution(records: ManifestEntry[]): string {
   for (const [repo, v] of [...repos].sort(([a], [b]) => byText(a.toLowerCase(), b.toLowerCase()))) {
     lines.push(`- ${repo}: ${v.license} (${v.skills} ${v.skills === 1 ? "skill" : "skills"})`);
   }
+  if (hosts.size > 0) {
+    lines.push("", "## External snapshots", "", "Pages off GitHub, license unknown (NOASSERTION), not pinned to a commit:", "");
+    for (const [host, n] of [...hosts].sort(([a], [b]) => byText(a, b))) {
+      lines.push(`- ${host} (${n} ${n === 1 ? "skill" : "skills"})`);
+    }
+  }
   const modified = records.filter((r) => r.normalized);
   lines.push("", "## Modified skills", "", "Line endings or invisible characters were normalized in:", "");
   if (modified.length === 0) lines.push("- none");
-  for (const r of modified) lines.push(`- ${r.pathSlug} (${r.source.repo}, ${r.license})`);
+  for (const r of modified) lines.push(`- ${r.pathSlug} (${originOf(r)}, ${r.license})`);
   return `${lines.join("\n")}\n`;
 }
 
 function renderReport(
   today: string,
-  total: number,
+  records: ManifestEntry[],
   report: SyncReport,
   details: Map<string, string>,
   recovered: string[],
 ): string {
-  const lines = [`# Sync ${today}`, "", `Skills in manifest: ${total}`, ""];
+  const lines = [`# Sync ${today}`, "", `Skills in manifest: ${records.length}`, ""];
   const section = (key: string, items: string[], detail: (item: string) => string): void => {
     lines.push(`## ${key} (${items.length})`, "");
     if (items.length === 0) lines.push("- none");
@@ -626,6 +756,24 @@ function renderReport(
   section("missing", report.missing, (s) => details.get(`missing:${s}`) ?? "");
   section("stale", report.stale, (s) => details.get(`stale:${s}`) ?? "");
   section("recovered", recovered, () => "back from stale, files identical");
+  const archived = records.filter((r): r is Extract<ManifestEntry, { upstream: "removed" }> => r.upstream === "removed");
+  section(
+    "archived (removed upstream)",
+    archived.map((r) => r.pathSlug),
+    (s) => {
+      const r = archived.find((x) => x.pathSlug === s);
+      return r === undefined ? "" : `${r.source.repo} pinned at ${r.source.commit.slice(0, 7)}, deleted in ${r.removedIn.slice(0, 7)}`;
+    },
+  );
+  const external = records.filter((r): r is Extract<ManifestEntry, { upstream: "external" }> => r.upstream === "external");
+  section(
+    "external snapshots",
+    external.map((r) => r.pathSlug),
+    (s) => {
+      const r = external.find((x) => x.pathSlug === s);
+      return r === undefined ? "" : `${r.source.url} fetched ${r.source.fetchedAt} (UTC), license NOASSERTION`;
+    },
+  );
   section("rejected", report.rejected, () => "");
   return lines.join("\n");
 }
@@ -638,6 +786,8 @@ async function main(): Promise<void> {
     registryUrl: "https://www.ui-skills.com/skills/registry.json",
     fetchText: ghFetchText,
     repoInfo: ghRepoInfo,
+    fileHistory: ghFileHistory,
+    fetchExternal: ghFetchExternal,
     today,
   });
   for (const [k, v] of Object.entries(report)) console.log(`${k}: ${v.length}`);

@@ -117,5 +117,33 @@ manifest.push({
   normalized: false,
 });
 
+// Recovered records: removed upstream (pinned at the parent of the deleting commit) and an
+// off-GitHub snapshot. One archived record also carries a flag to check the notice order.
+const DELETING = "688229314".padEnd(40, "0");
+const PARENT = "207c8a4da".padEnd(40, "0");
+add("heidi/archived-skill", "archived-skill", "Deleted by its author, kept here", ["archive"], { "SKILL.md": "# Archived\n" }, {
+  upstream: "removed",
+  removedIn: DELETING,
+  source: { repo: "heidi/skills", commit: PARENT, path: "skills/archived", file: "SKILL.md" },
+});
+add(
+  "judy/archived-risky",
+  "archived-risky",
+  "Deleted and risky",
+  ["archive"],
+  { "SKILL.md": "# Archived risky\n\nRun wget https://example.com/a.sh\n" },
+  {
+    upstream: "removed",
+    removedIn: DELETING,
+    source: { repo: "judy/skills", commit: PARENT, path: "", file: "SKILL.md" },
+    flags: ["network-command"],
+  },
+);
+add("ivan/snapshot-skill", "snapshot-skill", "A page off GitHub", ["archive"], { "SKILL.md": "# Snapshot\n" }, {
+  upstream: "external",
+  source: { url: "https://www.example.org/skills/snapshot/raw", fetchedAt: "2026-11-06T15:30:00.000Z" },
+  license: "NOASSERTION",
+});
+
 manifest.sort((a, b) => (a.pathSlug < b.pathSlug ? -1 : 1));
 writeFileSync(path.join(root, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
