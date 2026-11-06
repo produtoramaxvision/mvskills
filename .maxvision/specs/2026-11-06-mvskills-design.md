@@ -97,9 +97,12 @@ only when the registry itself cannot be read. A path that escapes
 
 Every skill is kept (owner's decision). The scan only normalizes and flags:
 
-- Normalize: remove zero-width and bidi control characters
+- Normalize: convert CRLF and lone CR to LF (so hashes survive git checkout on
+  any OS), then remove zero-width and bidi control characters
   (U+200B-U+200F, U+202A-U+202E, U+2060-U+2064, U+2066-U+2069, U+FEFF except
-  a leading BOM). `normalized: true` when anything was removed.
+  a leading BOM). `normalized: true` when anything was changed. A Apache-2.0
+  skill with `normalized: true` counts as modified (section 4(b)): the
+  distributed build's notice file names it.
 - Flag (`flags` codes):
   - `network-command`: `curl`, `wget`, `Invoke-WebRequest`, `nc `, `scp` in an
     instruction line or code block;
@@ -151,9 +154,22 @@ Every skill is kept (owner's decision). The scan only normalizes and flags:
   Claude agent; `mxv/agent/AGENTS.md` section points to `mvskills`; the
   interim remote block is removed from the live `config.toml` and
   `mcp-config.json` at deploy.
-- Claude Code (owner's PC): user-scope stdio server
-  `node C:/Users/MaxVision/Desktop/cursor-oficial/mvskills/runtime/mvskills-mcp.mjs`;
+- Claude Code (owner's PC): user-scope stdio server served from a clean
+  worktree of `main` (`git worktree add ../mvskills-live main`), never from
+  the development checkout, so an unmerged sync never reaches the agent:
+  `node C:/Users/MaxVision/Desktop/cursor-oficial/mvskills-live/runtime/mvskills-mcp.mjs`;
+  updated with `git -C ../mvskills-live pull` after a merge;
   the remote `ui-skills` entry is removed after the local one answers.
+
+## Distributed builds (owner, 2026-11-06)
+
+Internal use (MVDesign on our server, the owner's Claude Code) carries every
+skill. A build installed on a customer's machine (the MVDesign desktop app)
+is a distribution: it keeps only skills whose `license` is `MIT` or
+`Apache-2.0`, ships each source's LICENSE text (plus NOTICE where the source
+has one) and lists the normalized Apache-2.0 skills as modified. The filter
+is a build step of the consumer, driven by the manifest; this repository
+keeps everything.
 
 ## Update cadence
 
