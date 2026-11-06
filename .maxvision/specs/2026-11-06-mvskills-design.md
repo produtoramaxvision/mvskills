@@ -106,7 +106,8 @@ directory is replaced only when all its files were written; any error inside
 one skill marks that skill failed (`stale`/`missing` with `failure`), never the
 run; `manifest.json`, `ATTRIBUTION.md` and the report are written to a temp
 file and renamed; owner, repo, branch, path segments and file names must match
-`^[A-Za-z0-9._-]+$` per segment, not starting with `.` (owner `^[A-Za-z0-9-]{1,39}$`), no Windows
+`^[A-Za-z0-9._-]+$` per segment, and local names (pathSlug segments, stored file
+names) not starting with `.` — source directories may (`.claude/skills/...`) (owner `^[A-Za-z0-9-]{1,39}$`), no Windows
 reserved names (`con`, `prn`, `aux`, `nul`, `com1-9`, `lpt1-9`, with or without
 extension), no case-insensitive duplicates, no file that is also a directory
 prefix; every ancestor from the repository root down is checked with `lstat`
