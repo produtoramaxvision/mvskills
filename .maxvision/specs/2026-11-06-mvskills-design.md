@@ -101,6 +101,32 @@ main file is always stored as `SKILL.md`; the source URL of any stored file is
 7. The run never commits; the operator opens a PR with the result.
 8. Dates (report file name, report header) use America/Sao_Paulo.
 
+Recovering skills the registry still lists (owner: every skill, none left
+out; first live sync 2026-11-06 had 34 skills deleted upstream by their authors
+and 4 off GitHub):
+
+- Removed upstream: when the main file is 404 at the pinned branch head but
+  the repository exists, ask GitHub for the last commit that touched that path
+  (`repos/<r>/commits?path=<path>/<file>&per_page=1`); when the file is absent
+  at that commit (a deletion), pin its first parent and download the main file
+  and the extras from there. The record gets `upstream: "removed"`,
+  `source.commit` = that parent, and `removedIn` = the deleting commit sha.
+  When the history has no such commit, the record stays `missing`.
+- Off GitHub: when `rawUrl` is an https URL on another host that answers 200
+  with text (danny.md, shiftnudge.com), store a snapshot. There is no commit:
+  the record gets `upstream: "external"`, `source: {url, fetchedAt}` instead of
+  repo/commit/path/file, the same normalize/scan/hash, and `license:
+  "NOASSERTION"`. The same strict name rules apply; only https, no redirects to
+  another host, 1 MiB cap.
+- The local MCP server serves both like any other record and prefixes the
+  text with a one-line notice: `[mvskills] Archived copy: removed upstream in
+  <removedIn 7>.` or `[mvskills] Snapshot of <host> taken <fetchedAt date>; not
+  pinned to a commit.` (before the flags notice, if any). `list_skills` shows
+  `upstream` for these records.
+- The distributed build treats `external` records as not redistributable
+  (license unknown); the desktop on-demand install fetches `source.url` and
+  installs only when every sha256 matches.
+
 Robustness rules (Task 3 review): every file of a skill is staged and the skill
 directory is replaced only when all its files were written; any error inside
 one skill marks that skill failed (`stale`/`missing` with `failure`), never the
