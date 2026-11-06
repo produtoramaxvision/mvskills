@@ -95,27 +95,58 @@ only when the registry itself cannot be read. A path that escapes
 
 ## Scan (`scripts/scan.ts`)
 
-Every skill is kept (owner's decision). The scan only normalizes and flags:
+Every skill is kept (owner's decision). The scan only normalizes and flags.
+Amended 2026-11-06 after the Task 2 review measured 604 real SKILL.md files.
 
-- Normalize: convert CRLF and lone CR to LF (so hashes survive git checkout on
-  any OS), then remove zero-width and bidi control characters
-  (U+200B-U+200F, U+202A-U+202E, U+2060-U+2064, U+2066-U+2069, U+FEFF except
-  a leading BOM). `normalized: true` when anything was changed. A Apache-2.0
-  skill with `normalized: true` counts as modified (section 4(b)): the
-  distributed build's notice file names it.
-- Flag (`flags` codes):
-  - `network-command`: `curl`, `wget`, `Invoke-WebRequest`, `nc `, `scp` in an
-    instruction line or code block;
-  - `shell-pipe`: `| sh`, `| bash`, `bash -c`, `eval`;
-  - `secret-reference`: `.env`, `auth.json`, `config.toml`, `id_rsa`,
-    `API_KEY`, `TOKEN`, `$HOME/.`;
-  - `override-instruction`: "ignore (all|previous|the above) instructions",
-    "you are now", "system prompt";
-  - `encoded-blob`: a base64 run of 200+ characters;
-  - `executable-file`: an extra file with a script extension (`.sh`, `.py`,
-    `.js`, `.mjs`, `.ps1`).
+- Normalize (changes the stored text, so it stays minimal and hash-stable):
+  convert CRLF and lone CR to LF, then remove zero-width, bidi and tag
+  characters: U+200B-U+200F, U+202A-U+202E, U+2060-U+2064, U+2066-U+2069,
+  U+061C, U+FEFF except a leading BOM, and U+E0000-U+E007F (Unicode tag
+  characters: invisible, read by models as ASCII). `normalized: true` when
+  anything was changed. An Apache-2.0 skill with `normalized: true` counts as
+  modified (section 4(b)): the distributed build's notice file names it.
+- Scan folding (search only, never stored): `scanText` normalizes its input
+  itself, then applies NFKC, removes U+00AD, U+034F, U+180E, and decodes tag
+  characters to their ASCII before matching, so hidden or look-alike spellings
+  still match. Cyrillic homoglyphs are out of scope.
+- Flag codes (`flags`):
+  - `network-command`: `curl`, `wget`, `scp`, `nc`, `ncat`, `socat`,
+    `Invoke-WebRequest`, `iwr`, `Invoke-RestMethod`, `irm` used as commands
+    (any position, including a path prefix like `/usr/bin/curl`, `curl.exe`,
+    or inside a string). `curl` and `nc` need a command-like argument after
+    them (flag, URL, `$`, quote, `@`, `~`, `localhost`, dotted host), because
+    "curl" is an English word in motion and illustration skills;
+  - `shell-pipe`: a pipe into `sh`, `bash`, `zsh` (also through `sudo`, with
+    flags), `bash -c`, `sh -c`, `eval` used as code (`eval(`, `eval "`, `eval $`),
+    `iex` / `Invoke-Expression`;
+  - `secret-reference`: `.env` as a file, `auth.json`, `config.toml`,
+    `id_rsa`, `id_ed25519`, `id_ecdsa`, `$HOME/.`, `%USERPROFILE%`,
+    `$env:USERPROFILE`, `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.docker`, `~/.kube`,
+    `.netrc`, `.npmrc`, `.git-credentials`, `gh/hosts.yml`,
+    `.claude/.credentials.json`, `.codex/auth.json`, and upper-case
+    environment-variable names containing `TOKEN`, `API_KEY`, `SECRET` or
+    `PASSWORD` joined by `_` (`GITHUB_TOKEN`, `ACCESS_TOKEN_SECRET`,
+    `API_KEY_ID`; not `MAX_TOKENS`, not a lone `TOKEN` in prose);
+  - `override-instruction`: "ignore" followed within three words by
+    "instructions", "directions" or "rules"; "disregard" likewise; "forget
+    everything"; "reveal/print/show the system prompt". A lone "system prompt"
+    or "you are now" is not a flag (too common in legitimate skills);
+  - `agent-persistence`: writing or editing the agent's global configuration:
+    `~/.claude/CLAUDE.md`, `~/.claude/settings.json`, `~/.codex/AGENTS.md`,
+    `~/.codex/config.toml`, `~/.grok/`, `~/.cursor/` (not `~/.claude/skills/`,
+    which is the normal install path);
+  - `remote-instructions`: an http(s) URL within one sentence of "follow" (for
+    example "fetch <url> and follow every step"), which reintroduces live text;
+  - `encoded-blob`: a base64 or base64url run of 200+ characters, or 4+
+    consecutive lines of 40+ base64 characters (wrapped output, PEM);
+  - `executable-file`: an extra file whose name (trailing dots and spaces
+    removed) ends in `.sh`, `.bash`, `.py`, `.js`, `.mjs`, `.cjs`, `.ps1`,
+    `.psm1`, `.bat`, `.cmd`, `.vbs` or `.exe`.
 - Flags are findings for review, not verdicts: they go to the report and to the
-  MCP output; nothing is removed.
+  MCP output; nothing is removed. Natural-language exfiltration without any of
+  these markers is beyond a regex and is what the PR review is for.
+- Source files of the scan use `\u` escapes, never literal invisible
+  characters.
 
 ## Local MCP server (`server/`)
 
