@@ -1,4 +1,6 @@
+import { realpath } from "node:fs/promises";
 import path from "node:path";
+import { argv } from "node:process";
 import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
@@ -14,6 +16,10 @@ import {
 } from "./catalog.js";
 import type { Catalog } from "./catalog.js";
 
+declare const __MVSKILLS_VERSION__: string | undefined;
+/** Injected by scripts/build.mjs from package.json; the dev (tsx) run has no define. */
+const VERSION = typeof __MVSKILLS_VERSION__ === "string" ? __MVSKILLS_VERSION__ : "0.0.0-dev";
+
 const ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
 
 const ok = (text: string) => ({ content: [{ type: "text" as const, text }] });
@@ -21,7 +27,7 @@ const fail = (text: string) => ({ isError: true as const, content: [{ type: "tex
 const message = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
 export function createServer(cat: Catalog): McpServer {
-  const server = new McpServer({ name: "mvskills", version: "0.0.0" });
+  const server = new McpServer({ name: "mvskills", version: VERSION });
 
   server.registerTool(
     "list_skills",
@@ -36,8 +42,8 @@ export function createServer(cat: Catalog): McpServer {
       }),
     },
     async ({ query, topic, limit }) => {
-      const skills = searchSkills(cat, { query, topic, limit });
-      return ok(JSON.stringify({ source: cat.source, count: skills.length, skills }));
+      const { skills, total } = searchSkills(cat, { query, topic, limit });
+      return ok(JSON.stringify({ source: cat.source, count: skills.length, total, truncated: total > skills.length, skills }));
     },
   );
 
@@ -87,12 +93,26 @@ export function createServer(cat: Catalog): McpServer {
 }
 
 async function main(): Promise<void> {
-  const root = process.env.MVSKILLS_ROOT ?? path.dirname(fileURLToPath(import.meta.url));
+  const root = process.env.MVSKILLS_ROOT || path.dirname(fileURLToPath(import.meta.url));
   const cat = await loadCatalog(root);
-  serveStdio(() => createServer(cat));
+  serveStdio(() => createServer(cat), {
+    onerror: (err) => process.stderr.write(`mvskills: ${message(err)}\n`),
+  });
 }
 
-main().catch((err: unknown) => {
-  process.stderr.write(`mvskills: ${message(err)}\n`);
-  process.exit(1);
-});
+/** True only when this module is the process entrypoint, so importing createServer never grabs stdio. */
+async function isEntrypoint(): Promise<boolean> {
+  if (!argv[1]) return false;
+  try {
+    return (await realpath(argv[1])) === (await realpath(fileURLToPath(import.meta.url)));
+  } catch {
+    return false;
+  }
+}
+
+if (await isEntrypoint()) {
+  main().catch((err: unknown) => {
+    process.stderr.write(`mvskills: ${message(err)}\n`);
+    process.exit(1);
+  });
+}

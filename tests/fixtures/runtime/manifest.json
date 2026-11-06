@@ -56,7 +56,8 @@
     },
     "license": "MIT",
     "files": {
-      "SKILL.md": "sha256:7dc8e1bc79bb8da60100bfa724047a288eb2dab4057473a18f84594fadacfe92"
+      "SKILL.md": "sha256:7dc8e1bc79bb8da60100bfa724047a288eb2dab4057473a18f84594fadacfe92",
+      "references/setup.md": "sha256:74e559284f2c5febae3c699e347486818528568409adc4d048737007768d9b02"
     },
     "flags": [
       "network-command",

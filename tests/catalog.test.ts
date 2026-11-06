@@ -1,0 +1,204 @@
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { ManifestEntry } from "../scripts/sync.js";
+import { loadCatalog, readSkillFile, renderSkill, searchSkills } from "../server/src/catalog.js";
+import type { Catalog } from "../server/src/catalog.js";
+
+// Pass-through mock that makes readFile fail with an EPERM whose message holds the absolute path.
+vi.mock("node:fs/promises", async (orig) => {
+  const real = await orig<typeof import("node:fs/promises")>();
+  return {
+    ...real,
+    readFile: (async (p: Parameters<typeof real.readFile>[0], ...rest: unknown[]) => {
+      if (String(p).includes("eperm-skill")) {
+        throw Object.assign(new Error(`EPERM: operation not permitted, open '${String(p)}'`), { code: "EPERM" });
+      }
+      return (real.readFile as (...a: unknown[]) => Promise<unknown>)(p, ...rest);
+    }) as typeof real.readFile,
+  };
+});
+
+const h = (b: Buffer | string): string => `sha256:${createHash("sha256").update(b).digest("hex")}`;
+
+const rec = (pathSlug: string, files: Record<string, string>, extra: Partial<ManifestEntry> = {}): ManifestEntry => ({
+  pathSlug,
+  name: pathSlug.split("/").pop() ?? pathSlug,
+  description: "test",
+  topics: [],
+  source: { repo: "e/e", commit: "c", path: "", file: "SKILL.md" },
+  license: "MIT",
+  files,
+  flags: [],
+  normalized: false,
+  ...extra,
+});
+
+let base: string;
+let root: string;
+let cat: Catalog;
+const SECRET_ROOT = "SECRET-IN-RUNTIME-ROOT\n";
+const SECRET_ABOVE = "SECRET-ABOVE-RUNTIME\n";
+
+const put = (rel: string, text: string | Buffer): string => {
+  const p = path.join(root, rel);
+  mkdirSync(path.dirname(p), { recursive: true });
+  writeFileSync(p, text);
+  return h(typeof text === "string" ? Buffer.from(text) : text);
+};
+
+beforeAll(() => {
+  base = mkdtempSync(path.join(tmpdir(), "mvskills-cat-"));
+  root = path.join(base, "runtime");
+  mkdirSync(root, { recursive: true });
+  writeFileSync(path.join(root, "secret.txt"), SECRET_ROOT);
+  writeFileSync(path.join(base, "secret.txt"), SECRET_ABOVE);
+  writeFileSync(path.join(base, "SKILL.md"), SECRET_ABOVE);
+  cat = { root, source: "mvskills@test", records: [] };
+});
+
+afterAll(() => {
+  rmSync(base, { recursive: true, force: true });
+});
+
+describe("path guards (every hash below is correct, so only the guards can refuse)", () => {
+  // Records are built in memory, bypassing loadCatalog, to pin the read-time guards on their own.
+  const cases: Array<[string, () => { r: ManifestEntry; file: string }]> = [
+    [
+      "file key climbing out of the skill directory",
+      () => {
+        const ok = put("catalog/evil/escape/SKILL.md", "# escape\n");
+        return { r: rec("evil/escape", { "SKILL.md": ok, "../../../secret.txt": h(SECRET_ROOT) }), file: "../../../secret.txt" };
+      },
+    ],
+    [
+      "file key with backslashes",
+      () => {
+        const ok = put("catalog/evil/backslash/SKILL.md", "# bs\n");
+        return {
+          r: rec("evil/backslash", { "SKILL.md": ok, "..\\..\\..\\secret.txt": h(SECRET_ROOT) }),
+          file: "..\\..\\..\\secret.txt",
+        };
+      },
+    ],
+    [
+      "pathSlug that is ..",
+      () => ({ r: rec("../..", { "SKILL.md": h(SECRET_ABOVE) }), file: "SKILL.md" }),
+    ],
+    [
+      "three-segment pathSlug",
+      () => {
+        const ok = put("catalog/evil/three/deep/SKILL.md", "# deep\n");
+        return { r: rec("evil/three/deep", { "SKILL.md": ok }), file: "SKILL.md" };
+      },
+    ],
+    [
+      "absolute file key",
+      () => {
+        const abs = path.join(root, "secret.txt").replaceAll("\\", "/");
+        const ok = put("catalog/evil/abs/SKILL.md", "# abs\n");
+        return { r: rec("evil/abs", { "SKILL.md": ok, [abs]: h(SECRET_ROOT) }), file: abs };
+      },
+    ],
+  ];
+
+  it.each(cases)("refuses %s", async (_label, build) => {
+    const { r, file } = build();
+    const err = await readSkillFile(cat, r, file).then(
+      (text) => `SERVED: ${text}`,
+      (e: Error) => e.message,
+    );
+    expect(err).not.toMatch(/^SERVED/);
+    expect(err).not.toContain("SECRET");
+    expect(err).toMatch(/unsafe|escapes/);
+  });
+
+  it("loadCatalog rejects the same hostile manifests, naming the record index and pathSlug", async () => {
+    const hostile: Array<[ManifestEntry, RegExp]> = [
+      [rec("evil/escape", { "../../../secret.txt": h(SECRET_ROOT) }), /record 0 \(evil\/escape\).*unsafe file name/],
+      [rec("evil/b", { "..\\x": "sha256:0" }), /record 0 \(evil\/b\).*unsafe file name/],
+      [rec("../..", {}), /record 0 \(\.\.\/\.\.\).*pathSlug/],
+      [rec("evil/three/deep", {}), /record 0 \(evil\/three\/deep\).*pathSlug/],
+      [rec("evil/abs", { "C:/x/y": "sha256:0" }), /record 0 \(evil\/abs\).*unsafe file name/],
+      [rec("evil/topics", {}, { topics: [1] as unknown as string[] }), /record 0 \(evil\/topics\).*topics/],
+      [rec("evil/flags", {}, { flags: [1] as unknown as never[] }), /record 0 \(evil\/flags\).*flags/],
+      [rec("evil/hash", { "SKILL.md": 5 as unknown as string }), /record 0 \(evil\/hash\).*hash/],
+      [rec("evil/src", {}, { source: { repo: 1 } as unknown as ManifestEntry["source"] }), /record 0 \(evil\/src\).*source/],
+    ];
+    for (const [r, re] of hostile) {
+      const dir = mkdtempSync(path.join(base, "m-"));
+      writeFileSync(path.join(dir, "manifest.json"), JSON.stringify([r]));
+      await expect(loadCatalog(dir)).rejects.toThrow(re);
+    }
+  });
+
+  it("loadCatalog refuses a manifest.json that is a link", async () => {
+    const dir = mkdtempSync(path.join(base, "l-"));
+    writeFileSync(path.join(dir, "real.json"), "[]");
+    const { symlink } = await import("node:fs/promises");
+    await symlink(path.join(dir, "real.json"), path.join(dir, "manifest.json"), "file").catch(() => undefined);
+    // Creating a file symlink may need privileges on Windows; assert only when it exists.
+    const { lstat } = await import("node:fs/promises");
+    const st = await lstat(path.join(dir, "manifest.json")).catch(() => null);
+    if (st?.isSymbolicLink()) await expect(loadCatalog(dir)).rejects.toThrow(/regular file/);
+    else expect(st).toBeNull();
+  });
+});
+
+describe("read limits and error text", () => {
+  it("refuses a file over 1 MiB before reading it", async () => {
+    const big = Buffer.alloc(1024 * 1024 + 1, 97);
+    const hash = put("catalog/big/one/SKILL.md", big);
+    await expect(readSkillFile(cat, rec("big/one", { "SKILL.md": hash }), "SKILL.md")).rejects.toThrow(/larger than/);
+  });
+
+  it("an fs error is mapped to a path-free message", async () => {
+    const hash = put("catalog/eperm-skill/one/SKILL.md", "x");
+    const err = await readSkillFile(cat, rec("eperm-skill/one", { "SKILL.md": hash }), "SKILL.md").catch((e: Error) => e.message);
+    expect(err).toBe("eperm-skill/one/SKILL.md could not be read (EPERM)");
+    expect(err).not.toContain(base);
+  });
+});
+
+describe("renderSkill performance", () => {
+  it("a run of 200k newlines before the text renders in under 1 s", async () => {
+    const body = `${"\n".repeat(200_000)}x`;
+    const hash = put("catalog/slow/one/SKILL.md", body);
+    const extra = put("catalog/slow/one/x.md", "x\n");
+    const r = rec("slow/one", { "SKILL.md": hash, "x.md": extra });
+    const t0 = performance.now();
+    const text = await renderSkill(cat, r);
+    const ms = performance.now() - t0;
+    expect(text.endsWith("x\n\n[mvskills] Extra files (use get_skill_file): x.md")).toBe(true);
+    expect(ms).toBeLessThan(1000);
+  });
+
+  it("trims every trailing newline before the extras line", async () => {
+    const hash = put("catalog/trim/one/SKILL.md", "body\n\n\n\n");
+    const extra = put("catalog/trim/one/x.md", "x\n");
+    const text = await renderSkill(cat, rec("trim/one", { "SKILL.md": hash, "x.md": extra }));
+    expect(text).toBe("body\n\n[mvskills] Extra files (use get_skill_file): x.md");
+  });
+});
+
+describe("searchSkills limits", () => {
+  const many: Catalog = {
+    root,
+    source: "mvskills@test",
+    records: Array.from({ length: 60 }, (_, i) => rec(`user/skill-${String(i).padStart(2, "0")}`, {})),
+  };
+
+  it("defaults to 50 and reports the total", () => {
+    const out = searchSkills(many, {});
+    expect(out.skills).toHaveLength(50);
+    expect(out.total).toBe(60);
+  });
+
+  it("returns all 60 with limit 200", () => {
+    const out = searchSkills(many, { limit: 200 });
+    expect(out.skills).toHaveLength(60);
+    expect(out.total).toBe(60);
+  });
+});
