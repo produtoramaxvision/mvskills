@@ -72,8 +72,10 @@ reports/<date>-sync.md                     # what a sync added, changed, removed
 `license` is the SPDX id GitHub reports for the source repository, or `NONE`,
 `NOASSERTION`. Entries whose source is gone stay in the manifest with
 `"status": "missing"`, no files and `commit: ""`, so the count matches the
-registry (638 today). `source.file` is the main file's name in the source
-directory (`SKILL.md`, `skill.md`, `README.md`, `reference/animate.md`...):
+registry (638 today). `source.file` is the main file's base name and `source.path`
+its directory (`SKILL.md`, `skill.md`, `README.md`; for
+`.../impeccable/reference/animate.md`: path `.../impeccable/reference`, file
+`animate.md`); registry `files` are relative to that directory:
 several skills can share one directory (pbakaus/impeccable: 18). Locally the
 main file is always stored as `SKILL.md`; the source URL of any stored file is
 `https://raw.githubusercontent.com/<repo>/<commit>/<path>/<file or extra>`.
