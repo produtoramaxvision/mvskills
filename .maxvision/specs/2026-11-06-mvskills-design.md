@@ -61,7 +61,7 @@ reports/<date>-sync.md                     # what a sync added, changed, removed
   "name": "design-first-ui-prompting",
   "description": "...",
   "topics": ["visual", "systems", "frontend"],
-  "source": {"repo": "MengTo/Skills", "commit": "<40-hex>", "path": "agent-skills/ui/design-first-ui-prompting"},
+  "source": {"repo": "MengTo/Skills", "commit": "<40-hex>", "path": "agent-skills/ui/design-first-ui-prompting", "file": "SKILL.md"},
   "license": "MIT",
   "files": {"SKILL.md": "sha256:<hex>", "ARTICLE.md": "sha256:<hex>"},
   "flags": [],
@@ -71,14 +71,24 @@ reports/<date>-sync.md                     # what a sync added, changed, removed
 
 `license` is the SPDX id GitHub reports for the source repository, or `NONE`,
 `NOASSERTION`. Entries whose source is gone stay in the manifest with
-`"status": "missing"` and no files, so the count matches the registry.
+`"status": "missing"`, no files and `commit: ""`, so the count matches the
+registry (638 today). `source.file` is the main file's name in the source
+directory (`SKILL.md`, `skill.md`, `README.md`, `reference/animate.md`...):
+several skills can share one directory (pbakaus/impeccable: 18). Locally the
+main file is always stored as `SKILL.md`; the source URL of any stored file is
+`https://raw.githubusercontent.com/<repo>/<commit>/<path>/<file or extra>`.
+`failure` (string) records why a `missing` or `stale` entry failed.
 
 ## Sync (`pnpm sync`)
 
 1. Download the registry; save it to `upstream/registry.json`.
 2. Per source repository (135): resolve the default branch head commit and the
    license once (GitHub API through `gh`'s token; one call each).
-3. Per skill: derive the source path from `rawUrl` (`.../<repo>/<branch>/<path>/SKILL.md`),
+3. Per skill: derive repo, branch, path and main file from `rawUrl`
+   (`https://raw.githubusercontent.com/<user>/<repo>/<branch>/<path>/<file>`,
+   any `.md` main file name); when `rawUrl` is not on raw.githubusercontent.com,
+   derive them from `githubUrl` (`https://github.com/<user>/<repo>/blob/<branch>/<path>/<file>`);
+   when neither is a GitHub file URL, record `missing` with the reason;
    download `SKILL.md` and each `files` entry from
    `raw.githubusercontent.com/<repo>/<commit>/<path>/<file>` (pinned commit,
    not the branch), write under `runtime/catalog/<pathSlug>/`.
@@ -87,6 +97,23 @@ reports/<date>-sync.md                     # what a sync added, changed, removed
 6. Write `runtime/manifest.json`, `runtime/ATTRIBUTION.md`, `reports/<date>-sync.md`
    (added / changed / removed / flagged / missing, with the diff summary).
 7. The run never commits; the operator opens a PR with the result.
+8. Dates (report file name, report header) use America/Sao_Paulo.
+
+Robustness rules (Task 3 review): every file of a skill is staged and the skill
+directory is replaced only when all its files were written; any error inside
+one skill marks that skill failed (`stale`/`missing` with `failure`), never the
+run; `manifest.json`, `ATTRIBUTION.md` and the report are written to a temp
+file and renamed; owner, repo, branch, path segments and file names must match
+`^[A-Za-z0-9._-]+$` per segment (owner `^[A-Za-z0-9-]{1,39}$`), no Windows
+reserved names (`con`, `prn`, `aux`, `nul`, `com1-9`, `lpt1-9`, with or without
+extension), no case-insensitive duplicates, no file that is also a directory
+prefix; every ancestor from the repository root down is checked with `lstat`
+and a symlink or junction anywhere is refused, also before any `rm`; raw
+downloads are decoded from bytes (`TextDecoder` fatal, BOM kept for
+`normalize`), have a timeout and retry with backoff on 429/5xx; license files
+are found by listing the root at the commit
+(`/^(licen[cs]e|notice|copying)([.\-_].*)?$/i`), and a license lookup failure
+never voids the commit.
 
 Failures: a skill that cannot be downloaded keeps its previous files and
 manifest record and is listed in the report (`stale`); the run exits non-zero
