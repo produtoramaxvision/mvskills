@@ -1,10 +1,27 @@
+import { lstat } from "node:fs/promises";
 import path from "node:path";
+
+const SEGMENT = /^[A-Za-z0-9._-]+$/;
+const RESERVED = /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i;
+
+/** One path segment that is safe in a URL and on disk: charset, no dots-only, no `..`, no trailing dot. */
+export function safeSegment(seg: string): boolean {
+  return SEGMENT.test(seg) && !seg.includes("..") && !/^\.+$/.test(seg) && !seg.endsWith(".");
+}
+
+/** Safe segments joined by `/`. */
+export function safeRelPath(p: string): boolean {
+  return p !== "" && p.split("/").every(safeSegment);
+}
+
+/** A name that may be created locally: safe segments and no Windows reserved device names. */
+export function safeLocalPath(p: string): boolean {
+  return safeRelPath(p) && !p.split("/").some((s) => RESERVED.test(s));
+}
 
 /** True when a relative name could escape or misbehave on disk (POSIX or Windows). */
 export function unsafeName(name: string): boolean {
-  if (name === "" || name.includes("..") || name.includes("\\") || name.includes(":")) return true;
-  if (/[\u0000-\u001f]/.test(name)) return true;
-  return name.split("/").some((seg) => seg === "" || seg === "." || /[. ]$/.test(seg));
+  return !safeLocalPath(name);
 }
 
 /** A pathSlug is exactly `<user>/<name>`, both safe. */
@@ -12,8 +29,30 @@ export function unsafeSlug(slug: string): boolean {
   return unsafeName(slug) || slug.split("/").length !== 2;
 }
 
+export const validOwner = (s: string): boolean => /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(s);
+export const validRepoName = (s: string): boolean => /^[A-Za-z0-9._-]{1,100}$/.test(s) && !/^\.+$/.test(s);
+
 /** True when `name` resolves inside `dir`. */
 export function insideDir(dir: string, name: string): boolean {
   const full = path.resolve(dir, name);
   return full.startsWith(path.resolve(dir) + path.sep);
+}
+
+/**
+ * Refuse a symlink or junction at any component of `parts` below `root`
+ * (the root itself is the operator's). Missing components end the walk.
+ */
+export async function assertNoLinks(root: string, parts: readonly string[]): Promise<void> {
+  let cur = root;
+  for (const part of parts) {
+    cur = path.join(cur, part);
+    let st;
+    try {
+      st = await lstat(cur);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") return;
+      throw err;
+    }
+    if (st.isSymbolicLink()) throw new Error(`refusing symlink or junction at ${path.relative(root, cur)}`);
+  }
 }
