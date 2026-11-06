@@ -1,0 +1,45 @@
+{
+  "registry": [
+    {
+      "slug": "clean-skill",
+      "user": "alice",
+      "repo": "Skills",
+      "rawUrl": "https://raw.githubusercontent.com/Alice/Skills/main/skills/clean-skill/SKILL.md",
+      "githubUrl": "https://github.com/Alice/Skills/tree/main/skills/clean-skill",
+      "name": "clean-skill",
+      "topics": ["visual"],
+      "description": "A clean skill.",
+      "pathSlug": "alice/clean-skill",
+      "sourceKey": "alice/Skills",
+      "sourceLabel": "Alice/Skills"
+    },
+    {
+      "slug": "with-extras",
+      "user": "alice",
+      "repo": "Skills",
+      "rawUrl": "https://raw.githubusercontent.com/Alice/Skills/main/skills/with-extras/SKILL.md",
+      "githubUrl": "https://github.com/Alice/Skills/tree/main/skills/with-extras",
+      "name": "with-extras",
+      "topics": ["frontend", "systems"],
+      "description": "A skill with extra files.",
+      "pathSlug": "alice/with-extras",
+      "sourceKey": "alice/Skills",
+      "sourceLabel": "Alice/Skills",
+      "files": ["ARTICLE.md", "scripts/run.sh"]
+    },
+    {
+      "slug": "gone-skill",
+      "user": "carol",
+      "repo": "Gone",
+      "rawUrl": "https://raw.githubusercontent.com/Carol/Gone/main/gone-skill/SKILL.md",
+      "githubUrl": "https://github.com/Carol/Gone/tree/main/gone-skill",
+      "name": "gone-skill",
+      "topics": [],
+      "description": "Source repository is gone.",
+      "pathSlug": "carol/gone-skill",
+      "sourceKey": "carol/Gone",
+      "sourceLabel": "Carol/Gone"
+    }
+  ],
+  "topics": ["visual", "frontend", "systems"]
+}
