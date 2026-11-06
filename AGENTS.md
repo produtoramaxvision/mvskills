@@ -1,0 +1,40 @@
+# AGENTS.md (mvskills)
+
+Pinned, scanned copy of the UI Skills catalog and the local MCP server that
+serves it. Design: `.maxvision/specs/2026-11-06-mvskills-design.md`. Plan:
+`.maxvision/plans/2026-11-06-mvskills.md`.
+
+## Commands
+
+- `corepack pnpm install` (pnpm is pinned by `packageManager`; Node >= 24)
+- `pnpm test` (vitest)
+- `pnpm typecheck` (`tsc --noEmit`, TypeScript 7)
+- `pnpm build` (esbuild bundle to `runtime/mvskills-mcp.mjs`)
+- `pnpm check:dist` (rebuild, then fail if the committed bundle differs)
+- `pnpm sync` (registry to pinned catalog and report; needs network and a
+  `gh` token; never commits)
+
+## Layout
+
+- `runtime/` is the only vendored tree. Consumers copy it as is.
+- `server/src/` is the MCP server source; `scripts/` holds sync, scan, build.
+- `upstream/registry.json` and `reports/` are written by sync.
+
+## Rules
+
+- Never hand-edit `runtime/catalog/`, `runtime/licenses/`,
+  `runtime/manifest.json`, `runtime/ATTRIBUTION.md` or `upstream/`. `pnpm sync`
+  writes them. Fix the scan or sync code instead.
+- Never hand-edit `runtime/mvskills-mcp.mjs`. Change `server/src/` and run
+  `pnpm build`; commit the rebuilt bundle (`pnpm check:dist` must pass).
+- Every skill stays in the catalog (owner decision). The scan only normalizes
+  and flags.
+- The server has no network access and no writes. It reads only files listed
+  in the manifest.
+- Line endings are LF (`.gitattributes`).
+
+## Git
+
+- Branch from `main`, open a pull request, never commit to `main`.
+- Conventional Commits, in English.
+- Replies to the owner in pt-BR; code, commits and PRs in English.
