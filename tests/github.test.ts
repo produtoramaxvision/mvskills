@@ -38,7 +38,7 @@ describe("repoInfo", () => {
     const gh = fakeGh({
       "repos/O/R/commits/main": `${SHA}\n`,
       "repos/O/R/contents?ref=": JSON.stringify(["README.md", "license.md", "LICENSE-MIT", "NOTICE", "COPYING.txt", "licensed.txt", "LICENSE_x", "notes.txt"]),
-      "repos/O/R": "MIT\n",
+      "repos/O/R": "O/R\tMIT\n",
     });
     const urls: string[] = [];
     const info = await createRepoInfo({
@@ -51,6 +51,7 @@ describe("repoInfo", () => {
     expect(info).toEqual({
       commit: SHA,
       license: "MIT",
+      fullName: "O/R",
       licenseFiles: {
         "license.md": "text of license.md",
         "LICENSE-MIT": "text of LICENSE-MIT",
@@ -93,16 +94,32 @@ describe("repoInfo", () => {
     const gh = fakeGh({
       "repos/O/R/commits/main": SHA,
       "repos/O/R/contents?ref=": new GhError("Command failed", "gh: HTTP 502"),
-      "repos/O/R": "Apache-2.0",
+      "repos/O/R": "O/R\tApache-2.0",
     });
     const info = await createRepoInfo({ run: gh.run, fetchText: async () => null })("O/R", "main");
     expect(info).toMatchObject({ commit: SHA, license: "Apache-2.0", licenseFiles: {}, licenseError: "gh: HTTP 502" });
   });
 
   it("reports NONE when GitHub detected no license", async () => {
-    const gh = fakeGh({ "repos/O/R/commits/main": SHA, "repos/O/R/contents?ref=": "[]", "repos/O/R": "NONE\n" });
+    const gh = fakeGh({ "repos/O/R/commits/main": SHA, "repos/O/R/contents?ref=": "[]", "repos/O/R": "O/R\tNONE\n" });
     const info = await createRepoInfo({ run: gh.run, fetchText: async () => null })("O/R", "main");
     expect(info).toMatchObject({ license: "NONE", licenseFiles: {} });
+  });
+
+  it("returns GitHub's canonical spelling of the repository (full_name)", async () => {
+    const gh = fakeGh({ "repos/cloudai-x/t/commits/main": SHA, "repos/cloudai-x/t/contents?ref=": "[]", "repos/cloudai-x/t": "CloudAI-X/t\tMIT\n" });
+    const info = await createRepoInfo({ run: gh.run, fetchText: async () => null })("cloudai-x/t", "main");
+    expect(info?.fullName).toBe("CloudAI-X/t");
+    expect(gh.calls.some((c) => c[3]?.includes("full_name"))).toBe(true);
+  });
+
+  it("redacts request and user ids from a gh error (real rate-limit wording)", async () => {
+    const wording =
+      "gh: HTTP 403: API rate limit exceeded for user ID 12345678. If you reach out to GitHub Support for help, please include the request ID 8A3F:1B2C:3D4E5F:6A7B8C:9D0E1F2A and timestamp 2026-11-06 13:15:00 UTC.";
+    const gh = fakeGh({ "repos/O/R/commits/main": new GhError("Command failed: gh api ...", `${wording}\n`) });
+    await expect(createRepoInfo({ run: gh.run, fetchText: async () => null })("O/R", "main")).rejects.toThrow(
+      "gh: HTTP 403: API rate limit exceeded for user ID <id>. If you reach out to GitHub Support for help, please include the request ID <id>.",
+    );
   });
 
   it("never sends a template or unsafe repo or branch to gh", async () => {

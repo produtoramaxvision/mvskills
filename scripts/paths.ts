@@ -32,6 +32,20 @@ export function unsafeSlug(slug: string): boolean {
 export const validOwner = (s: string): boolean => /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(s);
 export const validRepoName = (s: string): boolean => /^[A-Za-z0-9._-]{1,100}$/.test(s) && !/^\.+$/.test(s);
 
+/**
+ * Strip what identifies a request or an account from a third-party error text (GitHub's request
+ * IDs, user and installation IDs, the timestamp that goes with them), so a `failure` that is
+ * committed or shown to a model carries no id and does not change on every run.
+ */
+export function redactIds(text: string): string {
+  return text
+    .replace(/\b(user|org|organization|enterprise|installation|app|client|account) ID \d+/gi, "$1 ID <id>")
+    .replace(/\bX-GitHub-Request-Id:? ?\S+/gi, "X-GitHub-Request-Id <id>")
+    .replace(/\brequest[ -]?ID:? ?[0-9A-Fa-f][0-9A-Fa-f:-]*/gi, "request ID <id>")
+    .replace(/\b[0-9A-F]{4,}(?::[0-9A-F]{2,}){2,}\b/g, "<id>")
+    .replace(/ and timestamp \d{4}-\d{2}-\d{2}[ T][\d:]+(?: ?UTC|Z)?/gi, "");
+}
+
 /** True when `name` resolves inside `dir`. */
 export function insideDir(dir: string, name: string): boolean {
   const full = path.resolve(dir, name);

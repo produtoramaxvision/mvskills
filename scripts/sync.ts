@@ -10,6 +10,7 @@ import {
 } from "./github.js";
 import {
   assertNoLinks,
+  redactIds,
   insideDir,
   safeRelPath,
   safeSegment,
@@ -77,6 +78,8 @@ type RepoInfo = {
   license: string;
   licenseFiles: Record<string, string>;
   licenseError?: string;
+  /** GitHub's canonical `owner/repo` spelling. */
+  fullName?: string;
 };
 
 export type SyncOptions = {
@@ -98,8 +101,13 @@ export type SyncOptions = {
   /** Fetch an off-GitHub https URL: same host redirects only, 1 MiB cap, text/markdown or text/plain. */
   fetchExternal?(url: string): Promise<string | null>;
   now?: () => Date;
+  /** Allow a registry that drops more than 10% of the current manifest's records. */
+  allowMassRemoval?: boolean;
   today: string;
 };
+
+/** A registry that would remove more than this share of the manifest is refused. */
+const MASS_REMOVAL_LIMIT = 0.1;
 
 const RAW = "https://raw.githubusercontent.com";
 const CONCURRENCY = 8;
@@ -300,11 +308,13 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
   const msg = (err: unknown): string => {
     const text = (err instanceof Error ? err.message : String(err)).split("\n")[0] ?? "";
     const rootFwd = root.replaceAll("\\", "/");
-    return text
-      .replaceAll("\\", "/")
-      .replaceAll(`${rootFwd}/`, "")
-      .replaceAll(rootFwd, "")
-      .replace(/\.tmp\/sync-[^/\s']+(?:\/(?:new|old)-\d+(?:\/\d+)?)?/g, ".tmp");
+    return redactIds(
+      text
+        .replaceAll("\\", "/")
+        .replaceAll(`${rootFwd}/`, "")
+        .replaceAll(rootFwd, "")
+        .replace(/\.tmp\/sync-[^/\s']+(?:\/(?:new|old)-\d+(?:\/\d+)?)?/g, ".tmp"),
+    );
   };
   const catalogParts = ["runtime", "catalog"];
   const report: SyncReport = {
@@ -364,6 +374,16 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
       registryKeys.add(parsed.entry.pathSlug.toLowerCase());
       entries.push(parsed.entry);
     }
+  }
+
+  // A registry that suddenly lacks a large share of the manifest is more likely a broken
+  // download than a real purge: refuse before anything is written or deleted.
+  const dropped = [...previous.keys()].filter((slug) => !registryKeys.has(slug.toLowerCase()));
+  if (!opts.allowMassRemoval && previous.size > 0 && dropped.length > previous.size * MASS_REMOVAL_LIMIT) {
+    throw new Error(
+      `the registry would remove ${dropped.length} of ${previous.size} skills (more than 10%); nothing was written. ` +
+        "If that is intended, run again with --allow-mass-removal.",
+    );
   }
 
   // 2. Repo info, once per repo + branch. A throwing lookup is an infrastructure error.
@@ -447,7 +467,7 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
     };
     const parsedSource = parseSource(entry, externalHosts);
     const src = "src" in parsedSource ? parsedSource.src : null;
-    const repo = src?.repo ?? entry.fallbackRepo;
+    let repo = src?.repo ?? entry.fallbackRepo;
     let info: RepoInfo | null = null;
 
     // Had files before: keep them and the record, mark stale. Never had: missing.
@@ -530,6 +550,8 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
       if (src === null) return failed("reason" in parsedSource ? parsedSource.reason : "no source");
       const looked = await infoFor(src.repo, src.branch);
       info = looked.info;
+      // GitHub's own spelling of the repository, so `CloudAI-X` and `cloudai-x` entries agree.
+      if (info?.fullName !== undefined) repo = info.fullName;
       if (info === null) {
         return failed(
           looked.error === undefined
@@ -659,7 +681,7 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
         normalized: pub.normalized,
       };
       const { meta } = plan;
-      const source = { repo: src.repo, commit: meta.commit, path: meta.dir, file: meta.file };
+      const source = { repo, commit: meta.commit, path: meta.dir, file: meta.file };
       return {
         record:
           meta.removedIn !== undefined
@@ -934,6 +956,7 @@ async function main(): Promise<void> {
     fileHistory: ghFileHistory,
     fetchExternal: ghFetchExternal,
     today,
+    allowMassRemoval: process.argv.includes("--allow-mass-removal"),
   });
   for (const [k, v] of Object.entries(report)) console.log(`${k}: ${v.length}`);
 }

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod/v4";
+import { redactIds } from "../../scripts/paths.js";
 import {
   loadCatalog,
   missingMessage,
@@ -24,7 +25,7 @@ const ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, openWorldHint:
 
 const ok = (text: string) => ({ content: [{ type: "text" as const, text }] });
 const fail = (text: string) => ({ isError: true as const, content: [{ type: "text" as const, text }] });
-const message = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+const message = (err: unknown): string => redactIds(err instanceof Error ? err.message : String(err));
 
 export function createServer(cat: Catalog): McpServer {
   const server = new McpServer({ name: "mvskills", version: VERSION });

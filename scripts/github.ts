@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { safeLocalPath, safeRelPath, validOwner, validRepoName } from "./paths.js";
+import { redactIds, safeLocalPath, safeRelPath, validOwner, validRepoName } from "./paths.js";
 
 const execFileP = promisify(execFile);
 
@@ -8,7 +8,14 @@ const LICENSE_NAME = /^(licen[cs]e|notice|copying)([.\-_].*)?$/i;
 const TIMEOUT_MS = 30_000;
 const SHA = /^[0-9a-f]{40}$/;
 
-export type RepoInfo = { commit: string; license: string; licenseFiles: Record<string, string>; licenseError?: string };
+export type RepoInfo = {
+  commit: string;
+  license: string;
+  licenseFiles: Record<string, string>;
+  licenseError?: string;
+  /** GitHub's canonical `owner/repo` spelling (`full_name`), when the metadata call worked. */
+  fullName?: string;
+};
 
 type FetchDeps = {
   fetch?: typeof fetch;
@@ -66,7 +73,7 @@ async function ghApi(run: GhRunner, args: string[]): Promise<string | null> {
     if (/HTTP (?:404|422)|Not Found|No commit found/i.test(text)) return null;
     // execFile's message is the command line; gh's own words are in stderr.
     const stderrLine = ((err as { stderr?: string }).stderr ?? "").split(/\r?\n/).find((l) => l.trim() !== "");
-    throw stderrLine === undefined ? err : new Error(stderrLine.trim());
+    throw stderrLine === undefined ? err : new Error(redactIds(stderrLine.trim()));
   }
 }
 
@@ -90,9 +97,13 @@ export function createRepoInfo(deps: { run: GhRunner; fetchText: (url: string) =
     let license = "NOASSERTION";
     const licenseFiles: Record<string, string> = {};
     let licenseError: string | undefined;
+    let fullName: string | undefined;
     try {
-      const spdx = await ghApi(deps.run, [`repos/${repo}`, "--jq", '.license.spdx_id // "NONE"']);
-      if (spdx === null) throw new Error("repository metadata not found");
+      const meta = await ghApi(deps.run, [`repos/${repo}`, "--jq", '[.full_name, (.license.spdx_id // "NONE")] | @tsv']);
+      if (meta === null) throw new Error("repository metadata not found");
+      const [fn = "", spdx = ""] = meta.trim().split("\t");
+      const [fo = "", fr = "", ...more] = fn.split("/");
+      if (more.length === 0 && validOwner(fo) && validRepoName(fr)) fullName = fn;
       license = spdx.trim() || "NONE";
       const listing = await ghApi(deps.run, [
         `repos/${repo}/contents?ref=${commit}`,
@@ -109,7 +120,13 @@ export function createRepoInfo(deps: { run: GhRunner; fetchText: (url: string) =
     } catch (err) {
       licenseError = (err as Error).message;
     }
-    return { commit, license, licenseFiles, ...(licenseError === undefined ? {} : { licenseError }) };
+    return {
+      commit,
+      license,
+      licenseFiles,
+      ...(licenseError === undefined ? {} : { licenseError }),
+      ...(fullName === undefined ? {} : { fullName }),
+    };
   };
 }
 

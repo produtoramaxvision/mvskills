@@ -43,6 +43,7 @@ class Env {
   externalImpl: ((url: string) => Promise<string | null>) | undefined;
   clock = new Date("2026-11-06T15:00:00.000Z");
   externalHosts: string[] | undefined = ["www.danny.md", "shiftnudge.com"];
+  allowMassRemoval = false;
 
   async init(): Promise<void> {
     this.root = await mkdtemp(path.join(tmpdir(), "mvskills-sync-"));
@@ -75,6 +76,7 @@ class Env {
       registryUrl: REGISTRY_URL,
       today: TODAY,
       now: () => this.clock,
+      allowMassRemoval: this.allowMassRemoval,
       ...(this.externalHosts === undefined ? {} : { externalHosts: this.externalHosts }),
       fetchText: async (url) => {
         this.requested.push(url);
@@ -381,6 +383,7 @@ describe("path safety", () => {
       await rm(dir, { recursive: true });
       await symlink(v.dir, dir, "junction");
       env.registry.registry = env.registry.registry.filter((r) => r.pathSlug !== "alice/with-extras");
+      env.allowMassRemoval = true;
       const report = await env.run();
       expect(report.rejected).toEqual([expect.stringContaining("alice/with-extras (not deleted")]);
       await untouched(v.dir);
@@ -559,6 +562,7 @@ describe("removed and changed", () => {
   it("removes the catalog dir of a skill dropped from the registry", async () => {
     await env.run();
     env.registry.registry = env.registry.registry.filter((r) => r.pathSlug === "alice/clean-skill");
+    env.allowMassRemoval = true;
     const report = await env.run();
     expect(report.removed).toEqual(["alice/with-extras", "carol/gone-skill"]);
     expect(await readdir(path.join(env.root, "runtime/catalog/alice"))).toEqual(["clean-skill"]);
@@ -1330,5 +1334,99 @@ describe("the allowlist file is read like every other file", () => {
     } finally {
       await rm(outside, { force: true });
     }
+  });
+});
+
+describe("canonical repository spelling", () => {
+  it("uses GitHub's full_name for source.repo, the licenses directory and the attribution", async () => {
+    const canonical = "CloudAI-X/threejs";
+    env.registry.registry.push(
+      { ...env.entry("alice/clean-skill"), pathSlug: "cloud/a", name: "a", rawUrl: `${RAW}/CloudAI-X/threejs/main/a/SKILL.md` },
+      { ...env.entry("alice/clean-skill"), pathSlug: "cloud/b", name: "b", rawUrl: `${RAW}/cloudai-x/threejs/main/b/SKILL.md` },
+    );
+    const info = { commit: C2, license: "MIT", licenseFiles: { LICENSE: "MIT text\n" }, fullName: canonical };
+    env.infos["CloudAI-X/threejs@main"] = info;
+    env.infos["cloudai-x/threejs@main"] = info;
+    env.web.set(`${RAW}/CloudAI-X/threejs/${C2}/a/SKILL.md`, "# a\n");
+    env.web.set(`${RAW}/cloudai-x/threejs/${C2}/b/SKILL.md`, "# b\n");
+    await env.run();
+    expect((await env.record("cloud/a")).source).toMatchObject({ repo: canonical });
+    expect((await env.record("cloud/b")).source).toMatchObject({ repo: canonical });
+    expect(await readdir(path.join(env.root, "runtime/licenses"))).toEqual(["Alice__Skills", "CloudAI-X__threejs"]);
+    const attribution = await env.read("runtime/ATTRIBUTION.md");
+    expect(attribution.match(/threejs/gi)).toHaveLength(1);
+    expect(attribution).toContain("- CloudAI-X/threejs: MIT (2 skills)");
+  });
+
+  it("falls back to the spelling in the URL when the metadata call did not return a name", async () => {
+    await env.run();
+    expect((await env.record("alice/clean-skill")).source).toMatchObject({ repo: "Alice/Skills" });
+  });
+});
+
+describe("mass removal guard", () => {
+  const many = (n: number): void => {
+    for (let i = 0; i < n; i++) {
+      env.registry.registry.push({ ...env.entry("alice/clean-skill"), pathSlug: `alice/copy-${i}`, name: `copy-${i}` });
+    }
+  };
+
+  it("refuses a registry that drops more than 10% of the manifest and writes nothing", async () => {
+    many(7); // 3 fixture records + 7 = 10
+    await env.run();
+    const before = await env.manifestText();
+    const reportBefore = await readdir(path.join(env.root, "reports"));
+    env.registry.registry = env.registry.registry.slice(0, 8); // drops 2 of 10
+    await expect(env.run()).rejects.toThrow(/would remove 2 of 10 skills .* --allow-mass-removal/);
+    expect(await env.manifestText()).toBe(before);
+    expect(await readdir(path.join(env.root, "reports"))).toEqual(reportBefore);
+    expect((await walk(path.join(env.root, "runtime/catalog"))).filter((f) => f.includes("copy-"))).toHaveLength(7);
+  });
+
+  it("allows exactly 10%, and anything with allowMassRemoval", async () => {
+    many(7);
+    await env.run();
+    env.registry.registry = env.registry.registry.slice(0, 9); // drops 1 of 10 = 10%
+    expect((await env.run()).removed).toHaveLength(1);
+    env.registry.registry = env.registry.registry.slice(0, 3);
+    await expect(env.run()).rejects.toThrow(/would remove/);
+    env.allowMassRemoval = true;
+    expect((await env.run()).removed).toHaveLength(6);
+  });
+
+  it("does not apply to the first run, and a rejected entry is not a removal", async () => {
+    many(5);
+    await env.run();
+    env.entry("alice/copy-0").files = ["../x.md"];
+    env.entry("alice/copy-1").files = ["../x.md"];
+    const report = await env.run();
+    expect(report.removed).toEqual([]);
+    expect(report.rejected).toHaveLength(2);
+  });
+});
+
+describe("ids in failure texts", () => {
+  it("a rate-limit error from repoInfo is committed without request or user ids", async () => {
+    const wording =
+      "gh: HTTP 403: API rate limit exceeded for user ID 12345678. If you reach out to GitHub Support for help, please include the request ID 8A3F:1B2C:3D4E5F:6A7B8C:9D0E1F2A and timestamp 2026-11-06 13:15:00 UTC.";
+    env.registry.registry.push({ ...env.entry("alice/clean-skill"), pathSlug: "bob/limited", name: "limited", rawUrl: `${RAW}/Bob/Pack/main/x/SKILL.md` });
+    const report = await runSync({
+      root: env.root,
+      registryUrl: REGISTRY_URL,
+      today: TODAY,
+      externalHosts: [],
+      fetchText: async (url) => (url === REGISTRY_URL ? JSON.stringify(env.registry) : env.web.get(url) ?? null),
+      repoInfo: async (repo, branch) => {
+        if (repo === "Bob/Pack") throw new Error(wording);
+        return env.infos[`${repo}@${branch}`] ?? null;
+      },
+    });
+    expect(report.missing).toContain("bob/limited");
+    const rec = await env.record("bob/limited");
+    expect(rec.failure).toBe(
+      "repository lookup failed: gh: HTTP 403: API rate limit exceeded for user ID <id>. If you reach out to GitHub Support for help, please include the request ID <id>.",
+    );
+    expect(await env.manifestText()).not.toMatch(/12345678|8A3F/);
+    expect(await env.read(`reports/${TODAY}-sync.md`)).not.toMatch(/12345678|8A3F/);
   });
 });

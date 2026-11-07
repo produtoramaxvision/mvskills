@@ -35117,11 +35117,6 @@ function toError(value) {
   return value instanceof Error ? value : new Error(String(value));
 }
 
-// server/src/catalog.ts
-import { createHash } from "node:crypto";
-import { lstat as lstat2, readFile } from "node:fs/promises";
-import path2 from "node:path";
-
 // scripts/paths.ts
 import { lstat } from "node:fs/promises";
 import path from "node:path";
@@ -35141,6 +35136,9 @@ function unsafeName(name) {
 }
 function unsafeSlug(slug) {
   return unsafeName(slug) || slug.split("/").length !== 2;
+}
+function redactIds(text) {
+  return text.replace(/\b(user|org|organization|enterprise|installation|app|client|account) ID \d+/gi, "$1 ID <id>").replace(/\bX-GitHub-Request-Id:? ?\S+/gi, "X-GitHub-Request-Id <id>").replace(/\brequest[ -]?ID:? ?[0-9A-Fa-f][0-9A-Fa-f:-]*/gi, "request ID <id>").replace(/\b[0-9A-F]{4,}(?::[0-9A-F]{2,}){2,}\b/g, "<id>").replace(/ and timestamp \d{4}-\d{2}-\d{2}[ T][\d:]+(?: ?UTC|Z)?/gi, "");
 }
 function insideDir(dir, name) {
   const full = path.resolve(dir, name);
@@ -35162,6 +35160,9 @@ async function assertNoLinks(root, parts) {
 }
 
 // server/src/catalog.ts
+import { createHash } from "node:crypto";
+import { lstat as lstat2, readFile } from "node:fs/promises";
+import path2 from "node:path";
 var MAX_FILE_BYTES = 1024 * 1024;
 var sha256 = (bytes) => `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 var isStr = (v) => typeof v === "string";
@@ -35296,7 +35297,7 @@ function sourceUrl(r) {
 function missingMessage(r) {
   const url2 = sourceUrl(r);
   const where = url2 ? `Upstream source: ${url2}` : "Upstream source unavailable.";
-  return `Skill ${r.pathSlug} is missing from the pinned catalog. Failure: ${r.failure ?? "unknown"}. ${where}`;
+  return `Skill ${r.pathSlug} is missing from the pinned catalog. Failure: ${redactIds(r.failure ?? "unknown")}. ${where}`;
 }
 async function readSkillFile(cat, r, file2) {
   if (r.status === "missing") throw new Error(missingMessage(r));
@@ -35378,7 +35379,7 @@ var VERSION = true ? "0.0.0" : "0.0.0-dev";
 var ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 var ok = (text) => ({ content: [{ type: "text", text }] });
 var fail = (text) => ({ isError: true, content: [{ type: "text", text }] });
-var message = (err) => err instanceof Error ? err.message : String(err);
+var message = (err) => redactIds(err instanceof Error ? err.message : String(err));
 function createServer(cat) {
   const server = new McpServer({ name: "mvskills", version: VERSION });
   server.registerTool(

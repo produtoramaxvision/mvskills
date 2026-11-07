@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { lstat, readFile } from "node:fs/promises";
 import path from "node:path";
-import { assertNoLinks, insideDir, safeRelPath, unsafeName, unsafeSlug } from "../../scripts/paths.js";
+import { assertNoLinks, insideDir, redactIds, safeRelPath, unsafeName, unsafeSlug } from "../../scripts/paths.js";
 import type { ManifestEntry } from "../../scripts/sync.js";
 
 export type Catalog = {
@@ -18,7 +18,7 @@ export type SkillSummary = {
   topics: string[];
   license: string;
   flags: string[];
-  /** Present only for archived ("removed") and snapshot ("external") records. */
+  /** Present only for archived ("removed"), "moved" and snapshot ("external") records. */
   upstream?: "removed" | "moved" | "external";
 };
 
@@ -176,7 +176,7 @@ export function sourceUrl(r: ManifestEntry): string | null {
 export function missingMessage(r: ManifestEntry): string {
   const url = sourceUrl(r);
   const where = url ? `Upstream source: ${url}` : "Upstream source unavailable.";
-  return `Skill ${r.pathSlug} is missing from the pinned catalog. Failure: ${r.failure ?? "unknown"}. ${where}`;
+  return `Skill ${r.pathSlug} is missing from the pinned catalog. Failure: ${redactIds(r.failure ?? "unknown")}. ${where}`;
 }
 
 /**
