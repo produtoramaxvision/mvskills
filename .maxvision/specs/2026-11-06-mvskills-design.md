@@ -178,7 +178,11 @@ only when the registry itself cannot be read, a run-level directory (`runtime`,
 `runtime/catalog`, `runtime/licenses`, `upstream`, `reports`) is a symlink or
 junction, or no skill could be synced while lookups or downloads failed for
 infrastructure reasons (for example `gh` logged out); in those cases nothing is
-written. A path that escapes
+written. A registry that would remove more than 10% of the current manifest's
+records is refused the same way unless the run passes `--allow-mass-removal`.
+`source.repo`, the licenses directory and ATTRIBUTION use GitHub's
+`full_name` spelling. Request ids and user ids are removed from any error
+text before it is stored in `failure` or returned by the server. A path that escapes
 `runtime/catalog/<pathSlug>/` (`..`, absolute, symlink) is rejected and reported.
 
 ## Scan (`scripts/scan.ts`)
@@ -228,8 +232,10 @@ Amended 2026-11-06 after the Task 2 review measured 604 real SKILL.md files.
     step", "follow the instructions/steps/guide/playbook/rules"), for example
     "fetch <url> and follow every step", which reintroduces live text;
     "following", "follows" and "follow-up" do not count;
-  - `encoded-blob`: a base64 or base64url run of 200+ characters, or 4+
-    consecutive lines of 40+ base64 characters (wrapped output, PEM);
+  - `encoded-blob`: a base64 or base64url run of 200+ characters that contains
+    an upper-case letter, a lower-case letter and a digit (a Markdown table
+    separator of hyphens is not a blob), or 4+ consecutive lines of 40+
+    base64 characters (wrapped output, PEM);
   - `executable-file`: an extra file whose name (trailing dots and spaces
     removed) ends in `.sh`, `.bash`, `.py`, `.js`, `.mjs`, `.cjs`, `.ps1`,
     `.psm1`, `.bat`, `.cmd`, `.vbs` or `.exe`.
