@@ -878,7 +878,7 @@ describe("recovering skills removed upstream", () => {
   it("stays missing when the file is gone at the parent too, and when the history lookup throws", async () => {
     env.web.set(ZED(P, "skills/gone/SKILL.md"), null);
     await env.run();
-    expect((await env.record("zed/gone-upstream")).failure).toContain("parent 5555555 of the deleting commit");
+    expect((await env.record("zed/gone-upstream")).failure).toContain("parent 5555555 of the removing commit");
     env.history = async () => {
       throw new Error("gh exploded");
     };
@@ -1125,16 +1125,14 @@ describe("skills renamed upstream", () => {
     );
   });
 
-  it("a rename target that is gone at the head, or an unsupported path, stays missing with the reason", async () => {
+  it("a rename target gone at the head with no copy anywhere stays missing, naming the removing commit", async () => {
     env.web.set(MOVED(C2, "archive/new/SKILL.md"), null);
+    env.history = async (_r, _h, p) =>
+      p === "skills/old/SKILL.md" ? { lastTouch: D, parent: P, movedTo: "archive/new/SKILL.md" } : null;
     await env.run();
-    expect((await env.record("zed/moved")).failure).toContain("renamed to archive/new/SKILL.md in 4444444 but not found at the branch head");
-    env.history = async () => ({ lastTouch: D, parent: P, movedTo: "archive/new/script.sh" });
-    await env.run();
-    expect((await env.record("zed/moved")).failure).toContain("unsupported path");
-    env.history = async () => ({ lastTouch: D, parent: P, movedTo: "../x/SKILL.md" });
-    await env.run();
-    expect((await env.record("zed/moved")).status).toBe("missing");
+    const rec = await env.record("zed/moved");
+    expect(rec.status).toBe("missing");
+    expect(rec.failure).toContain("parent 5555555 of the removing commit");
   });
 
   it("a real deletion (movedTo null) keeps the removed flow", async () => {
@@ -1174,5 +1172,163 @@ describe("a change of upstream is a change", () => {
     expect(report.added).toEqual([]);
     expect(await env.record("zed/x")).toMatchObject({ upstream: "removed", removedIn: D, source: { commit: P } });
     expect(await env.read(`reports/${TODAY}-sync.md`)).toContain("- zed/x: 5555555 -> 5555555, files +0 -0 ~0, newly removed upstream in 4444444");
+  });
+});
+
+describe("rename chains", () => {
+  const CH = (c: string, f: string): string => `${RAW}/Zed/Old/${c}/${f}`;
+  const R1 = "6".repeat(40); // first rename commit
+  const R0 = "7".repeat(40); // its parent
+  const X = "8".repeat(40); // later deletion
+  const XP = "9".repeat(40); // its parent
+  type H = { lastTouch: string; parent: string | null; movedTo?: string | null };
+  let hist: Record<string, H | null>;
+  const OLD = "skills/old/SKILL.md";
+
+  beforeEach(() => {
+    env.registry.registry.push({
+      ...env.entry("alice/clean-skill"),
+      pathSlug: "zed/chain",
+      name: "chain",
+      rawUrl: CH("main", OLD),
+      files: ["NOTES.md"],
+    });
+    env.infos["Zed/Old@main"] = { commit: C2, license: "MIT", licenseFiles: {} };
+    hist = {};
+    env.history = async (_r, _h, p) => hist[p] ?? null;
+    // The copy at the registry's path just before the first rename.
+    env.web.set(CH(R0, OLD), "# before the rename\n");
+    env.web.set(CH(R0, "skills/old/NOTES.md"), "n\n");
+  });
+
+  it("rename then delete (the real raphaelsalaja shape): removed at the path it had, movedFrom kept", async () => {
+    hist[OLD] = { lastTouch: R1, parent: R0, movedTo: "archive/a/SKILL.md" };
+    hist["archive/a/SKILL.md"] = { lastTouch: X, parent: XP, movedTo: null };
+    env.web.set(CH(XP, "archive/a/SKILL.md"), "# archived\n");
+    env.web.set(CH(XP, "archive/a/NOTES.md"), "n\n");
+    const report = await env.run();
+    expect(report.missing).toEqual(["carol/gone-skill"]);
+    expect(await env.record("zed/chain")).toMatchObject({
+      upstream: "removed",
+      removedIn: X,
+      movedFrom: OLD,
+      source: { repo: "Zed/Old", commit: XP, path: "archive/a", file: "SKILL.md" },
+    });
+    expect(await env.read("runtime/catalog/zed/chain/SKILL.md")).toBe("# archived\n");
+    expect(await env.read(`reports/${TODAY}-sync.md`)).toContain(
+      `- zed/chain: Zed/Old pinned at 9999999, deleted in 8888888, moved from ${OLD}`,
+    );
+  });
+
+  it("a chain of two renames that ends at an existing file is moved, with movedFrom = the registry path", async () => {
+    hist[OLD] = { lastTouch: R1, parent: R0, movedTo: "archive/a/SKILL.md" };
+    hist["archive/a/SKILL.md"] = { lastTouch: X, parent: XP, movedTo: "final/b/SKILL.md" };
+    env.web.set(CH(C2, "final/b/SKILL.md"), "# final\n");
+    env.web.set(CH(C2, "final/b/NOTES.md"), "n\n");
+    await env.run();
+    expect(await env.record("zed/chain")).toMatchObject({
+      upstream: "moved",
+      movedFrom: OLD,
+      source: { commit: C2, path: "final/b", file: "SKILL.md" },
+    });
+  });
+
+  it("more than 5 renames: removed at the registry path, pinned before the first rename commit", async () => {
+    const paths = [OLD, ...[1, 2, 3, 4, 5, 6].map((n) => `hop${n}/SKILL.md`)];
+    paths.slice(0, -1).forEach((p, i) => {
+      hist[p] = { lastTouch: i === 0 ? R1 : `${i}`.repeat(40), parent: i === 0 ? R0 : "a".repeat(40), movedTo: paths[i + 1]! };
+    });
+    // The last hop would exist at the head, but it is the 6th rename.
+    env.web.set(CH(C2, "hop6/SKILL.md"), "# too far\n");
+    env.web.set(CH(C2, "hop6/NOTES.md"), "n\n");
+    await env.run();
+    const rec = await env.record("zed/chain");
+    expect(rec).toMatchObject({ upstream: "removed", removedIn: R1, source: { commit: R0, path: "skills/old", file: "SKILL.md" } });
+    expect(rec.movedFrom).toBeUndefined();
+  });
+
+  it("exactly 5 renames still lands on the final file", async () => {
+    const paths = [OLD, ...[1, 2, 3, 4, 5].map((n) => `hop${n}/SKILL.md`)];
+    paths.slice(0, -1).forEach((p, i) => {
+      hist[p] = { lastTouch: i === 0 ? R1 : `${i}`.repeat(40), parent: i === 0 ? R0 : "a".repeat(40), movedTo: paths[i + 1]! };
+    });
+    env.web.set(CH(C2, "hop5/SKILL.md"), "# 5th\n");
+    env.web.set(CH(C2, "hop5/NOTES.md"), "n\n");
+    await env.run();
+    expect(await env.record("zed/chain")).toMatchObject({ upstream: "moved", source: { path: "hop5" } });
+  });
+
+  for (const [label, target] of [
+    ["a name with a space", "archive/my skill/SKILL.md"],
+    ["a non-.md name", "archive/a/run.sh"],
+    ["a name with a dot-dot", "archive/../SKILL.md"],
+    ["a name that points back at the registry path", OLD],
+  ] as const) {
+    it(`a hop to ${label} falls back to the first rename's parent, never missing`, async () => {
+      hist[OLD] = { lastTouch: R1, parent: R0, movedTo: target };
+      await env.run();
+      expect(await env.record("zed/chain")).toMatchObject({
+        upstream: "removed",
+        removedIn: R1,
+        source: { commit: R0, path: "skills/old" },
+      });
+    });
+  }
+
+  it("only SKILL.md moved and the extra stayed behind: removed at the registry path", async () => {
+    hist[OLD] = { lastTouch: R1, parent: R0, movedTo: "archive/a/SKILL.md" };
+    env.web.set(CH(C2, "archive/a/SKILL.md"), "# moved alone\n"); // no archive/a/NOTES.md
+    await env.run();
+    expect(await env.record("zed/chain")).toMatchObject({ upstream: "removed", removedIn: R1, source: { commit: R0 } });
+  });
+
+  it("a chain that ends in a deletion whose parent lacks an extra falls back too", async () => {
+    hist[OLD] = { lastTouch: R1, parent: R0, movedTo: "archive/a/SKILL.md" };
+    hist["archive/a/SKILL.md"] = { lastTouch: X, parent: XP, movedTo: null };
+    env.web.set(CH(XP, "archive/a/SKILL.md"), "# archived\n"); // NOTES.md missing there
+    await env.run();
+    expect(await env.record("zed/chain")).toMatchObject({ upstream: "removed", removedIn: R1, source: { commit: R0, path: "skills/old" } });
+  });
+
+  it("a chain with no history for the new path falls back; the fallback itself can fail (missing)", async () => {
+    hist[OLD] = { lastTouch: R1, parent: R0, movedTo: "archive/a/SKILL.md" };
+    await env.run();
+    expect((await env.record("zed/chain")).upstream).toBe("removed");
+    hist[OLD] = { lastTouch: R1, parent: null, movedTo: "archive/a/SKILL.md" };
+    await env.run();
+    const rec = await env.record("zed/chain");
+    // The previous run's archived copy is kept, now stale.
+    expect(rec).toMatchObject({ status: "stale", upstream: "removed" });
+    expect(rec.failure).toContain("no history before 6666666");
+  });
+
+  it("a history error in the middle of the chain is an infrastructure failure, not a fallback", async () => {
+    hist[OLD] = { lastTouch: R1, parent: R0, movedTo: "archive/a/SKILL.md" };
+    env.history = async (_r, _h, p) => {
+      if (p === OLD) return hist[OLD]!;
+      throw new Error("gh exploded");
+    };
+    await env.run();
+    expect((await env.record("zed/chain")).failure).toContain("history lookup failed: gh exploded");
+  });
+});
+
+describe("the allowlist file is read like every other file", () => {
+  it("refuses a symlinked external-hosts.json and writes nothing", async () => {
+    env.externalHosts = undefined;
+    const outside = path.join(env.root, "..", `hosts-${path.basename(env.root)}.json`);
+    await writeFile(outside, '["www.danny.md"]');
+    await mkdir(path.join(env.root, "upstream"), { recursive: true });
+    try {
+      try {
+        await symlink(outside, path.join(env.root, "upstream", "external-hosts.json"), "file");
+      } catch {
+        return; // the platform refuses file symlinks without privileges; the junction tests cover the rule
+      }
+      await expect(env.run()).rejects.toThrow(/symlink or junction/);
+      await expect(lstat(path.join(env.root, "runtime", "manifest.json"))).rejects.toThrow();
+    } finally {
+      await rm(outside, { force: true });
+    }
   });
 });

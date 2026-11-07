@@ -247,5 +247,28 @@
     "normalized": false,
     "upstream": "moved",
     "movedFrom": "skills/old/SKILL.md"
+  },
+  {
+    "pathSlug": "lena/moved-then-removed",
+    "name": "moved-then-removed",
+    "description": "Renamed, then deleted",
+    "topics": [
+      "archive"
+    ],
+    "source": {
+      "repo": "lena/skills",
+      "commit": "207c8a4da0000000000000000000000000000000",
+      "path": "archive/new",
+      "file": "SKILL.md"
+    },
+    "license": "MIT",
+    "files": {
+      "SKILL.md": "sha256:ee4fe4b00d9b8eadca7abeef38d740d617d199428d127d1ce7e56a3e58f20540"
+    },
+    "flags": [],
+    "normalized": false,
+    "upstream": "removed",
+    "removedIn": "6882293140000000000000000000000000000000",
+    "movedFrom": "skills/old/SKILL.md"
   }
 ]

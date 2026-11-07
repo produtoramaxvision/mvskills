@@ -41,7 +41,8 @@ export type ExternalSource = { url: string; fetchedAt: string };
 /**
  * One manifest record. `upstream` tells how the text was obtained when it is not the plain
  * "pinned at a commit of the branch head" case: "removed" = the author deleted the file, the copy
- * is pinned at the parent of the deleting commit (`removedIn`); "moved" = the author renamed the
+ * is pinned at the parent of the deleting commit (`removedIn`; `movedFrom` when the file had been
+ * renamed first and was deleted at its new path); "moved" = the author renamed the
  * file, `source.path`/`source.file` are the new location and `movedFrom` the registry's path;
  * "external" = a snapshot of a URL
  * off GitHub (no commit).
@@ -49,7 +50,7 @@ export type ExternalSource = { url: string; fetchedAt: string };
 export type ManifestEntry = ManifestCommon &
   (
     | { upstream?: undefined; removedIn?: undefined; movedFrom?: undefined; source: GithubSource }
-    | { upstream: "removed"; removedIn: string; movedFrom?: undefined; source: GithubSource }
+    | { upstream: "removed"; removedIn: string; movedFrom?: string; source: GithubSource }
     | { upstream: "moved"; movedFrom: string; removedIn?: undefined; source: GithubSource }
     | { upstream: "external"; removedIn?: undefined; movedFrom?: undefined; source: ExternalSource }
   );
@@ -323,10 +324,14 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
     await assertNoLinks(root, parts);
   }
 
-  const externalHosts =
-    opts.externalHosts === undefined
-      ? parseHosts((await readJson(path.join(root, "upstream", "external-hosts.json"))) ?? [])
-      : parseHosts(opts.externalHosts);
+  // A malformed allowlist, or a link in the way, is fatal: nothing has been written yet.
+  let externalHosts: Set<string>;
+  if (opts.externalHosts === undefined) {
+    await assertNoLinks(root, ["upstream", "external-hosts.json"]);
+    externalHosts = parseHosts((await readJson(path.join(root, "upstream", "external-hosts.json"))) ?? []);
+  } else {
+    externalHosts = parseHosts(opts.externalHosts);
+  }
 
   // 1. Registry. Unreadable -> throw.
   const registryText = await opts.fetchText(opts.registryUrl);
@@ -534,59 +539,117 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
         );
       }
 
-      let dir = src.dir;
-      let mainFile = src.file;
       const relOf = (d: string): string => (d === "" ? "" : `${d}/`);
-      const urlAt = (commit: string, file: string): string => `${RAW}/${src.repo}/${commit}/${relOf(dir)}${file}`;
+      const urlAt = (commit: string, d: string, file: string): string => `${RAW}/${src.repo}/${commit}/${relOf(d)}${file}`;
+      const split = (p: string): { dir: string; file: string } => {
+        const cut = p.lastIndexOf("/");
+        return { dir: cut < 0 ? "" : p.slice(0, cut), file: cut < 0 ? p : p.slice(cut + 1) };
+      };
+      const headCommit = info.commit;
       const registryPath = `${relOf(src.dir)}${src.file}`;
-      let commit = info.commit;
-      let removedIn: string | undefined;
-      let movedFrom: string | undefined;
-      let main = await download(urlAt(commit, mainFile));
-      if ("error" in main && !main.infra && opts.fileHistory !== undefined) {
-        // Gone from the branch head. Renamed (follow it) or deleted (pin the parent of the deleting commit)?
-        let h: Awaited<ReturnType<NonNullable<SyncOptions["fileHistory"]>>>;
-        try {
-          h = await opts.fileHistory(src.repo, info.commit, registryPath);
-        } catch (err) {
-          return failed(`${main.error} (history lookup failed: ${msg(err)})`, true);
+      const validMd = (p: string): boolean => safeRelPath(p) && /\.md$/i.test(p);
+
+      type Fetched = { texts: Map<string, string> } | { error: string; infra: boolean; mainMissing: boolean };
+      /** The main file (stored as SKILL.md) and every extra, read at `commit` in directory `d`. */
+      const fetchAll = async (commit: string, d: string, mainName: string): Promise<Fetched> => {
+        const main = await download(urlAt(commit, d, mainName));
+        if ("error" in main) return { error: main.error, infra: main.infra, mainMissing: !main.infra };
+        const texts = new Map<string, string>([["SKILL.md", main.text]]);
+        for (const file of entry.files) {
+          const got = await download(urlAt(commit, d, file));
+          if ("error" in got) return { error: got.error, infra: got.infra, mainMissing: false };
+          texts.set(file, got.text);
         }
-        if (h === null) return failed(`${main.error} (no history for the file)`);
-        if (h.movedTo !== undefined && h.movedTo !== null) {
-          if (!safeRelPath(h.movedTo) || !/\.md$/i.test(h.movedTo)) {
-            return failed(`${main.error} (renamed in ${h.lastTouch.slice(0, 7)} to an unsupported path ${JSON.stringify(h.movedTo)})`);
+        return { texts };
+      };
+
+      type Meta = { commit: string; dir: string; file: string; removedIn?: string; movedFrom?: string };
+      type Plan = { meta: Meta; texts: Map<string, string> };
+      type History = { lastTouch: string; parent: string | null; movedTo?: string | null };
+      let plan: Plan | undefined;
+      const plain = await fetchAll(info.commit, src.dir, src.file);
+      if ("texts" in plain) {
+        plan = { meta: { commit: info.commit, dir: src.dir, file: src.file }, texts: plain.texts };
+      } else if (!plain.mainMissing || opts.fileHistory === undefined) {
+        return failed(plain.error, plain.infra);
+      } else {
+        // Gone from the branch head: follow renames, then recover the last copy from history.
+        const fileHistory = opts.fileHistory;
+        const lookup = async (p: string): Promise<{ h: History | null } | { err: string }> => {
+          try {
+            return { h: await fileHistory(src.repo, headCommit, p) };
+          } catch (err) {
+            return { err: msg(err) };
           }
-          const cut = h.movedTo.lastIndexOf("/");
-          dir = cut < 0 ? "" : h.movedTo.slice(0, cut);
-          mainFile = h.movedTo.slice(cut + 1);
-          movedFrom = registryPath;
-          main = await download(urlAt(commit, mainFile));
-          if ("error" in main) {
-            return failed(`${main.error} (renamed to ${h.movedTo} in ${h.lastTouch.slice(0, 7)} but not found at the branch head)`, main.infra);
-          }
-        } else {
-          if (h.parent === null) return failed(`${main.error} (no history for the file)`);
-          const atTouch = await download(urlAt(h.lastTouch, mainFile));
+        };
+        /** Pin the parent of the commit that removed `p` (deleted or renamed it) and read the skill there. */
+        const archive = async (p: string, h: History, movedFrom?: string): Promise<Plan | { error: string; infra: boolean }> => {
+          if (h.parent === null) return { error: `no history before ${h.lastTouch.slice(0, 7)} for ${p}`, infra: false };
+          const at = split(p);
+          const atTouch = await download(urlAt(h.lastTouch, at.dir, at.file));
           if (!("error" in atTouch)) {
-            return failed(`${main.error} (the last commit touching it, ${h.lastTouch.slice(0, 7)}, still has the file: not a deletion)`);
+            return { error: `the last commit touching ${p}, ${h.lastTouch.slice(0, 7)}, still has the file: not a deletion`, infra: false };
           }
-          if (atTouch.infra) return failed(atTouch.error, true);
-          commit = h.parent;
-          removedIn = h.lastTouch;
-          main = await download(urlAt(commit, mainFile));
-          if ("error" in main) return failed(`${main.error} (parent ${commit.slice(0, 7)} of the deleting commit)`, main.infra);
+          if (atTouch.infra) return { error: atTouch.error, infra: true };
+          const all = await fetchAll(h.parent, at.dir, at.file);
+          if ("error" in all) return { error: `${all.error} (parent ${h.parent.slice(0, 7)} of the removing commit)`, infra: all.infra };
+          return {
+            meta: { commit: h.parent, dir: at.dir, file: at.file, removedIn: h.lastTouch, ...(movedFrom === undefined ? {} : { movedFrom }) },
+            texts: all.texts,
+          };
+        };
+
+        const first = await lookup(registryPath);
+        if ("err" in first) return failed(`${plain.error} (history lookup failed: ${first.err})`, true);
+        const h0 = first.h;
+        if (h0 === null) return failed(`${plain.error} (no history for the file)`);
+
+        if (h0.movedTo === undefined || h0.movedTo === null) {
+          // A plain deletion.
+          const a = await archive(registryPath, h0);
+          if ("error" in a) return failed(`${plain.error} (${a.error})`, a.infra);
+          plan = a;
+        } else {
+          // Renamed: follow the chain, at most 5 renames.
+          let cur: string = h0.movedTo;
+          let renames = 1;
+          const seen = new Set([registryPath]);
+          while (plan === undefined) {
+            if (!validMd(cur) || seen.has(cur)) break;
+            seen.add(cur);
+            const at = split(cur);
+            const atHead = await fetchAll(info.commit, at.dir, at.file);
+            if ("texts" in atHead) {
+              plan = { meta: { commit: info.commit, dir: at.dir, file: at.file, movedFrom: registryPath }, texts: atHead.texts };
+              break;
+            }
+            if (atHead.infra) return failed(atHead.error, true);
+            if (!atHead.mainMissing) break; // the file is there but an extra stayed behind
+            const l = await lookup(cur);
+            if ("err" in l) return failed(`history lookup failed: ${l.err}`, true);
+            if (l.h === null) break;
+            if (l.h.movedTo !== undefined && l.h.movedTo !== null) {
+              if (++renames > 5) break;
+              cur = l.h.movedTo;
+              continue;
+            }
+            const a = await archive(cur, l.h, registryPath);
+            if ("error" in a) {
+              if (a.infra) return failed(a.error, true);
+              break;
+            }
+            plan = a;
+          }
+          if (plan === undefined) {
+            // The chain does not end in a usable file: keep the last copy at the registry's path.
+            const a = await archive(registryPath, h0);
+            if ("error" in a) return failed(`${plain.error} (${a.error})`, a.infra);
+            plan = a;
+          }
         }
       }
-      if ("error" in main) return failed(main.error, main.infra);
 
-      const texts = new Map<string, string>([["SKILL.md", main.text]]);
-      for (const file of entry.files) {
-        const got = await download(urlAt(commit, file));
-        if ("error" in got) return failed(got.error, got.infra);
-        texts.set(file, got.text);
-      }
-      const pub = await publish(texts);
-
+      const pub = await publish(plan.texts);
       const licenseKept = info.licenseError !== undefined && prev !== undefined;
       const common = {
         ...base,
@@ -595,13 +658,20 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
         flags: pub.flags,
         normalized: pub.normalized,
       };
-      const source = { repo: src.repo, commit, path: dir, file: mainFile };
+      const { meta } = plan;
+      const source = { repo: src.repo, commit: meta.commit, path: meta.dir, file: meta.file };
       return {
         record:
-          removedIn !== undefined
-            ? { ...common, upstream: "removed", removedIn, source }
-            : movedFrom !== undefined
-              ? { ...common, upstream: "moved", movedFrom, source }
+          meta.removedIn !== undefined
+            ? {
+                ...common,
+                upstream: "removed",
+                removedIn: meta.removedIn,
+                ...(meta.movedFrom === undefined ? {} : { movedFrom: meta.movedFrom }),
+                source,
+              }
+            : meta.movedFrom !== undefined
+              ? { ...common, upstream: "moved", movedFrom: meta.movedFrom, source }
               : { ...common, source },
         repo,
         info,
@@ -826,7 +896,9 @@ function renderReport(
     archived.map((r) => r.pathSlug),
     (s) => {
       const r = archived.find((x) => x.pathSlug === s);
-      return r === undefined ? "" : `${r.source.repo} pinned at ${r.source.commit.slice(0, 7)}, deleted in ${r.removedIn.slice(0, 7)}`;
+      if (r === undefined) return "";
+      const moved = r.movedFrom === undefined ? "" : `, moved from ${r.movedFrom}`;
+      return `${r.source.repo} pinned at ${r.source.commit.slice(0, 7)}, deleted in ${r.removedIn.slice(0, 7)}${moved}`;
     },
   );
   const moved = records.filter((r): r is Extract<ManifestEntry, { upstream: "moved" }> => r.upstream === "moved");

@@ -137,6 +137,7 @@ describe("path guards (every hash below is correct, so only the guards can refus
       [rec("evil/mv", {}, { upstream: "moved" }), /record 0 \(evil\/mv\).*movedFrom/],
       [rec("evil/mv2", {}, { upstream: "moved", movedFrom: "../x/SKILL.md" }), /record 0 \(evil\/mv2\).*movedFrom/],
       [rec("evil/mv3", {}, { movedFrom: "a/SKILL.md" }), /record 0 \(evil\/mv3\).*movedFrom/],
+      [rec("evil/mv4", {}, { upstream: "removed", removedIn: "abcdef1", movedFrom: "../x" }), /record 0 \(evil\/mv4\).*movedFrom/],
       [rec("evil/ext4", {}, { upstream: "external", source: { url: "https://[::1", fetchedAt: "2026-11-06T00:00:00Z" } }), /record 0 \(evil\/ext4\).*valid https URL/],
       [rec("evil/ext5", {}, { upstream: "external", source: { url: "https://a%zz", fetchedAt: "2026-11-06T00:00:00Z" } }), /record 0 \(evil\/ext5\).*valid https URL/],
       [rec("evil/ext3", {}, { upstream: "external", source: { url: "https://x.io/a", fetchedAt: "yesterday" } }), /record 0 \(evil\/ext3\).*ISO/],

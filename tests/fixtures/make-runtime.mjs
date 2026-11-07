@@ -144,6 +144,12 @@ add("kate/moved-skill", "moved-skill", "Renamed by its author", ["archive"], { "
   movedFrom: "skills/old/SKILL.md",
   source: { repo: "kate/skills", commit: PARENT, path: "archive/new", file: "SKILL.md" },
 });
+add("lena/moved-then-removed", "moved-then-removed", "Renamed, then deleted", ["archive"], { "SKILL.md": "# Moved then removed\n" }, {
+  upstream: "removed",
+  removedIn: DELETING,
+  movedFrom: "skills/old/SKILL.md",
+  source: { repo: "lena/skills", commit: PARENT, path: "archive/new", file: "SKILL.md" },
+});
 add("ivan/snapshot-skill", "snapshot-skill", "A page off GitHub", ["archive"], { "SKILL.md": "# Snapshot\n" }, {
   upstream: "external",
   source: { url: "https://www.example.org/skills/snapshot/raw", fetchedAt: "2026-11-06T15:30:00.000Z" },

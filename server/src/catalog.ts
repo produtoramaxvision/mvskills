@@ -74,8 +74,12 @@ function validateRecord(item: unknown, index: number): ManifestEntry {
     }
     if (r.upstream === "moved") {
       if (!isStr(r.movedFrom) || !safeRelPath(r.movedFrom)) throw bad("movedFrom must be a safe relative path");
+    } else if (r.upstream === "removed") {
+      if (r.movedFrom !== undefined && (!isStr(r.movedFrom) || !safeRelPath(r.movedFrom))) {
+        throw bad("movedFrom must be a safe relative path");
+      }
     } else if (r.movedFrom !== undefined) {
-      throw bad("movedFrom is only for moved records");
+      throw bad("movedFrom is only for moved and removed records");
     }
   }
   const files = r.files as Record<string, unknown> | null;
@@ -225,7 +229,10 @@ export function flagNotice(r: ManifestEntry): string | null {
 
 /** One line for an archived or snapshot record; null for a plain pinned one. */
 export function upstreamNotice(r: ManifestEntry): string | null {
-  if (r.upstream === "removed") return `[mvskills] Archived copy: removed upstream in ${r.removedIn.slice(0, 7)}.`;
+  if (r.upstream === "removed") {
+    const from = r.movedFrom === undefined ? "" : `moved from ${r.movedFrom}, `;
+    return `[mvskills] Archived copy: ${from}removed upstream in ${r.removedIn.slice(0, 7)}.`;
+  }
   if (r.upstream === "moved") return `[mvskills] Moved upstream from ${r.movedFrom}.`;
   if (r.upstream === "external") {
     return `[mvskills] Snapshot of ${new URL(r.source.url).host} taken ${r.source.fetchedAt.slice(0, 10)}; not pinned to a commit.`;

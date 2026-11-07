@@ -30,8 +30,10 @@ serves it. Design: `.maxvision/specs/2026-11-06-mvskills-design.md`. Plan:
 ## Rules
 
 - Never hand-edit `runtime/catalog/`, `runtime/licenses/`,
-  `runtime/manifest.json`, `runtime/ATTRIBUTION.md` or `upstream/`. `pnpm sync`
-  writes them. Fix the scan or sync code instead.
+  `runtime/manifest.json`, `runtime/ATTRIBUTION.md` or `upstream/registry.json`.
+  `pnpm sync` writes them. Fix the scan or sync code instead.
+- `upstream/external-hosts.json` is the opposite: sync only reads it, and it is
+  edited by hand through a reviewed PR (adding a host allows snapshots from it).
 - Never hand-edit `runtime/mvskills-mcp.mjs`. Change `server/src/` and run
   `pnpm build`; commit the rebuilt bundle (`pnpm check:dist` must pass).
 - Every skill stays in the catalog (owner decision). The scan only normalizes
