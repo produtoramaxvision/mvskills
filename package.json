@@ -11,7 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
-    "check:dist": "pnpm build && git ls-files --error-unmatch runtime/mvskills-mcp.mjs && git diff --exit-code -- runtime/mvskills-mcp.mjs",
+    "check:dist": "pnpm build && git ls-files --error-unmatch runtime/mvskills-mcp.mjs && git diff --exit-code HEAD -- runtime/mvskills-mcp.mjs",
     "sync": "tsx scripts/sync.ts"
   },
   "pnpm": {
