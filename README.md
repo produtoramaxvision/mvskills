@@ -39,11 +39,18 @@ Design: `.maxvision/specs/2026-11-06-mvskills-design.md`.
 
 ## Sync flow
 
-1. `pnpm sync` downloads the registry, pins each source at its default-branch
-   head commit, downloads the skills at that commit, scans and normalizes them,
-   and writes `runtime/` and `reports/<date>-sync.md`. It never commits.
+1. `pnpm sync` downloads the registry, pins each source at the head commit of
+   the branch named in each `rawUrl` (not the default branch), downloads the
+   skills at that commit, scans and normalizes them, and writes `runtime/` and
+   `reports/<date>-sync.md`. It never commits. It refuses, writing nothing, a
+   registry that would remove more than 10% of the manifest (override with
+   `pnpm sync --allow-mass-removal`). Off-GitHub pages are snapshotted only
+   for the hosts in `upstream/external-hosts.json`, which is edited by hand
+   through a reviewed pull request.
 2. Open a pull request from a branch off `main` with the result and review the
-   report (added, changed, removed, flagged, missing, stale).
+   report. Its sections: added, changed, removed, flagged, missing, stale,
+   recovered, archived (removed upstream), moved upstream, external snapshots
+   and rejected.
 3. After merge, bump the `mvskills` ref in the consumer's lock file and
    rebuild the MVDesign image.
 
@@ -54,13 +61,17 @@ Design: `.maxvision/specs/2026-11-06-mvskills-design.md`.
   OpenDesign Settings stdio entry for the Claude agent. A lock bump needs an
   image rebuild.
 - Claude Code (owner's PC): user-scope stdio server running
-  `runtime/mvskills-mcp.mjs` from the clean worktree `../mvskills-live` of
-  `main`, updated with `git -C ../mvskills-live pull`.
+  `runtime/mvskills-mcp.mjs` from the clean detached worktree
+  `../mvskills-live`, created with
+  `git worktree add --detach ../mvskills-live origin/main` and updated with
+  `git -C ../mvskills-live fetch origin` plus
+  `git -C ../mvskills-live switch --detach origin/main`.
 
 ## Development
 
-Corepack is not installed on this machine, so use `pnpm dlx`. Alternative:
-`npm i -g corepack`, then `corepack pnpm install`.
+Node 25+ does not bundle corepack, so use `pnpm dlx pnpm@10.33.2 <command>`
+(or `npm i -g corepack`, then `corepack pnpm install`). The bundle runs on
+Node 24 and later (`engines`: `^24 || >=26`; it also runs on 25).
 
 ```
 pnpm dlx pnpm@10.33.2 install
@@ -70,4 +81,4 @@ pnpm build
 pnpm check:dist
 ```
 
-`build`, `check:dist` and `sync` work after Tasks 3-4.
+`pnpm check:dist` compares the rebuilt bundle with the one at `HEAD`.

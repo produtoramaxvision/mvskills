@@ -7,19 +7,20 @@ serves it. Design: `.maxvision/specs/2026-11-06-mvskills-design.md`. Plan:
 ## Commands
 
 - `pnpm dlx pnpm@10.33.2 install` (pnpm is pinned by `packageManager`; Node 24
-  or >= 26, see `.nvmrc`). Corepack is not installed on this machine;
-  alternative: `npm i -g corepack`, then `corepack pnpm install`.
+  or >= 26, see `.nvmrc`). Node 25+ does not bundle corepack, so use
+  `pnpm dlx pnpm@10.33.2 <command>`.
   `pnpm-workspace.yaml` sets `useNodeVersion: 24.22.2`, so pnpm scripts
   (`pnpm test`, `pnpm exec`, `pnpm node`) run Node 24.22.2. Calling `node` or
   `npx` directly uses the system Node.
 - `pnpm test` (vitest)
 - `pnpm typecheck` (`tsc --noEmit`, TypeScript 7)
-- `pnpm build` (esbuild bundle to `runtime/mvskills-mcp.mjs`; available after
-  Tasks 3-4)
+- `pnpm build` (esbuild bundle to `runtime/mvskills-mcp.mjs`)
 - `pnpm check:dist` (rebuild, then fail if the bundle is untracked, missing or
-  differs from the committed one; available after Tasks 3-4)
+  differs from the one at `HEAD`)
 - `pnpm sync` (registry to pinned catalog and report; needs network and a
-  `gh` token; never commits; available after Tasks 3-4)
+  `gh` token; never commits). It refuses, writing nothing, a registry that
+  would remove more than 10% of the manifest; `pnpm sync --allow-mass-removal`
+  overrides that.
 
 ## Layout
 

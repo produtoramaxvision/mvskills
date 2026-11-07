@@ -84,8 +84,9 @@ main file is always stored as `SKILL.md`; the source URL of any stored file is
 ## Sync (`pnpm sync`)
 
 1. Download the registry; save it to `upstream/registry.json`.
-2. Per source repository (135): resolve the default branch head commit and the
-   license once (GitHub API through `gh`'s token; one call each).
+2. Per source repository and branch: resolve the head commit of the branch
+   named in each `rawUrl` (not the repository's default branch; cached per
+   repo and branch) and the license once (GitHub API through `gh`'s token).
 3. Per skill: derive repo, branch, path and main file from `rawUrl`
    (`https://raw.githubusercontent.com/<user>/<repo>/<branch>/<path>/<file>`,
    any `.md` main file name); when `rawUrl` is not on raw.githubusercontent.com,
@@ -282,10 +283,12 @@ Amended 2026-11-06 after the Task 2 review measured 604 real SKILL.md files.
   interim remote block is removed from the live `config.toml` and
   `mcp-config.json` at deploy.
 - Claude Code (owner's PC): user-scope stdio server served from a clean
-  worktree of `main` (`git worktree add ../mvskills-live main`), never from
-  the development checkout, so an unmerged sync never reaches the agent:
+  detached worktree of `origin/main` (`git worktree add --detach
+  ../mvskills-live origin/main`), never from the development checkout, so an
+  unmerged sync never reaches the agent:
   `node C:/Users/MaxVision/Desktop/cursor-oficial/mvskills-live/runtime/mvskills-mcp.mjs`;
-  updated with `git -C ../mvskills-live pull` after a merge;
+  updated with `git -C ../mvskills-live fetch origin` and `git -C
+  ../mvskills-live switch --detach origin/main` after a merge;
   the remote `ui-skills` entry is removed after the local one answers.
 
 ## Distributed builds (owner, 2026-11-06)
