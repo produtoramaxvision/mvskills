@@ -120,12 +120,24 @@ and 4 off GitHub):
   `upstream: "moved"` and `movedFrom` (the registry's path), with
   `source.path`/`source.file` pointing at the new location; the notice reads
   `[mvskills] Moved upstream from <movedFrom>.`
+  Follow the chain (a renamed path may be renamed again or deleted later; 7
+  raphaelsalaja skills went to `archive/` and were deleted there), at most 5
+  hops: when the final path exists at the head, passes the name rules and has
+  every extra next to it, the record is `moved`; when the chain ends in a
+  deletion, the record is `removed`, pinned at the first parent of that last
+  deletion at the path it had there, with `removedIn` = that deletion and
+  `movedFrom` = the registry's path; when the chain is longer than 5 hops, or a
+  hop lands on a path the name rules reject or that lacks an extra, the record
+  is `removed`, pinned at the first parent of the first rename commit at the
+  registry's path, with `removedIn` = that rename commit. Never `missing`
+  while some commit of the history still has the file.
 - Off GitHub: when `rawUrl` is an https URL whose host is in the committed
   allowlist `upstream/external-hosts.json` (today `www.danny.md`,
   `shiftnudge.com`; adding a host is a reviewed PR) and it answers 200 with
   `text/markdown` or `text/plain`, store a snapshot. Any other host is
   `missing` with the reason, without a request (no SSRF from the operator's
-  machine). There is no commit:
+  machine). The allowlist is read with the same lstat rule as every other file
+  (no symlink) and a malformed allowlist is fatal (nothing is written). There is no commit:
   the record gets `upstream: "external"`, `source: {url, fetchedAt}` instead of
   repo/commit/path/file, the same normalize/scan/hash, and `license:
   "NOASSERTION"`. The same strict name rules apply; only https, no redirects to
