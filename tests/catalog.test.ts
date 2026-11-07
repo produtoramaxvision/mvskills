@@ -121,6 +121,7 @@ describe("path guards (every hash below is correct, so only the guards can refus
     const { redactIds, } = await import("../scripts/paths.js");
     const text = "HTTP 403 for user ID 98765432, request ID 1A2B:3C4D:5E6F:7A8B:9C0D and timestamp 2026-11-06 13:15:00 UTC; X-GitHub-Request-Id: ABCD:1234:5678 end";
     expect(redactIds(text)).toBe("HTTP 403 for user ID <id>, request ID <id>; X-GitHub-Request-Id <id> end");
+    expect(redactIds("alice/request-idea requestidbadge request IDs request id")).toBe("alice/request-idea requestidbadge request IDs request id");
     expect(redactIds("parent 5555555 of the removing commit, 1 MiB, HTTP 404")).toBe("parent 5555555 of the removing commit, 1 MiB, HTTP 404");
     const dir = mkdtempSync(path.join(base, "m-"));
     const missing = rec("zed/limited", {}, { status: "missing", failure: "rate limit for user ID 42424242 request ID AB12:CD34:EF56" });

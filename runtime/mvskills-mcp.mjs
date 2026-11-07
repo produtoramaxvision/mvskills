@@ -35138,7 +35138,7 @@ function unsafeSlug(slug) {
   return unsafeName(slug) || slug.split("/").length !== 2;
 }
 function redactIds(text) {
-  return text.replace(/\b(user|org|organization|enterprise|installation|app|client|account) ID \d+/gi, "$1 ID <id>").replace(/\bX-GitHub-Request-Id:? ?\S+/gi, "X-GitHub-Request-Id <id>").replace(/\brequest[ -]?ID:? ?[0-9A-Fa-f][0-9A-Fa-f:-]*/gi, "request ID <id>").replace(/\b[0-9A-F]{4,}(?::[0-9A-F]{2,}){2,}\b/g, "<id>").replace(/ and timestamp \d{4}-\d{2}-\d{2}[ T][\d:]+(?: ?UTC|Z)?/gi, "");
+  return text.replace(/\b(user|org|organization|enterprise|installation|app|client|account) ID \d+/gi, "$1 ID <id>").replace(/\bX-GitHub-Request-Id:? ?\S+/gi, "X-GitHub-Request-Id <id>").replace(/\brequest[ -]?ID:? ?[0-9A-F]{4,}(?::[0-9A-F]{2,}){2,}\b/gi, "request ID <id>").replace(/\b[0-9A-F]{4,}(?::[0-9A-F]{2,}){2,}\b/g, "<id>").replace(/ and timestamp \d{4}-\d{2}-\d{2}[ T][\d:]+(?: ?UTC|Z)?/gi, "");
 }
 function insideDir(dir, name) {
   const full = path.resolve(dir, name);
