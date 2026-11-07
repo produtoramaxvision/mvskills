@@ -40,7 +40,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "1weiho/cinematic-shot",
+      "repo": "1weiho/skills",
       "commit": "32d5067331dbbf43787406ac9b796388e1c78f71",
       "path": "skills/cinematic-shot",
       "file": "SKILL.md"
@@ -62,7 +62,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "1weiho/cinematic-shot",
+      "repo": "1weiho/skills",
       "commit": "32d5067331dbbf43787406ac9b796388e1c78f71",
       "path": "skills/clean-ui-shot",
       "file": "SKILL.md"
@@ -130,7 +130,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "AccessLint/claude-marketplace",
+      "repo": "AccessLint/skills",
       "commit": "2e9d7336678302d0bc08848e92542560295b34d3",
       "path": "plugins/accesslint/skills/accessibility-diff",
       "file": "SKILL.md"
@@ -152,7 +152,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "AccessLint/claude-marketplace",
+      "repo": "AccessLint/skills",
       "commit": "2e9d7336678302d0bc08848e92542560295b34d3",
       "path": "plugins/accesslint/skills/accessibility-scan",
       "file": "SKILL.md"
@@ -174,7 +174,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "AccessLint/claude-marketplace",
+      "repo": "AccessLint/skills",
       "commit": "2e9d7336678302d0bc08848e92542560295b34d3",
       "path": "plugins/accesslint/skills/accessibility-audit",
       "file": "SKILL.md"
@@ -196,7 +196,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "AccessLint/claude-marketplace",
+      "repo": "AccessLint/skills",
       "commit": "2e9d7336678302d0bc08848e92542560295b34d3",
       "path": "plugins/accesslint/skills/accessibility-inspect",
       "file": "SKILL.md"
@@ -218,7 +218,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "AccessLint/claude-marketplace",
+      "repo": "AccessLint/skills",
       "commit": "2e9d7336678302d0bc08848e92542560295b34d3",
       "path": "plugins/accesslint/skills/accessibility-inspect",
       "file": "SKILL.md"
@@ -240,7 +240,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "AccessLint/claude-marketplace",
+      "repo": "AccessLint/skills",
       "commit": "2e9d7336678302d0bc08848e92542560295b34d3",
       "path": "plugins/accesslint/skills/accessibility-fix",
       "file": "SKILL.md"
@@ -262,7 +262,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "AccessLint/claude-marketplace",
+      "repo": "AccessLint/skills",
       "commit": "2e9d7336678302d0bc08848e92542560295b34d3",
       "path": "plugins/accesslint/skills/accessibility-inspect",
       "file": "SKILL.md"
@@ -902,7 +902,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "arla6ka/skills",
+      "repo": "arla6ka/design.how",
       "commit": "419fa5af1721eebfab9e0062a630de36ffd0b342",
       "path": "skills/build-design-system",
       "file": "SKILL.md"
@@ -924,7 +924,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "arla6ka/skills",
+      "repo": "arla6ka/design.how",
       "commit": "419fa5af1721eebfab9e0062a630de36ffd0b342",
       "path": "skills/component-docs",
       "file": "SKILL.md"
@@ -946,7 +946,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "arla6ka/skills",
+      "repo": "arla6ka/design.how",
       "commit": "419fa5af1721eebfab9e0062a630de36ffd0b342",
       "path": "skills/design-system-boss",
       "file": "SKILL.md"
@@ -968,7 +968,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "arla6ka/skills",
+      "repo": "arla6ka/design.how",
       "commit": "419fa5af1721eebfab9e0062a630de36ffd0b342",
       "path": "systems/glaze",
       "file": "SKILL.md"
@@ -990,7 +990,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "arla6ka/skills",
+      "repo": "arla6ka/design.how",
       "commit": "419fa5af1721eebfab9e0062a630de36ffd0b342",
       "path": "systems/lime",
       "file": "SKILL.md"
@@ -1012,7 +1012,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "arla6ka/skills",
+      "repo": "arla6ka/design.how",
       "commit": "419fa5af1721eebfab9e0062a630de36ffd0b342",
       "path": "skills/migrate-design-system",
       "file": "SKILL.md"
@@ -1034,7 +1034,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "arla6ka/skills",
+      "repo": "arla6ka/design.how",
       "commit": "419fa5af1721eebfab9e0062a630de36ffd0b342",
       "path": "systems/quartz",
       "file": "SKILL.md"
@@ -1056,7 +1056,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "arla6ka/skills",
+      "repo": "arla6ka/design.how",
       "commit": "419fa5af1721eebfab9e0062a630de36ffd0b342",
       "path": "systems/sodium",
       "file": "SKILL.md"
@@ -1078,7 +1078,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "arla6ka/skills",
+      "repo": "arla6ka/design.how",
       "commit": "419fa5af1721eebfab9e0062a630de36ffd0b342",
       "path": "skills/token-mapping",
       "file": "SKILL.md"
@@ -1100,7 +1100,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "arla6ka/skills",
+      "repo": "arla6ka/design.how",
       "commit": "419fa5af1721eebfab9e0062a630de36ffd0b342",
       "path": "skills/ui-review",
       "file": "SKILL.md"
@@ -1475,7 +1475,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "cloudai-x/threejs-skills",
+      "repo": "CloudAI-X/threejs-skills",
       "commit": "0e181866f095b5f06d005133876e926515390d95",
       "path": "skills/threejs-asset-pipeline",
       "file": "SKILL.md"
@@ -1630,7 +1630,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "cloudai-x/threejs-skills",
+      "repo": "CloudAI-X/threejs-skills",
       "commit": "0e181866f095b5f06d005133876e926515390d95",
       "path": "skills/threejs-performance",
       "file": "SKILL.md"
@@ -1675,7 +1675,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "cloudai-x/threejs-skills",
+      "repo": "CloudAI-X/threejs-skills",
       "commit": "0e181866f095b5f06d005133876e926515390d95",
       "path": "skills/threejs-react-three-fiber",
       "file": "SKILL.md"
@@ -1812,7 +1812,7 @@
     "normalized": false,
     "source": {
       "repo": "cursor/plugins",
-      "commit": "8ecfb19f844b67a4bc7af7f66c366d57bc7b6d2b",
+      "commit": "6b0300214a09fd6029cfb7077043125758cd1fd2",
       "path": "thermos/skills/thermo-nuclear-code-quality-review",
       "file": "SKILL.md"
     }
@@ -1834,7 +1834,7 @@
     "normalized": false,
     "source": {
       "repo": "cursor/plugins",
-      "commit": "8ecfb19f844b67a4bc7af7f66c366d57bc7b6d2b",
+      "commit": "6b0300214a09fd6029cfb7077043125758cd1fd2",
       "path": "pstack/skills/unslop",
       "file": "SKILL.md"
     }
@@ -1878,7 +1878,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "Danilaa1/compact-landing-skill",
+      "repo": "danielwh2/compact-landing-skill",
       "commit": "1d79ea7832d16b88151ccf48e05d97014d139ebb",
       "path": "skills/compact-landing",
       "file": "SKILL.md"
@@ -2191,7 +2191,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "dimillian/skills",
+      "repo": "Dimillian/Skills",
       "commit": "05ba982bfeb0d77d3c97d4542b0ee15034d05f84",
       "path": "react-component-performance",
       "file": "SKILL.md"
@@ -2213,7 +2213,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "dimillian/skills",
+      "repo": "Dimillian/Skills",
       "commit": "05ba982bfeb0d77d3c97d4542b0ee15034d05f84",
       "path": "swiftui-liquid-glass",
       "file": "SKILL.md"
@@ -2235,7 +2235,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "dimillian/skills",
+      "repo": "Dimillian/Skills",
       "commit": "05ba982bfeb0d77d3c97d4542b0ee15034d05f84",
       "path": "swiftui-performance-audit",
       "file": "SKILL.md"
@@ -2257,7 +2257,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "dimillian/skills",
+      "repo": "Dimillian/Skills",
       "commit": "05ba982bfeb0d77d3c97d4542b0ee15034d05f84",
       "path": "swiftui-ui-patterns",
       "file": "SKILL.md"
@@ -2279,7 +2279,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "dimillian/skills",
+      "repo": "Dimillian/Skills",
       "commit": "05ba982bfeb0d77d3c97d4542b0ee15034d05f84",
       "path": "swiftui-view-refactor",
       "file": "SKILL.md"
@@ -2362,7 +2362,7 @@
     ],
     "license": "MIT",
     "files": {
-      "SKILL.md": "sha256:12a224cbe2dfdb49c7262949a30b90fdaed784fe436df23fcec45485e663e625"
+      "SKILL.md": "sha256:c85d555a17b70a82a574736d98116aadb9bbe9b8af97757c85395efedfbd527c"
     },
     "flags": [
       "override-instruction",
@@ -2371,7 +2371,7 @@
     "normalized": false,
     "source": {
       "repo": "Egonex-AI/Understand-Anything",
-      "commit": "98d6dca712407b8cbf0bca21b539c197e5a7825c",
+      "commit": "a6ea4024767df85ce4f99140d4f12ecfc5a81eb6",
       "path": "understand-anything-plugin/skills/understand",
       "file": "SKILL.md"
     }
@@ -2393,7 +2393,7 @@
     "normalized": false,
     "source": {
       "repo": "Egonex-AI/Understand-Anything",
-      "commit": "98d6dca712407b8cbf0bca21b539c197e5a7825c",
+      "commit": "a6ea4024767df85ce4f99140d4f12ecfc5a81eb6",
       "path": "understand-anything-plugin/skills/understand-chat",
       "file": "SKILL.md"
     }
@@ -2409,7 +2409,7 @@
     ],
     "license": "MIT",
     "files": {
-      "SKILL.md": "sha256:d12cb059d8e6139873542111ccec691b0603496675182f5ac826d5b65273331a"
+      "SKILL.md": "sha256:9262967905ccc5f374a5e9dc725ff673538dfc2a4ec6faa9c46c2342131c19e3"
     },
     "flags": [
       "secret-reference"
@@ -2417,7 +2417,7 @@
     "normalized": false,
     "source": {
       "repo": "Egonex-AI/Understand-Anything",
-      "commit": "98d6dca712407b8cbf0bca21b539c197e5a7825c",
+      "commit": "a6ea4024767df85ce4f99140d4f12ecfc5a81eb6",
       "path": "understand-anything-plugin/skills/understand-dashboard",
       "file": "SKILL.md"
     }
@@ -2439,7 +2439,7 @@
     "normalized": false,
     "source": {
       "repo": "Egonex-AI/Understand-Anything",
-      "commit": "98d6dca712407b8cbf0bca21b539c197e5a7825c",
+      "commit": "a6ea4024767df85ce4f99140d4f12ecfc5a81eb6",
       "path": "understand-anything-plugin/skills/understand-diff",
       "file": "SKILL.md"
     }
@@ -2455,7 +2455,7 @@
     ],
     "license": "MIT",
     "files": {
-      "SKILL.md": "sha256:b2c98c18b579856a70174cb93d2d25330e715a5ac411b4cc354dc8a1daeb01ae"
+      "SKILL.md": "sha256:51b41220b87819603d650dce1f694c4214fb00e18a36589dacdda8e3c0bd2a0b"
     },
     "flags": [
       "secret-reference"
@@ -2463,7 +2463,7 @@
     "normalized": false,
     "source": {
       "repo": "Egonex-AI/Understand-Anything",
-      "commit": "98d6dca712407b8cbf0bca21b539c197e5a7825c",
+      "commit": "a6ea4024767df85ce4f99140d4f12ecfc5a81eb6",
       "path": "understand-anything-plugin/skills/understand-domain",
       "file": "SKILL.md"
     }
@@ -2485,7 +2485,7 @@
     "normalized": false,
     "source": {
       "repo": "Egonex-AI/Understand-Anything",
-      "commit": "98d6dca712407b8cbf0bca21b539c197e5a7825c",
+      "commit": "a6ea4024767df85ce4f99140d4f12ecfc5a81eb6",
       "path": "understand-anything-plugin/skills/understand-explain",
       "file": "SKILL.md"
     }
@@ -2509,7 +2509,7 @@
     "normalized": false,
     "source": {
       "repo": "Egonex-AI/Understand-Anything",
-      "commit": "98d6dca712407b8cbf0bca21b539c197e5a7825c",
+      "commit": "a6ea4024767df85ce4f99140d4f12ecfc5a81eb6",
       "path": "understand-anything-plugin/skills/understand-figma",
       "file": "SKILL.md"
     }
@@ -2533,7 +2533,7 @@
     "normalized": false,
     "source": {
       "repo": "Egonex-AI/Understand-Anything",
-      "commit": "98d6dca712407b8cbf0bca21b539c197e5a7825c",
+      "commit": "a6ea4024767df85ce4f99140d4f12ecfc5a81eb6",
       "path": "understand-anything-plugin/skills/understand-knowledge",
       "file": "SKILL.md"
     }
@@ -2555,7 +2555,7 @@
     "normalized": false,
     "source": {
       "repo": "Egonex-AI/Understand-Anything",
-      "commit": "98d6dca712407b8cbf0bca21b539c197e5a7825c",
+      "commit": "a6ea4024767df85ce4f99140d4f12ecfc5a81eb6",
       "path": "understand-anything-plugin/skills/understand-onboard",
       "file": "SKILL.md"
     }
@@ -4056,7 +4056,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "registry/blocks/canopy-part-title",
       "file": "SKILL.md"
     }
@@ -4078,7 +4078,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": ".agents/skills/captions-overlay",
       "file": "SKILL.md"
     }
@@ -4100,7 +4100,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": ".agents/skills/changelog-video",
       "file": "SKILL.md"
     }
@@ -4122,7 +4122,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "registry/blocks/code-slice-hero",
       "file": "SKILL.md"
     }
@@ -4144,7 +4144,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "registry/blocks/cuboid-carousel",
       "file": "SKILL.md"
     }
@@ -4166,7 +4166,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": ".agents/skills/cut-the-curve",
       "file": "SKILL.md"
     }
@@ -4240,7 +4240,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "skills/figma",
       "file": "SKILL.md"
     }
@@ -4262,7 +4262,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "registry/blocks/frost-sequence-camera-orbit",
       "file": "SKILL.md"
     }
@@ -4280,9 +4280,7 @@
     "files": {
       "SKILL.md": "sha256:db87c1909eff755d810f83de6064bfb7c52a76e76ba388d4b00c98893dddcb1f"
     },
-    "flags": [
-      "encoded-blob"
-    ],
+    "flags": [],
     "normalized": false,
     "upstream": "removed",
     "removedIn": "688229314fb219c4317351c25483ecc3c56a519b",
@@ -4310,7 +4308,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "registry/blocks/glass-shard-title",
       "file": "SKILL.md"
     }
@@ -4332,7 +4330,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "skills/hyperframes",
       "file": "SKILL.md"
     }
@@ -4402,7 +4400,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "skills/hyperframes-cli",
       "file": "SKILL.md"
     }
@@ -4468,9 +4466,7 @@
     "files": {
       "SKILL.md": "sha256:d6484e8367ed522f2a89af9ec30ae3cd86ae243b5a23c5ab00a7a682e3d1a791"
     },
-    "flags": [
-      "encoded-blob"
-    ],
+    "flags": [],
     "normalized": false,
     "upstream": "removed",
     "removedIn": "688229314fb219c4317351c25483ecc3c56a519b",
@@ -4498,7 +4494,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "skills/hyperframes-registry",
       "file": "SKILL.md"
     }
@@ -4516,9 +4512,7 @@
     "files": {
       "SKILL.md": "sha256:85a595e24674c0a95c868359570aed467cbd01c8621c0d36b4bd55769b98bea7"
     },
-    "flags": [
-      "encoded-blob"
-    ],
+    "flags": [],
     "normalized": false,
     "upstream": "removed",
     "removedIn": "688229314fb219c4317351c25483ecc3c56a519b",
@@ -4546,7 +4540,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "skills/media-use",
       "file": "SKILL.md"
     }
@@ -4568,7 +4562,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": ".agents/skills/motion-doctrine",
       "file": "SKILL.md"
     }
@@ -4588,7 +4582,6 @@
       "catalog-map.md": "sha256:3c3ddb7918f2e160323da1459d3ab16fef0ab7802218e96638db5cf50bd4d043"
     },
     "flags": [
-      "encoded-blob",
       "secret-reference",
       "shell-pipe"
     ],
@@ -4645,7 +4638,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "registry/blocks/orbit-card",
       "file": "SKILL.md"
     }
@@ -4667,7 +4660,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": ".agents/skills/oversized-cursor",
       "file": "SKILL.md"
     }
@@ -4741,7 +4734,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "skills/remotion-to-hyperframes",
       "file": "SKILL.md"
     }
@@ -4763,7 +4756,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "skills/reverse-any-video",
       "file": "SKILL.md"
     }
@@ -4785,7 +4778,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": ".agents/skills/seam-craft",
       "file": "SKILL.md"
     }
@@ -4807,7 +4800,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "skills/slideshow",
       "file": "SKILL.md"
     }
@@ -4825,9 +4818,7 @@
     "files": {
       "SKILL.md": "sha256:84bb6ba0ac3cb0505f09dd1ded0a07e2298daed6c33c05d7bb9a56d0ade53d2c"
     },
-    "flags": [
-      "encoded-blob"
-    ],
+    "flags": [],
     "normalized": false,
     "upstream": "removed",
     "removedIn": "688229314fb219c4317351c25483ecc3c56a519b",
@@ -4855,7 +4846,7 @@
     "normalized": false,
     "source": {
       "repo": "heygen-com/hyperframes",
-      "commit": "539c70ceea4607883fb79dbc55eae2346ce1a91d",
+      "commit": "7b1d9ccebf9c7e2c2bd22b7e9d9487ce975d6425",
       "path": "registry/blocks/wireframe-portal-title",
       "file": "SKILL.md"
     }
@@ -5033,7 +5024,7 @@
     "normalized": false,
     "source": {
       "repo": "iannuttall/seo",
-      "commit": "defe17e561e45ac46694a4ac6f17b13da84ff537",
+      "commit": "0879de9f96b555398f9add8ffdb54dd4cbf26dff",
       "path": "skills/seo",
       "file": "SKILL.md"
     }
@@ -5741,7 +5732,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/better-accessibility",
       "file": "SKILL.md"
     }
@@ -5769,7 +5760,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/better-colors",
       "file": "SKILL.md"
     }
@@ -5793,7 +5784,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/better-interface",
       "file": "SKILL.md"
     }
@@ -5818,7 +5809,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/better-layout",
       "file": "SKILL.md"
     }
@@ -5846,7 +5837,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/better-typography",
       "file": "SKILL.md"
     }
@@ -5874,7 +5865,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/better-ui",
       "file": "SKILL.md"
     }
@@ -5897,7 +5888,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/better-writing",
       "file": "SKILL.md"
     }
@@ -5920,7 +5911,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/break",
       "file": "SKILL.md"
     }
@@ -5943,7 +5934,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/build-design",
       "file": "SKILL.md"
     }
@@ -5972,7 +5963,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/explain-interface",
       "file": "SKILL.md"
     }
@@ -5997,7 +5988,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/interface-review",
       "file": "SKILL.md"
     }
@@ -6073,7 +6064,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/state-machine",
       "file": "SKILL.md"
     }
@@ -6095,7 +6086,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/teardown",
       "file": "SKILL.md"
     }
@@ -6119,7 +6110,7 @@
     "movedFrom": "skills/technical-drawing/SKILL.md",
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/teardown",
       "file": "SKILL.md"
     }
@@ -6143,7 +6134,7 @@
     "normalized": false,
     "source": {
       "repo": "jakubkrehel/skills",
-      "commit": "60bf140e43c98b248e6594487384ec967e89d98a",
+      "commit": "f41f027797f77cb1594a5c718aeee3e6a7fe99ba",
       "path": "skills/variant",
       "file": "SKILL.md"
     }
@@ -7146,13 +7137,15 @@
     ],
     "license": "MIT",
     "files": {
-      "SKILL.md": "sha256:f2fe0fb10f4c7d742866d1869a2ce4b16d14e9819612bf0245738705d806062f"
+      "SKILL.md": "sha256:0c7a5852a5217be79cab422c6d58329b776f0c25bd6da8a7a01707ce75be6206"
     },
-    "flags": [],
+    "flags": [
+      "secret-reference"
+    ],
     "normalized": false,
     "source": {
       "repo": "Leonxlnx/taste-skill",
-      "commit": "9b4bf937a1f69348126959c15d2f99a73e65699b",
+      "commit": "f6b76575f949707b4e3c37cd86cb44b0b98643e8",
       "path": "skills/taste-skill",
       "file": "SKILL.md"
     }
@@ -12093,7 +12086,7 @@
     ],
     "normalized": false,
     "source": {
-      "repo": "nutlope/hallmark",
+      "repo": "Nutlope/hallmark",
       "commit": "407fa689f4a276f2fd389208d271d0fef08f5058",
       "path": "skills/hallmark",
       "file": "SKILL.md"
@@ -12807,7 +12800,7 @@
     "removedIn": "18f99b77a39f2ea9b68b088a4f1dd6f8a781df9b",
     "movedFrom": "skills/12-principles-of-animation/SKILL.md",
     "source": {
-      "repo": "raphaelsalaja/skill",
+      "repo": "raphaelsalaja/skills",
       "commit": "8734a0519c34a2c634115464b2d266cb7303b04d",
       "path": "archive/original-article-skills/skills/12-principles-of-animation",
       "file": "SKILL.md"
@@ -12832,7 +12825,7 @@
     "removedIn": "18f99b77a39f2ea9b68b088a4f1dd6f8a781df9b",
     "movedFrom": "skills/generating-sounds-with-ai/SKILL.md",
     "source": {
-      "repo": "raphaelsalaja/skill",
+      "repo": "raphaelsalaja/skills",
       "commit": "8734a0519c34a2c634115464b2d266cb7303b04d",
       "path": "archive/original-article-skills/skills/generating-sounds-with-ai",
       "file": "SKILL.md"
@@ -12857,7 +12850,7 @@
     "removedIn": "18f99b77a39f2ea9b68b088a4f1dd6f8a781df9b",
     "movedFrom": "skills/mastering-animate-presence/SKILL.md",
     "source": {
-      "repo": "raphaelsalaja/skill",
+      "repo": "raphaelsalaja/skills",
       "commit": "8734a0519c34a2c634115464b2d266cb7303b04d",
       "path": "archive/original-article-skills/skills/mastering-animate-presence",
       "file": "SKILL.md"
@@ -12882,7 +12875,7 @@
     "removedIn": "18f99b77a39f2ea9b68b088a4f1dd6f8a781df9b",
     "movedFrom": "skills/morphing-icons/SKILL.md",
     "source": {
-      "repo": "raphaelsalaja/skill",
+      "repo": "raphaelsalaja/skills",
       "commit": "8734a0519c34a2c634115464b2d266cb7303b04d",
       "path": "archive/interface-skills/skills/morphing-icons",
       "file": "SKILL.md"
@@ -12907,7 +12900,7 @@
     "removedIn": "18f99b77a39f2ea9b68b088a4f1dd6f8a781df9b",
     "movedFrom": "skills/pseudo-elements/SKILL.md",
     "source": {
-      "repo": "raphaelsalaja/skill",
+      "repo": "raphaelsalaja/skills",
       "commit": "8734a0519c34a2c634115464b2d266cb7303b04d",
       "path": "archive/interface-skills/skills/pseudo-elements",
       "file": "SKILL.md"
@@ -12932,7 +12925,7 @@
     "removedIn": "18f99b77a39f2ea9b68b088a4f1dd6f8a781df9b",
     "movedFrom": "skills/sounds-on-the-web/SKILL.md",
     "source": {
-      "repo": "raphaelsalaja/skill",
+      "repo": "raphaelsalaja/skills",
       "commit": "8734a0519c34a2c634115464b2d266cb7303b04d",
       "path": "archive/original-article-skills/skills/sounds-on-the-web",
       "file": "SKILL.md"
@@ -12957,7 +12950,7 @@
     "removedIn": "18f99b77a39f2ea9b68b088a4f1dd6f8a781df9b",
     "movedFrom": "skills/to-spring-or-not-to-spring/SKILL.md",
     "source": {
-      "repo": "raphaelsalaja/skill",
+      "repo": "raphaelsalaja/skills",
       "commit": "8734a0519c34a2c634115464b2d266cb7303b04d",
       "path": "archive/original-article-skills/skills/to-spring-or-not-to-spring",
       "file": "SKILL.md"
@@ -13610,7 +13603,7 @@
     "normalized": false,
     "source": {
       "repo": "samyost1/3dicon",
-      "commit": "9539d3a79ae6937205bf44f6b102af5ea15b9d49",
+      "commit": "2517b79807859b0e9034d4d384b008008addbce4",
       "path": "skills/3dicon",
       "file": "SKILL.md"
     }
@@ -13669,7 +13662,6 @@
     },
     "flags": [
       "agent-persistence",
-      "encoded-blob",
       "secret-reference"
     ],
     "normalized": false,
@@ -13742,7 +13734,7 @@
     "flags": [],
     "normalized": false,
     "source": {
-      "repo": "SidKH/term-radar",
+      "repo": "sidkh/term-radar",
       "commit": "3323ae23a7de50977dd09d058f6177d703ed19c8",
       "path": "term-radar",
       "file": "SKILL.md"
@@ -13839,7 +13831,7 @@
     "normalized": false,
     "source": {
       "repo": "superdesigndev/treg",
-      "commit": "7108e6ce7e28cdb2c0932e0827f53b61a96751ee",
+      "commit": "b4cb02e4e56bafab1e1db0755ed05d9e787cf34d",
       "path": "skills/rea-growth",
       "file": "SKILL.md"
     }
@@ -14222,7 +14214,7 @@
     "normalized": false,
     "source": {
       "repo": "vercel/next.js",
-      "commit": "260465919052b620d6e77a773df7d5c7068ce812",
+      "commit": "f4294f6e4286251d399780ebb554a0ff9274c8f4",
       "path": "skills/next-cache-components-adoption",
       "file": "SKILL.md"
     }
@@ -14247,7 +14239,7 @@
     "normalized": false,
     "source": {
       "repo": "vercel/next.js",
-      "commit": "260465919052b620d6e77a773df7d5c7068ce812",
+      "commit": "f4294f6e4286251d399780ebb554a0ff9274c8f4",
       "path": "skills/next-cache-components-optimizer",
       "file": "SKILL.md"
     }
