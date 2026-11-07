@@ -1,3 +1,7 @@
 node_modules/
 .tmp/
 *.log
+# writeAtomic leftovers, top level of the dirs sync writes to
+runtime/*.tmp-*
+upstream/*.tmp-*
+reports/*.tmp-*

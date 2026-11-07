@@ -1,0 +1,2 @@
+* text=auto eol=lf
+runtime/mvskills-mcp.mjs -diff linguist-generated=true

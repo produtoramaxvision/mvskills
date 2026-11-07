@@ -1,0 +1,3 @@
+# Scroll reveal
+
+Use IntersectionObserver.
