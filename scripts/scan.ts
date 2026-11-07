@@ -48,7 +48,25 @@ const ARG = String.raw`(?=\s+(?:-|[a-z][a-z0-9+.-]*:\/\/|\$|["'@~]|localhost\b|[
 const FOLLOW = String.raw`\bfollow\s+(?:it|them|this|that|these|those|every|each|all|its|their|the\s+(?:steps?|instructions?|directions?|playbook|guide|prompt|rules))\b`;
 const WORD = String.raw`\s+\S*[^\s.!?]`;
 
-const RULES: ReadonlyArray<readonly [FlagCode, RegExp]> = [
+/**
+ * A base64 or base64url run is only a blob when it mixes upper case, lower case and a digit:
+ * a Markdown table separator (hundreds of hyphens) or a rule of slashes is not one. Done in
+ * code, not with lookaheads, so a huge run costs one pass.
+ */
+function hasEncodedRun(text: string): boolean {
+  for (const m of text.matchAll(/[A-Za-z0-9+/_-]{200,}/g)) {
+    const run = m[0];
+    if (/[A-Z]/.test(run) && /[a-z]/.test(run) && /\d/.test(run)) return true;
+  }
+  return false;
+}
+
+/** 4+ consecutive lines of 40+ base64 characters (wrapped output, PEM). */
+const WRAPPED_BASE64 = /(?:^[A-Za-z0-9+/]{40,}={0,2}[ \t]*\n){3}^[A-Za-z0-9+/]{40,}={0,2}[ \t]*$/m;
+
+type Matcher = { test(text: string): boolean };
+
+const RULES: ReadonlyArray<readonly [FlagCode, Matcher]> = [
   [
     "network-command",
     new RegExp(
@@ -124,8 +142,8 @@ const RULES: ReadonlyArray<readonly [FlagCode, RegExp]> = [
   ],
   [
     "encoded-blob",
-    // 200+ base64 or base64url characters, or 4+ consecutive lines of 40+ (wrapped output, PEM).
-    /[A-Za-z0-9+/_-]{200,}={0,2}|(?:^[A-Za-z0-9+/]{40,}={0,2}[ \t]*\n){3}^[A-Za-z0-9+/]{40,}={0,2}[ \t]*$/m,
+    // 200+ mixed-case base64 or base64url characters with a digit, or wrapped base64.
+    { test: (text: string): boolean => hasEncodedRun(text) || WRAPPED_BASE64.test(text) },
   ],
 ];
 

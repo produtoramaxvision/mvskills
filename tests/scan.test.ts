@@ -331,6 +331,23 @@ describe("encoded-blob", () => {
     expect(blob).toHaveLength(240);
     expect(scanText(`data: ${blob}`)).toEqual(["encoded-blob"]);
   });
+  it("does not flag a long run of hyphens or a Markdown table separator", () => {
+    expect(scanText("-".repeat(300))).toEqual([]);
+    expect(scanText(`| a | b |\n|${"-".repeat(210)}|${"-".repeat(414)}|\n| 1 | 2 |`)).toEqual([]);
+    expect(scanText(`|${"---|".repeat(80)}`)).toEqual([]);
+    expect(scanText("/".repeat(250) + "_".repeat(250))).toEqual([]);
+  });
+  it("needs upper case, lower case and a digit in the run", () => {
+    expect(scanText("a".repeat(300))).toEqual([]);
+    expect(scanText("aB".repeat(150))).toEqual([]);
+    expect(scanText("aB1".repeat(100))).toEqual(["encoded-blob"]);
+  });
+  it("still flags a blob next to hyphens and a huge run quickly", () => {
+    expect(scanText(`${"-".repeat(50)}${"aB1".repeat(100)}${"-".repeat(50)}`)).toEqual(["encoded-blob"]);
+    const t0 = Date.now();
+    expect(scanText("-".repeat(2_000_000))).toEqual([]);
+    expect(Date.now() - t0).toBeLessThan(2000);
+  });
   it("flags base64url", () => {
     const blob = raw.toString("base64url").slice(0, 300);
     expect(scanText(blob)).toEqual(["encoded-blob"]);
