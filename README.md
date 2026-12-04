@@ -1,6 +1,6 @@
 # mvskills
 
-Private, pinned, scanned copy of the UI Skills catalog (638 skills from about
+Public, pinned, scanned copy of the UI Skills catalog (638 skills from about
 135 GitHub repositories), plus a local read-only MCP server that serves it.
 It will replace the live remote MCP `https://www.ui-skills.com/mcp` (interim
 until MVDesign and Claude Code switch), which reads third-party text from many
@@ -15,16 +15,33 @@ reviewable pull request.
   each source, and `runtime/licenses/` keeps the LICENSE / NOTICE / COPYING
   files found at the root of each source.
 
-## License decision (owner, 2026-11-06)
+## License decision
 
-- Internal use only (MVDesign, Claude Code of the owner). Every skill is kept,
-  including those whose source has no detected license; the owner accepts that
-  risk.
-- The license of each skill is recorded per skill in `runtime/manifest.json`
-  (`license`: SPDX id, `NONE` or `NOASSERTION`).
-- A build installed on a customer's machine keeps only MIT/Apache-2.0 skills
-  and ships each source's LICENSE text, plus NOTICE where the source has one
-  (spec, section "Distributed builds").
+**2026-12-04 (current):** the repository is public. It is the repository that
+visitors star to unlock skill downloads on the MaxVision Academy
+(https://www.produtoramaxvision.com.br/academy/skills). The owner accepts the
+risk of the skills whose source declares no license (`NONE`) or an
+unrecognised one (`NOASSERTION`), listed per skill in `runtime/manifest.json`.
+
+- Every skill belongs to its author. Credit and the source commit are in
+  `runtime/ATTRIBUTION.md`; each source's LICENSE / NOTICE / COPYING is kept in
+  `runtime/licenses/`.
+- An author who wants a skill removed can open an issue; it is removed in the
+  next sync.
+
+**2026-11-06 (superseded):** internal use only (MVDesign, Claude Code of the
+owner). A build installed on a customer's machine keeps only MIT/Apache-2.0
+skills and ships each source's LICENSE text, plus NOTICE where the source has
+one (spec, section "Distributed builds"); that rule still applies to those
+builds.
+
+## Licença (pt-BR)
+
+Este repositório é público e é o que recebe as estrelas que liberam o download
+das skills no MaxVision Academy. Cada skill pertence ao seu autor: crédito,
+commit de origem e licença ficam em `runtime/ATTRIBUTION.md`,
+`runtime/licenses/` e `runtime/manifest.json`. Quem for autor e quiser uma
+skill fora do catálogo pode abrir uma issue.
 
 ## Layout
 

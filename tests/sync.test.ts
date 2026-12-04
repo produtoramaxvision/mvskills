@@ -1002,7 +1002,7 @@ describe("external host allowlist (SSRF)", () => {
     "https://localhost./x.md",
     "https://127.0.0.1.nip.io/x.md",
     "https://localtest.me/x.md",
-    "https://serverprodutoramaxvision-hostinger.taild5de9b.ts.net/x.md",
+    "https://internal-host.example-tailnet.ts.net/x.md",
     "https://router.local/x.md",
     "https://0x7f000001/x.md",
     "https://[::1]/x.md",
