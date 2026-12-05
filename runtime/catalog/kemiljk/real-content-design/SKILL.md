@@ -1,5 +1,5 @@
 ---
-name: real-content-design
+name: dxe-real-content-design
 description: "Shape interface structure using representative content before layout decisions settle. Use when placeholders, uniform examples, incomplete records, or mixed content types may hide problems in hierarchy, comparison, navigation, or component design."
 license: MIT
 ---

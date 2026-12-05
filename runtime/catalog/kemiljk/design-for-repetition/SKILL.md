@@ -1,5 +1,5 @@
 ---
-name: design-for-repetition
+name: dxe-design-for-repetition
 description: "Improve workflows used repeatedly by examining recurring effort, waiting, setup, interruption, context retention, and expert paths. Use when an experience works once but may become tiring or inefficient in regular use."
 license: MIT
 ---

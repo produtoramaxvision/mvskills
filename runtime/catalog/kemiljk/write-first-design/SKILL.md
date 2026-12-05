@@ -1,5 +1,5 @@
 ---
-name: write-first-design
+name: dxe-write-first-design
 description: "Clarify uncertain product decisions in a short written brief before substantial design or implementation work."
 license: MIT
 ---

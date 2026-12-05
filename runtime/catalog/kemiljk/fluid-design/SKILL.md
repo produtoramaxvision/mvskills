@@ -1,5 +1,5 @@
 ---
-name: fluid-design
+name: dxe-fluid-design
 description: "Design or refine springs, gestures, and interruptible motion when physical continuity or direct manipulation matters."
 license: MIT
 ---
@@ -10,8 +10,9 @@ Make interfaces feel like continuous physical systems, not discontinuous state f
 
 ## Composition with other skills
 
-- This skill owns **how interaction should feel**.
-- `modern-css-html` owns **the most native implementation** that can still deliver that feel.
+- This skill owns **how interaction should feel**: springs, gestures, interruption, and spatial continuity.
+- `dxe-ui-motion-polish` owns **whether standard UI should animate, and its easing, duration, and origin**.
+- `dxe-modern-css-html` owns **the most native implementation** that can still deliver that feel.
 - Prefer CSS/HTML when they can express the behaviour.
 - Use JavaScript/Motion/SwiftUI when you need interruption, velocity inheritance, gesture continuity, or spring physics CSS cannot express cleanly.
 
@@ -41,8 +42,8 @@ Make interfaces feel like continuous physical systems, not discontinuous state f
 ## Tuning starting points
 
 - UI springs: stiffness `200–400`, damping `20–30`, mass `0.8–1.2`
-- Layout reflow: ~`200–350ms` or a well-damped spring
-- Gesture dismiss: combine offset threshold + velocity threshold
+- Layout reflow and route transitions: ~`200–350ms` or a well-damped spring (standard chrome stays under 300ms; see `dxe-ui-motion-polish`)
+- Gesture dismiss: combine offset threshold + velocity threshold. Units vary by library: Motion reports px/s (around 500), while some drawer libraries use px/ms (around 0.11)
 - Dense hover surfaces: EMA-smoothed velocity with separate engage/disengage thresholds
 
 ## Input and accessibility

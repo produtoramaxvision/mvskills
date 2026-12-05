@@ -1,5 +1,5 @@
 ---
-name: android-native-ui
+name: dxe-android-native-ui
 description: "Build or review Android interfaces in Compose or Views, including Material conventions, accessibility, adaptive layout, and state."
 license: MIT
 ---
