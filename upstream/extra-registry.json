@@ -115,22 +115,6 @@
       "files": []
     },
     {
-      "pathSlug": "alexgreensh/anidoodle",
-      "user": "alexgreensh",
-      "repo": "anidoodle",
-      "rawUrl": "https://raw.githubusercontent.com/alexgreensh/anidoodle/4ae27d2c281fcfd01bce87ab13dc5ad4df81a795/plugins/anidoodle/skills/anidoodle/SKILL.md",
-      "githubUrl": "https://github.com/alexgreensh/anidoodle/blob/4ae27d2c281fcfd01bce87ab13dc5ad4df81a795/plugins/anidoodle/skills/anidoodle/SKILL.md",
-      "name": "anidoodle",
-      "topics": [
-        "video",
-        "3d"
-      ],
-      "description": "Code-drawn stills, films, 3D motion graphics, explainers and web animations in 32 styles, with scores, narration and subtitles. Use when asked for an illustration, animation, video or drawing lesson.",
-      "sourceKey": "alexgreensh",
-      "sourceLabel": "alexgreensh",
-      "files": []
-    },
-    {
       "pathSlug": "alexgreensh/anidoodle-anidoodle",
       "user": "alexgreensh",
       "repo": "anidoodle",
@@ -225,22 +209,6 @@
       "files": []
     },
     {
-      "pathSlug": "andrewyng/openworker-aws-posture",
-      "user": "andrewyng",
-      "repo": "openworker",
-      "rawUrl": "https://raw.githubusercontent.com/andrewyng/openworker/83dc779b6e6f36316b4886a7ba460b687d5ae183/coworker/personas/builtin/posture-worker/skills/aws-posture/SKILL.md",
-      "githubUrl": "https://github.com/andrewyng/openworker/blob/83dc779b6e6f36316b4886a7ba460b687d5ae183/coworker/personas/builtin/posture-worker/skills/aws-posture/SKILL.md",
-      "name": "aws-posture",
-      "topics": [
-        "security",
-        "devops"
-      ],
-      "description": "Read-only AWS posture check — public exposure, IAM blast radius, hygiene",
-      "sourceKey": "andrewyng",
-      "sourceLabel": "andrewyng",
-      "files": []
-    },
-    {
       "pathSlug": "andrewyng/openworker-harness-builder",
       "user": "andrewyng",
       "repo": "openworker",
@@ -251,22 +219,6 @@
         "agents"
       ],
       "description": "Build or adapt desktop apps, web apps and Node.js scripts using the OpenWorker Harness SDK, including custom tools, approvals, streamed sessions, model configuration, application packaging and Railway deployment. Use for OpenWorker integrations, not general website design or unrelated agent frameworks.",
-      "sourceKey": "andrewyng",
-      "sourceLabel": "andrewyng",
-      "files": []
-    },
-    {
-      "pathSlug": "andrewyng/openworker-iac-scan",
-      "user": "andrewyng",
-      "repo": "openworker",
-      "rawUrl": "https://raw.githubusercontent.com/andrewyng/openworker/83dc779b6e6f36316b4886a7ba460b687d5ae183/coworker/personas/builtin/posture-worker/skills/iac-scan/SKILL.md",
-      "githubUrl": "https://github.com/andrewyng/openworker/blob/83dc779b6e6f36316b4886a7ba460b687d5ae183/coworker/personas/builtin/posture-worker/skills/iac-scan/SKILL.md",
-      "name": "iac-scan",
-      "topics": [
-        "security",
-        "devops"
-      ],
-      "description": "Scan Terraform/IaC with trivy config and fix what matters in code",
       "sourceKey": "andrewyng",
       "sourceLabel": "andrewyng",
       "files": []
@@ -357,51 +309,6 @@
         "security"
       ],
       "description": "Ship minimal, test-verified dependency upgrades as focused PRs",
-      "sourceKey": "andrewyng",
-      "sourceLabel": "andrewyng",
-      "files": []
-    },
-    {
-      "pathSlug": "andrewyng/secret-scan",
-      "user": "andrewyng",
-      "repo": "openworker",
-      "rawUrl": "https://raw.githubusercontent.com/andrewyng/openworker/83dc779b6e6f36316b4886a7ba460b687d5ae183/coworker/personas/builtin/secrets-worker/skills/secret-scan/SKILL.md",
-      "githubUrl": "https://github.com/andrewyng/openworker/blob/83dc779b6e6f36316b4886a7ba460b687d5ae183/coworker/personas/builtin/secrets-worker/skills/secret-scan/SKILL.md",
-      "name": "secret-scan",
-      "topics": [
-        "security"
-      ],
-      "description": "Hunt committed secrets with gitleaks and drive safe rotation",
-      "sourceKey": "andrewyng",
-      "sourceLabel": "andrewyng",
-      "files": []
-    },
-    {
-      "pathSlug": "andrewyng/security-fix-pr",
-      "user": "andrewyng",
-      "repo": "openworker",
-      "rawUrl": "https://raw.githubusercontent.com/andrewyng/openworker/83dc779b6e6f36316b4886a7ba460b687d5ae183/coworker/personas/builtin/appsec-worker/skills/security-fix-pr/SKILL.md",
-      "githubUrl": "https://github.com/andrewyng/openworker/blob/83dc779b6e6f36316b4886a7ba460b687d5ae183/coworker/personas/builtin/appsec-worker/skills/security-fix-pr/SKILL.md",
-      "name": "security-fix-pr",
-      "topics": [
-        "security"
-      ],
-      "description": "Turn triaged security findings into focused, reviewable fix PRs",
-      "sourceKey": "andrewyng",
-      "sourceLabel": "andrewyng",
-      "files": []
-    },
-    {
-      "pathSlug": "andrewyng/semgrep-review",
-      "user": "andrewyng",
-      "repo": "openworker",
-      "rawUrl": "https://raw.githubusercontent.com/andrewyng/openworker/83dc779b6e6f36316b4886a7ba460b687d5ae183/coworker/personas/builtin/appsec-worker/skills/semgrep-review/SKILL.md",
-      "githubUrl": "https://github.com/andrewyng/openworker/blob/83dc779b6e6f36316b4886a7ba460b687d5ae183/coworker/personas/builtin/appsec-worker/skills/semgrep-review/SKILL.md",
-      "name": "semgrep-review",
-      "topics": [
-        "security"
-      ],
-      "description": "Run a semgrep scan and turn findings into triaged, contextual fixes",
       "sourceKey": "andrewyng",
       "sourceLabel": "andrewyng",
       "files": []
@@ -1492,7 +1399,7 @@
         "frontend",
         "agents"
       ],
-      "description": ">-",
+      "description": "Author a NEW skin for the reskinnable-demo app. A skin is a self-contained domain plugin under src/skins/<id>/ that implements the frozen `Skin` contract (src/shell/skin-contract.ts) to swap the app's entire experience — brand, theme, layout, pages, tools, data, and agent — as a live sales demo. Use when the user says \"add a skin\", \"create a skin\", \"new skin\", \"reskin the app\", \"make a <domain> skin\", or wants the app re-themed as a new product. Do NOT use for editing the shell itself (src/shell",
       "sourceKey": "copilotkit",
       "sourceLabel": "copilotkit",
       "files": []
@@ -3299,21 +3206,6 @@
       "files": []
     },
     {
-      "pathSlug": "erkamyaman/rust-anything-rust-anything",
-      "user": "erkamyaman",
-      "repo": "rust-anything",
-      "rawUrl": "https://raw.githubusercontent.com/erkamyaman/rust-anything/cb7b27ac465785bd99460202f7d42bde2a254c76/plugin/skills/rust-anything/SKILL.md",
-      "githubUrl": "https://github.com/erkamyaman/rust-anything/blob/cb7b27ac465785bd99460202f7d42bde2a254c76/plugin/skills/rust-anything/SKILL.md",
-      "name": "rust-anything",
-      "topics": [
-        "tooling"
-      ],
-      "description": "Port or migrate TypeScript/JavaScript, Python, C, Go, Ruby, Java, Kotlin, PHP, C#, PowerShell and Swift to Rust with the rust-anything CLI or MCP tools, from one hot function up to a whole app rewritten as a pure Rust app - profile, plan, bridge one unit at a time, record the original's behavior, port, diff, bench, shadow and gate; batch hot loops so they run in Rust on all cores. Also writes a new CLI app in Rust spec first, checked against cases the user approved. Use when asked to rewrite, po",
-      "sourceKey": "erkamyaman",
-      "sourceLabel": "erkamyaman",
-      "files": []
-    },
-    {
       "pathSlug": "erkamyaman/skills-rust-anything",
       "user": "erkamyaman",
       "repo": "rust-anything",
@@ -3524,188 +3416,6 @@
         "devops"
       ],
       "description": "Triage OpenSEO production errors in Cloudflare Workers Observability — verified query recipes, counting gotchas, a known-noise filter list applied automatically, and the on-demand CPU/heap profiling recipe. Use when asked to review Cloudflare logs/observability, count OOMs or worker errors, compare error rates between periods, investigate a prod error spike, or find where a worker spends CPU or memory (profiles, flamegraphs).",
-      "sourceKey": "every-app",
-      "sourceLabel": "every-app",
-      "files": []
-    },
-    {
-      "pathSlug": "every-app/open-seo-ai-prompt-research",
-      "user": "every-app",
-      "repo": "open-seo",
-      "rawUrl": "https://raw.githubusercontent.com/every-app/open-seo/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/ai-prompt-research/SKILL.md",
-      "githubUrl": "https://github.com/every-app/open-seo/blob/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/ai-prompt-research/SKILL.md",
-      "name": "ai-prompt-research",
-      "topics": [
-        "seo"
-      ],
-      "description": "Find the questions people ask about a market, how ChatGPT answers them, and which sites get cited in the answers. Use when the user asks what people ask AI about their niche, wants prompt ideas, or wants to know where their brand is missing before choosing prompts to track. Research only; it never saves tracking or starts answer collection.",
-      "sourceKey": "every-app",
-      "sourceLabel": "every-app",
-      "files": []
-    },
-    {
-      "pathSlug": "every-app/open-seo-ai-visibility-audit",
-      "user": "every-app",
-      "repo": "open-seo",
-      "rawUrl": "https://raw.githubusercontent.com/every-app/open-seo/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/ai-visibility-audit/SKILL.md",
-      "githubUrl": "https://github.com/every-app/open-seo/blob/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/ai-visibility-audit/SKILL.md",
-      "name": "ai-visibility-audit",
-      "topics": [
-        "seo"
-      ],
-      "description": "Audit how a brand shows up in AI answers about its market and deliver a short report on the few changes most likely to get it mentioned or cited, such as a third-party page to get onto, an owned page to improve, or an access problem to fix. Use when the user asks for an AI visibility audit, a GEO or AEO audit, why AI recommends competitors instead of them, or how to show up in ChatGPT, Gemini or Google AI answers.",
-      "sourceKey": "every-app",
-      "sourceLabel": "every-app",
-      "files": []
-    },
-    {
-      "pathSlug": "every-app/open-seo-competitive-landscape",
-      "user": "every-app",
-      "repo": "open-seo",
-      "rawUrl": "https://raw.githubusercontent.com/every-app/open-seo/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/competitive-landscape/SKILL.md",
-      "githubUrl": "https://github.com/every-app/open-seo/blob/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/competitive-landscape/SKILL.md",
-      "name": "competitive-landscape",
-      "topics": [
-        "seo"
-      ],
-      "description": "Map SEO market leaders, winning content themes, keyword coverage, backlinks, and strategic gaps.",
-      "sourceKey": "every-app",
-      "sourceLabel": "every-app",
-      "files": []
-    },
-    {
-      "pathSlug": "every-app/open-seo-competitor-analysis",
-      "user": "every-app",
-      "repo": "open-seo",
-      "rawUrl": "https://raw.githubusercontent.com/every-app/open-seo/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/competitor-analysis/SKILL.md",
-      "githubUrl": "https://github.com/every-app/open-seo/blob/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/competitor-analysis/SKILL.md",
-      "name": "competitor-analysis",
-      "topics": [
-        "seo"
-      ],
-      "description": "Analyze one competitor's organic footprint, ranking keywords, content themes, backlinks, and gaps.",
-      "sourceKey": "every-app",
-      "sourceLabel": "every-app",
-      "files": []
-    },
-    {
-      "pathSlug": "every-app/open-seo-keyword-clustering",
-      "user": "every-app",
-      "repo": "open-seo",
-      "rawUrl": "https://raw.githubusercontent.com/every-app/open-seo/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/keyword-clustering/SKILL.md",
-      "githubUrl": "https://github.com/every-app/open-seo/blob/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/keyword-clustering/SKILL.md",
-      "name": "keyword-clustering",
-      "topics": [
-        "seo"
-      ],
-      "description": "Cluster keywords by intent and map them to existing or proposed pages.",
-      "sourceKey": "every-app",
-      "sourceLabel": "every-app",
-      "files": []
-    },
-    {
-      "pathSlug": "every-app/open-seo-keyword-research",
-      "user": "every-app",
-      "repo": "open-seo",
-      "rawUrl": "https://raw.githubusercontent.com/every-app/open-seo/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/keyword-research/SKILL.md",
-      "githubUrl": "https://github.com/every-app/open-seo/blob/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/keyword-research/SKILL.md",
-      "name": "keyword-research",
-      "topics": [
-        "seo"
-      ],
-      "description": "Discover keyword opportunities, evaluate metrics and SERPs, and save/tag promising terms.",
-      "sourceKey": "every-app",
-      "sourceLabel": "every-app",
-      "files": []
-    },
-    {
-      "pathSlug": "every-app/open-seo-link-prospecting",
-      "user": "every-app",
-      "repo": "open-seo",
-      "rawUrl": "https://raw.githubusercontent.com/every-app/open-seo/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/link-prospecting/SKILL.md",
-      "githubUrl": "https://github.com/every-app/open-seo/blob/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/link-prospecting/SKILL.md",
-      "name": "link-prospecting",
-      "topics": [
-        "seo",
-        "copywriting"
-      ],
-      "description": "Find link prospects, discover contact paths, and draft outreach from SERPs and backlink signals.",
-      "sourceKey": "every-app",
-      "sourceLabel": "every-app",
-      "files": []
-    },
-    {
-      "pathSlug": "every-app/open-seo-local-seo",
-      "user": "every-app",
-      "repo": "open-seo",
-      "rawUrl": "https://raw.githubusercontent.com/every-app/open-seo/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/local-seo/SKILL.md",
-      "githubUrl": "https://github.com/every-app/open-seo/blob/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/local-seo/SKILL.md",
-      "name": "local-seo",
-      "topics": [
-        "seo"
-      ],
-      "description": "Audit a Google Business Profile, compare it to local competitors, and map Maps visibility around a location.",
-      "sourceKey": "every-app",
-      "sourceLabel": "every-app",
-      "files": []
-    },
-    {
-      "pathSlug": "every-app/open-seo-seo-audit",
-      "user": "every-app",
-      "repo": "open-seo",
-      "rawUrl": "https://raw.githubusercontent.com/every-app/open-seo/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/seo-audit/SKILL.md",
-      "githubUrl": "https://github.com/every-app/open-seo/blob/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/seo-audit/SKILL.md",
-      "name": "seo-audit",
-      "topics": [
-        "seo"
-      ],
-      "description": "Audit a website, investigate its real search opportunities, and deliver a short data-backed report on the few changes most likely to grow organic traffic that converts.",
-      "sourceKey": "every-app",
-      "sourceLabel": "every-app",
-      "files": []
-    },
-    {
-      "pathSlug": "every-app/open-seo-seo-coach",
-      "user": "every-app",
-      "repo": "open-seo",
-      "rawUrl": "https://raw.githubusercontent.com/every-app/open-seo/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/seo-coach/SKILL.md",
-      "githubUrl": "https://github.com/every-app/open-seo/blob/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/seo-coach/SKILL.md",
-      "name": "seo-coach",
-      "topics": [
-        "seo"
-      ],
-      "description": "Enter a friendly OpenSEO coach mode that explains workflows, recommends next steps, and helps users use agents, web search, scraping, and MCP data effectively.",
-      "sourceKey": "every-app",
-      "sourceLabel": "every-app",
-      "files": []
-    },
-    {
-      "pathSlug": "every-app/open-seo-seo-project-setup",
-      "user": "every-app",
-      "repo": "open-seo",
-      "rawUrl": "https://raw.githubusercontent.com/every-app/open-seo/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/seo-project-setup/SKILL.md",
-      "githubUrl": "https://github.com/every-app/open-seo/blob/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/seo-project-setup/SKILL.md",
-      "name": "seo-project-setup",
-      "topics": [
-        "seo"
-      ],
-      "description": "Populate a project's shared OpenSEO context — site scope, goals, positioning, competitors, key pages, and preferences — plus MCP checks and Search Console intake.",
-      "sourceKey": "every-app",
-      "sourceLabel": "every-app",
-      "files": []
-    },
-    {
-      "pathSlug": "every-app/open-seo-seo-report",
-      "user": "every-app",
-      "repo": "open-seo",
-      "rawUrl": "https://raw.githubusercontent.com/every-app/open-seo/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/seo-report/SKILL.md",
-      "githubUrl": "https://github.com/every-app/open-seo/blob/67c22388ece0ed8a7cdc0ea99120875263459a53/plugins/openseo/skills/seo-report/SKILL.md",
-      "name": "seo-report",
-      "topics": [
-        "seo",
-        "copywriting"
-      ],
-      "description": "Write and save an OpenSEO report as one self-contained HTML page. Use when a skill has finished its research, and whenever the user asks for a report, check-in, or summary, or names a report template.",
       "sourceKey": "every-app",
       "sourceLabel": "every-app",
       "files": []
@@ -3950,7 +3660,7 @@
       "topics": [
         "research"
       ],
-      "description": ">-",
+      "description": "Find and read the user's meetings in Yogurt, the meeting notes app on their own computer: notes, summaries, transcripts and calendar details. Use when the user asks what was said or decided in a meeting, wants a meeting found by topic, person or date, or asks about upcoming meetings.",
       "sourceKey": "frigadehq",
       "sourceLabel": "frigadehq",
       "files": []
@@ -4092,7 +3802,7 @@
       "topics": [
         "devops"
       ],
-      "description": ">-",
+      "description": "Writes Git commit messages. Activates when the user asks to write a commit message, draft a commit message, or similar.",
       "sourceKey": "ghostty-org",
       "sourceLabel": "ghostty-org",
       "files": []
@@ -4108,23 +3818,6 @@
         "agents"
       ],
       "description": "Delega tarefas para uma ou várias sessões do Antigravity CLI (agy) que o dono assiste ao vivo — cada sessão abre numa janela própria do Windows Terminal com Remote Control, o Claude manda a tarefa direto na janela (agent-desktop) ou pelo link no Chrome (claude-in-chrome) e lê a resposta do disco. Use quando o usuário pedir para delegar ao agy/Antigravity, abrir sessões do agy, dividir tarefas entre vários agy no mesmo projeto, ou quiser ver o agy trabalhando enquanto o Claude coordena.",
-      "sourceKey": "giovani-junior-dev",
-      "sourceLabel": "giovani-junior-dev",
-      "files": []
-    },
-    {
-      "pathSlug": "giovani-junior-dev/anidoodle",
-      "user": "giovani-junior-dev",
-      "repo": "anidoodle",
-      "rawUrl": "https://raw.githubusercontent.com/giovani-junior-dev/anidoodle/30a74bc3173064d98f2da3c56997a3917cac17f6/plugins/anidoodle/skills/anidoodle/SKILL.md",
-      "githubUrl": "https://github.com/giovani-junior-dev/anidoodle/blob/30a74bc3173064d98f2da3c56997a3917cac17f6/plugins/anidoodle/skills/anidoodle/SKILL.md",
-      "name": "anidoodle",
-      "topics": [
-        "video",
-        "motion",
-        "audio"
-      ],
-      "description": "Code-drawn stills, drawing timelapses, films, explainers and interactive web animations in 31 styles, with composed scores. Matches a reference style, keeps characters consistent, teaches drawing. Deterministic, no generated assets.",
       "sourceKey": "giovani-junior-dev",
       "sourceLabel": "giovani-junior-dev",
       "files": []
@@ -4489,7 +4182,7 @@
       "topics": [
         "business"
       ],
-      "description": ">-",
+      "description": "Your board of directors. Puts a business idea in front of a three-member board, each a sub-agent reading the idea through one published framework: the Offers lens (from Alex Hormozi's $100M Offers), the Monopoly lens (from Peter Thiel's Zero to One) and the Product lens (from Walter Isaacson's biography of Steve Jobs). Each member scores the idea, names the risks that would kill it and votes fund, fund with conditions, or pass. Use when the user says \"test my business idea\", \"would this work\", \"",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4504,7 +4197,7 @@
       "topics": [
         "marketing"
       ],
-      "description": ">-",
+      "description": "Your brand designer. Names the business (with the trademark, domain and handle checks to run before falling in love with a name), writes the voice, a one-line promise and a tagline, and briefs the look: colours, type, logo and the first things a customer sees, so they match the positioning the marketing director chose. Use when the user says \"name my business\", \"brand this\", \"logo\", \"brand identity\", \"what should it look like\", \"tagline\", or \"brand voice\".",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4519,7 +4212,7 @@
       "topics": [
         "business"
       ],
-      "description": ">-",
+      "description": "Your CFO. Builds the unit economics of a business before money is spent: what one unit earns after its direct costs, the real profit margin at the planned volume, the break-even point in units a day, year 1 month by month, the cash needed before it pays for itself, how long the startup spend takes to earn back, and what happens if the price drops, sales come in low or costs rise. Every number traces to an input the user can check. Use when the user says \"find the profit margins\", \"do the numbers",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": [
@@ -4537,7 +4230,7 @@
         "business",
         "research"
       ],
-      "description": ">-",
+      "description": "Maps every competitor and the gap they leave. Finds the direct competitors, indirect ones and the substitutes a buyer would use instead, from public sources only, and records what each sells, at what price, how they position themselves and what their customers complain about in public reviews, every fact with a link. Ends with a positioning map and the gap the new business can own. Use when the user says \"who are my competitors\", \"is this market crowded\", \"what else is out there\", \"competitor an",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4553,7 +4246,7 @@
         "business",
         "research"
       ],
-      "description": ">-",
+      "description": "The consumer panel. Spins up a swarm of buyer sub-agents (default 100, --quick for 20) trained on the user's target customer, each with a different income, age, buying behaviour and objection, shows every one the same pitch, and runs the business through 100 buyer scenarios to see who buys, who doesn't, and why. Tallies the answers into buy rates by segment, the reasons people pass in their own words, what would flip a no, and price answers for founder-pricing. Use when the user says \"would peop",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": [
@@ -4571,7 +4264,7 @@
         "business",
         "marketing"
       ],
-      "description": ">-",
+      "description": "Your launch lead. Builds a dated, step-by-step launch plan: a cheap real-world test first (a waitlist, a pre-sale or a pop-up with a real price, so real buyers confirm what the simulated panel said), then the countdown to opening day with owners and deadlines, the launch-day run sheet, and the first 30 days of what to measure and what to change. Use when the user says \"how do I launch\", \"launch plan\", \"when can I open\", \"launch checklist\", \"go live\", or \"soft open\".",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4586,7 +4279,7 @@
       "topics": [
         "marketing"
       ],
-      "description": ">-",
+      "description": "Your marketing director. Turns the buyer panel and the competitor map into positioning, the channels the target customer actually uses, a 30-day launch campaign with dated posts and ads, the first ten hooks, a budget split and the numbers to watch. Every message answers an objection real or simulated buyers raised. Use when the user says \"how do I market this\", \"marketing plan\", \"launch campaign\", \"how do I get customers\", \"where do I advertise\", \"write my ads\", or \"positioning\".",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4602,7 +4295,7 @@
         "marketing",
         "business"
       ],
-      "description": ">-",
+      "description": "Builds an offer too good to refuse. Lists every problem the buyer hits on the way to the result they want, turns each into a solution, trims to what is cheap to deliver and valuable to the buyer, and stacks it with honest bonuses, a guarantee the CFO can afford, real urgency and a clear name. Scores it on the value equation (outcome, likelihood, time, effort) and re-tests it on a quick buyer panel. Use when the user says \"make my offer better\", \"why won't people buy\", \"what should I include\", \"g",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4617,7 +4310,7 @@
       "topics": [
         "business"
       ],
-      "description": ">-",
+      "description": "Your operations manager. Works out how the business actually runs on day one: suppliers and what they cost, who works when, the step-by-step routines for opening, serving or shipping and closing, the tools to run it, the licences and permits to check, and a risk register with what to do when each thing goes wrong. Feeds real costs back to the CFO. Use when the user says \"how do I run this\", \"operations\", \"suppliers\", \"staffing\", \"SOPs\", \"what do I need to open\", \"permits\", or \"day one\".",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4632,7 +4325,7 @@
       "topics": [
         "business"
       ],
-      "description": ">-",
+      "description": "Your business planner. Compiles everything the other founder skills wrote (the board's verdict, the competitors, the buyer panel, pricing, the offer, the CFO's numbers, marketing, brand, operations and the launch plan) into one business plan with a verdict at the top that is computed from the numbers, never written by hand: Profitable, Not yet (with the failing numbers) or Incomplete. Adds an executive summary and a one-page version for a partner, lender or investor. Use when the user says \"writ",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4648,7 +4341,7 @@
         "marketing",
         "business"
       ],
-      "description": ">-",
+      "description": "Finds the price buyers will actually pay. Reads the consumer panel's four price answers per buyer into a Van Westendorp price-sensitivity range (too cheap, a bargain, getting expensive, too expensive), sets it against what competitors really charge and against the CFO's margin, and recommends a price, a price ladder (good / better / best) and an opening offer to test. Use when the user says \"how much should I charge\", \"price this\", \"is $X too expensive\", \"pricing strategy\", \"what price\", or afte",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -6227,7 +5920,7 @@
       "topics": [
         "tooling"
       ],
-      "description": ">-",
+      "description": "Migrate Python apps from Azure OpenAI Chat Completions to the Responses API. Covers AzureOpenAI/AsyncAzureOpenAI client migration to the v1 endpoint, streaming, tools, structured output, multi-turn, EntraID auth, and model compatibility checks. Python-focused, Azure OpenAI-specific. USE FOR: migrate to responses API, switch from chat completions, openai responses, upgrade openai SDK, responses API migration, move from completions to responses, gpt-5 migration, azure openai python migration, chat",
       "sourceKey": "microsoft",
       "sourceLabel": "microsoft",
       "files": []
@@ -6424,7 +6117,7 @@
       "topics": [
         "agents"
       ],
-      "description": ">-",
+      "description": "Interact with local Kimi Code: hand off sessions in either direction, organize session history across workspaces, run multi-turn Agent-to-Agent discussions or collaborative sessions, or execute one-shot CLI tasks.",
       "sourceKey": "moonshotai",
       "sourceLabel": "moonshotai",
       "files": []
@@ -7739,196 +7432,6 @@
       "files": []
     },
     {
-      "pathSlug": "sergebulaev/linkedin-comment-drafter",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-comment-drafter/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-comment-drafter/SKILL.md",
-      "name": "linkedin-comment-drafter",
-      "topics": [
-        "copywriting",
-        "marketing"
-      ],
-      "description": "Draft a LinkedIn comment on someone else's post from its URL, or reshare (repost) it to your feed with optional commentary. Use when the user pastes a post URL and asks to comment, engage, be first commenter, or repost with their thoughts. Produces 1-3 variants in the user's voice, picks a reaction, and publishes via Publora on approval. Not for replying to existing comments (use linkedin-reply-handler).",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
-      "pathSlug": "sergebulaev/linkedin-content-planner",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-content-planner/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-content-planner/SKILL.md",
-      "name": "linkedin-content-planner",
-      "topics": [
-        "marketing"
-      ],
-      "description": "Generate a 7-day LinkedIn content plan from a theme, audience, and pillars. Produces per-day post pillar, format, hook type, CTA, posting time, daily comment targets, and a weekly inbound-readiness check. Use when the user wants to plan a week or month of content, not draft a single post (use linkedin-post-writer).",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
-      "pathSlug": "sergebulaev/linkedin-employee-advocacy",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-employee-advocacy/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-employee-advocacy/SKILL.md",
-      "name": "linkedin-employee-advocacy",
-      "topics": [
-        "marketing"
-      ],
-      "description": "Stand up and run a LinkedIn employee advocacy program for a marketing or sales team. Covers 14-day launch playbook, brand-guideline governance, per-post time budget, cadence benchmarks, and team ROI (reach, engagement, pipeline). Triggers on \\\"employee advocacy\\\", \\\"get the team posting\\\", \\\"scale LinkedIn across team\\\", \\\"advocacy ROI\\\". Not for planning one person's own calendar (use linkedin-content-planner).",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
-      "pathSlug": "sergebulaev/linkedin-engager-analytics",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-engager-analytics/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-engager-analytics/SKILL.md",
-      "name": "linkedin-engager-analytics",
-      "topics": [
-        "marketing",
-        "data"
-      ],
-      "description": "Pull the people who liked or commented on any LinkedIn post and segment them by ICP fit (peer / aspirational / prospect / other). Produces an engager roster, tier breakdown, and outbound action lists (follow back, comment-drop, DM-able with one-line openers). Powered by Apify, no LinkedIn login. Triggers on \\\"who liked my post\\\", \\\"who engaged\\\", \\\"engagers report\\\", \\\"audience analytics\\\". Not for tracking author replies to your comments (use linkedin-thread-monitor).",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
-      "pathSlug": "sergebulaev/linkedin-hook-extractor",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-hook-extractor/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-hook-extractor/SKILL.md",
-      "name": "linkedin-hook-extractor",
-      "topics": [
-        "copywriting",
-        "marketing"
-      ],
-      "description": "Reverse-engineer the hook formula from a viral LinkedIn post URL. Returns which of the 20 canonical 2026 formulas it uses (anaphora, R.I.P., year-pivot, time-anchor, curiosity-gap, contrarian, comment-gate, emotional cold-open, named-gratitude, and 11 more), why it worked, and a blank template. Use to learn from a competitor's post, not to write your own (use linkedin-post-writer).",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
-      "pathSlug": "sergebulaev/linkedin-humanizer",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-humanizer/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-humanizer/SKILL.md",
-      "name": "linkedin-humanizer",
-      "topics": [
-        "copywriting",
-        "marketing"
-      ],
-      "description": "Remove AI tells from LinkedIn posts/comments: AI vocab density, reveal bridges, staccato, stacked triads. Modes: `--mode audit` post auditor, `profile` voice builder, `rubric-setup` your rules, `judge` clean-context check, `learn` rules from your edits. Not for drafting from scratch (use linkedin-post-writer) or beating AI detectors. Keywords: humanize, de-AI, post audit, post auditor, judge.",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
-      "pathSlug": "sergebulaev/linkedin-interviewer",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-interviewer/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-interviewer/SKILL.md",
-      "name": "linkedin-interviewer",
-      "topics": [
-        "copywriting",
-        "marketing"
-      ],
-      "description": "Interview the user for the raw material their posts are made of. Builds a lasting Story Bank of roles, numbers, turning points, scars and positions, or runs a focused interview that turns one topic into a post spine. Use when a draft has nothing concrete to draw on, or the user says interview me. Not for learning how they write (use linkedin-humanizer --mode profile).",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
-      "pathSlug": "sergebulaev/linkedin-marketing",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/SKILL.md",
-      "name": "linkedin-marketing",
-      "topics": [
-        "marketing",
-        "copywriting"
-      ],
-      "description": "Plan, draft, audit, and publish LinkedIn posts and comments. Use when the user wants to write a viral LinkedIn post, draft a comment or reply on any LinkedIn post URL, audit a draft against 2026 algorithm heuristics, remove AI tells, extract hook formulas from viral posts, or plan a week of content. Powered by the Publora API for publishing. User provides post/comment URLs, skill drafts content, user approves, then publishes.",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
-      "pathSlug": "sergebulaev/linkedin-post-writer",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-post-writer/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-post-writer/SKILL.md",
-      "name": "linkedin-post-writer",
-      "topics": [
-        "copywriting",
-        "marketing"
-      ],
-      "description": "Draft a new LinkedIn post from a topic, notes or a transcript with one of 20 2026 hook formulas plus founder angles, picked by goal. Offers 2-3 hooks on different ideas, marks missing opinions [MY TAKE], keeps quotes verbatim, `--mode pair` assists a draft you write. Checks it against your rubric via the judge, schedules via Publora on approval. Use to write a post or find a hook. Not for reviewing existing drafts (use linkedin-humanizer --mode audit).",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
-      "pathSlug": "sergebulaev/linkedin-profile-optimizer",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-profile-optimizer/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-profile-optimizer/SKILL.md",
-      "name": "linkedin-profile-optimizer",
-      "topics": [
-        "copywriting",
-        "marketing"
-      ],
-      "description": "Audit and rewrite a LinkedIn profile end-to-end for 2026: headline, About 7-step, Featured, banner, photo, Experience metrics, Skills, custom URL, recommendations. Triggers on \\\"review my profile\\\", \\\"rewrite my headline\\\", \\\"fix my About\\\", \\\"optimize banner\\\", \\\"profile audit\\\", \\\"LinkedIn bio\\\". Converts resume-style profiles to ones that convert 3-5x better. Not for writing feed content (use linkedin-post-writer).",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
-      "pathSlug": "sergebulaev/linkedin-reply-handler",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-reply-handler/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-reply-handler/SKILL.md",
-      "name": "linkedin-reply-handler",
-      "topics": [
-        "copywriting",
-        "marketing"
-      ],
-      "description": "Draft a reply to one LinkedIn comment from its URL, or sweep a whole thread from just the post URL and draft a reply to every comment worth answering, in one batch. Use for replying to a comment, following an author reply, or clearing all comments on a post. Resolves the correct parentComment (LinkedIn flattens threads to 2 levels), filters low-value comments before a sweep, and posts via Publora on approval. Not for top-level comments (use linkedin-comment-drafter).",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
-      "pathSlug": "sergebulaev/linkedin-repurposer",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-repurposer/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-repurposer/SKILL.md",
-      "name": "linkedin-repurposer",
-      "topics": [
-        "copywriting",
-        "marketing"
-      ],
-      "description": "Repurpose existing content into a native LinkedIn post. Take a tweet, thread, YouTube video, blog, or newsletter and rebuild it for LinkedIn: re-hook before the fold, expand to the 900 to 1300 char sweet spot, add whitespace and a CTA, move links to the first comment, run the humanizer, publish via Publora on approval. Not for writing from scratch (use linkedin-post-writer), not for auditing a draft (use linkedin-humanizer --mode audit).",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
       "pathSlug": "sergebulaev/linkedin-skills-linkedin-comment-drafter",
       "user": "sergebulaev",
       "repo": "linkedin-skills",
@@ -8124,21 +7627,6 @@
       "repo": "linkedin-skills",
       "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/skills/linkedin-thread-monitor/SKILL.md",
       "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/skills/linkedin-thread-monitor/SKILL.md",
-      "name": "linkedin-thread-monitor",
-      "topics": [
-        "marketing"
-      ],
-      "description": "Track which of your LinkedIn comments earned author replies. Flags the 6-24h warm-reply window where thread momentum peaks, classifies threads as hot/warm/cool/dormant, and routes warm ones to linkedin-reply-handler for follow-up drafts. Powered by Apify, no LinkedIn login. Triggers on \\\"what threads need follow-up\\\", \\\"author replied\\\", \\\"monitor my comments\\\". Not for analyzing likers on a post (use linkedin-engager-analytics).",
-      "sourceKey": "sergebulaev",
-      "sourceLabel": "sergebulaev",
-      "files": []
-    },
-    {
-      "pathSlug": "sergebulaev/linkedin-thread-monitor",
-      "user": "sergebulaev",
-      "repo": "linkedin-skills",
-      "rawUrl": "https://raw.githubusercontent.com/sergebulaev/linkedin-skills/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-thread-monitor/SKILL.md",
-      "githubUrl": "https://github.com/sergebulaev/linkedin-skills/blob/5fee38cb1736ff6e28d6cb2360fd04239622517f/.codex-marketplace/linkedin-skills/skills/linkedin-thread-monitor/SKILL.md",
       "name": "linkedin-thread-monitor",
       "topics": [
         "marketing"
@@ -8646,7 +8134,7 @@
       "topics": [
         "devops"
       ],
-      "description": ">-",
+      "description": "For getting old prs up to date. Use when asked to rebase a pr or \"modernize\".",
       "sourceKey": "t3dotgg",
       "sourceLabel": "t3dotgg",
       "files": []
@@ -8693,24 +8181,9 @@
         "copywriting",
         "marketing"
       ],
-      "description": ">-",
+      "description": "Escreve e revisa copy persuasiva de alta conversão para páginas de vendas (landing pages), advertoriais/pre-sell e VSLs, com foco em tráfego frio vindo de Ads (Meta e Google) para produtos e serviços digitais. Use quando o pedido envolver: escrever ou revisar uma página de vendas, landing page, sales letter, carta de vendas, copy de oferta, VSL, advertorial, pré-venda, headline, CTA, ou \"vender no tráfego frio\". O workflow é sempre diagnóstico → estrutura aprovada pelo usuário → copy. Idioma de ",
       "sourceKey": "thalesholleben",
       "sourceLabel": "thalesholleben",
-      "files": []
-    },
-    {
-      "pathSlug": "thedotmack/agent-cost-report",
-      "user": "thedotmack",
-      "repo": "claude-mem",
-      "rawUrl": "https://raw.githubusercontent.com/thedotmack/claude-mem/b1887292f0eb8026d74f7c23f32c1ca879291e70/claude-mem-cursor/skills/agent-cost-report/SKILL.md",
-      "githubUrl": "https://github.com/thedotmack/claude-mem/blob/b1887292f0eb8026d74f7c23f32c1ca879291e70/claude-mem-cursor/skills/agent-cost-report/SKILL.md",
-      "name": "agent-cost-report",
-      "topics": [
-        "agents"
-      ],
-      "description": ">-",
-      "sourceKey": "thedotmack",
-      "sourceLabel": "thedotmack",
       "files": []
     },
     {
@@ -8805,21 +8278,6 @@
       "files": []
     },
     {
-      "pathSlug": "thedotmack/claude-mem-agent-cost-report",
-      "user": "thedotmack",
-      "repo": "claude-mem",
-      "rawUrl": "https://raw.githubusercontent.com/thedotmack/claude-mem/b1887292f0eb8026d74f7c23f32c1ca879291e70/claude-mem-grok-bot/skills/agent-cost-report/SKILL.md",
-      "githubUrl": "https://github.com/thedotmack/claude-mem/blob/b1887292f0eb8026d74f7c23f32c1ca879291e70/claude-mem-grok-bot/skills/agent-cost-report/SKILL.md",
-      "name": "agent-cost-report",
-      "topics": [
-        "agents"
-      ],
-      "description": ">-",
-      "sourceKey": "thedotmack",
-      "sourceLabel": "thedotmack",
-      "files": []
-    },
-    {
       "pathSlug": "thedotmack/claude-mem-claude-mem-install",
       "user": "thedotmack",
       "repo": "claude-mem",
@@ -8829,7 +8287,7 @@
       "topics": [
         "agents"
       ],
-      "description": ">-",
+      "description": "Use this when setting up claude-mem on Grok Bot: local worker plus CMEM Pro observer (default), optional host-login observer, or remote cmem.ai. No Cursor required.",
       "sourceKey": "thedotmack",
       "sourceLabel": "thedotmack",
       "files": []
@@ -8859,7 +8317,7 @@
       "topics": [
         "agents"
       ],
-      "description": ">-",
+      "description": "Use this when setting up claude-mem on Cursor: local or remote worker, local host-login observer or remote cmem.ai inference.",
       "sourceKey": "thedotmack",
       "sourceLabel": "thedotmack",
       "files": []
@@ -8889,7 +8347,7 @@
       "topics": [
         "agents"
       ],
-      "description": ">-",
+      "description": "Use this when the user asks to search memory, \"did we already solve this?\", \"how did we do X last time?\", or wants work from previous sessions.",
       "sourceKey": "thedotmack",
       "sourceLabel": "thedotmack",
       "files": []
@@ -8934,7 +8392,7 @@
       "topics": [
         "agents"
       ],
-      "description": ">-",
+      "description": "Believable agent cost report for any period, default the last 7 full days PT, not counting today. Measured tokens from Claude Code transcripts priced at OpenRouter list prices (ESTIMATED), measured provider spend when a sanctioned source exists, note-taker cost separate, Timing-style HTML/PDF plus report.json, line-items.csv, evidence.json.",
       "sourceKey": "thedotmack",
       "sourceLabel": "thedotmack",
       "files": []
@@ -8989,21 +8447,6 @@
       "files": []
     },
     {
-      "pathSlug": "thedotmack/do",
-      "user": "thedotmack",
-      "repo": "claude-mem",
-      "rawUrl": "https://raw.githubusercontent.com/thedotmack/claude-mem/b1887292f0eb8026d74f7c23f32c1ca879291e70/openclaw/skills/do/SKILL.md",
-      "githubUrl": "https://github.com/thedotmack/claude-mem/blob/b1887292f0eb8026d74f7c23f32c1ca879291e70/openclaw/skills/do/SKILL.md",
-      "name": "do",
-      "topics": [
-        "agents"
-      ],
-      "description": "Execute a phased implementation plan using subagents. Use when asked to execute, run, or carry out a plan — especially one created by make-plan.",
-      "sourceKey": "thedotmack",
-      "sourceLabel": "thedotmack",
-      "files": []
-    },
-    {
       "pathSlug": "thedotmack/eve-chat-template-eve",
       "user": "thedotmack",
       "repo": "claude-mem",
@@ -9043,7 +8486,7 @@
       "topics": [
         "agents"
       ],
-      "description": ">-",
+      "description": "Use this when fulfilling claude-mem observer jobs on Grok Bot: reply only skip_summary or one full observation XML, never prose.",
       "sourceKey": "thedotmack",
       "sourceLabel": "thedotmack",
       "files": []
@@ -9095,21 +8538,6 @@
       "files": []
     },
     {
-      "pathSlug": "thedotmack/make-plan",
-      "user": "thedotmack",
-      "repo": "claude-mem",
-      "rawUrl": "https://raw.githubusercontent.com/thedotmack/claude-mem/b1887292f0eb8026d74f7c23f32c1ca879291e70/openclaw/skills/make-plan/SKILL.md",
-      "githubUrl": "https://github.com/thedotmack/claude-mem/blob/b1887292f0eb8026d74f7c23f32c1ca879291e70/openclaw/skills/make-plan/SKILL.md",
-      "name": "make-plan",
-      "topics": [
-        "agents"
-      ],
-      "description": "Create a detailed, phased implementation plan with documentation discovery. Use when asked to plan a feature, task, or multi-step implementation — especially before executing with do.",
-      "sourceKey": "thedotmack",
-      "sourceLabel": "thedotmack",
-      "files": []
-    },
-    {
       "pathSlug": "thedotmack/mem-search",
       "user": "thedotmack",
       "repo": "claude-mem",
@@ -9119,7 +8547,7 @@
       "topics": [
         "agents"
       ],
-      "description": ">-",
+      "description": "Use this when the user asks to search memory, \"did we already solve this?\", \"how did we do X last time?\", or wants work from previous sessions.",
       "sourceKey": "thedotmack",
       "sourceLabel": "thedotmack",
       "files": []
@@ -9187,21 +8615,6 @@
       "files": []
     },
     {
-      "pathSlug": "thedotmack/openclaw-skills-agent-cost-report",
-      "user": "thedotmack",
-      "repo": "claude-mem",
-      "rawUrl": "https://raw.githubusercontent.com/thedotmack/claude-mem/b1887292f0eb8026d74f7c23f32c1ca879291e70/openclaw/skills/agent-cost-report/SKILL.md",
-      "githubUrl": "https://github.com/thedotmack/claude-mem/blob/b1887292f0eb8026d74f7c23f32c1ca879291e70/openclaw/skills/agent-cost-report/SKILL.md",
-      "name": "agent-cost-report",
-      "topics": [
-        "agents"
-      ],
-      "description": ">-",
-      "sourceKey": "thedotmack",
-      "sourceLabel": "thedotmack",
-      "files": []
-    },
-    {
       "pathSlug": "thedotmack/owner-goals",
       "user": "thedotmack",
       "repo": "claude-mem",
@@ -9228,21 +8641,6 @@
         "architecture"
       ],
       "description": "Map a codebase into feature-grouped flowcharts, identify duplicated concerns across features, and propose a unified architecture. Use when asked to \"find the ideal path,\" unify duplicated systems, or audit architecture before a refactor. Emits a proposed unified flowchart plus per-system /make-plan prompts.",
-      "sourceKey": "thedotmack",
-      "sourceLabel": "thedotmack",
-      "files": []
-    },
-    {
-      "pathSlug": "thedotmack/plugin-skills-agent-cost-report",
-      "user": "thedotmack",
-      "repo": "claude-mem",
-      "rawUrl": "https://raw.githubusercontent.com/thedotmack/claude-mem/b1887292f0eb8026d74f7c23f32c1ca879291e70/plugin/skills/agent-cost-report/SKILL.md",
-      "githubUrl": "https://github.com/thedotmack/claude-mem/blob/b1887292f0eb8026d74f7c23f32c1ca879291e70/plugin/skills/agent-cost-report/SKILL.md",
-      "name": "agent-cost-report",
-      "topics": [
-        "agents"
-      ],
-      "description": ">-",
       "sourceKey": "thedotmack",
       "sourceLabel": "thedotmack",
       "files": []
@@ -9601,81 +8999,6 @@
       "files": []
     },
     {
-      "pathSlug": "yeachan-heo/ai-slop-cleaner",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/ai-slop-cleaner/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/ai-slop-cleaner/SKILL.md",
-      "name": "ai-slop-cleaner",
-      "topics": [
-        "code-quality"
-      ],
-      "description": "Run an anti-slop cleanup/refactor/deslop workflow",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/analyze",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/analyze/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/analyze/SKILL.md",
-      "name": "analyze",
-      "topics": [
-        "research"
-      ],
-      "description": "Run read-only deep repository analysis and return a ranked synthesis with explicit confidence, concrete file references, and clear evidence-vs-inference boundaries. Use when a user says 'analyze', 'investigate', 'why does', 'what's causing', or needs grounded cross-file explanation before any changes are proposed.",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/ask",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/ask/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/ask/SKILL.md",
-      "name": "ask",
-      "topics": [
-        "agents"
-      ],
-      "description": "Ask a local external advisor CLI (Claude or Gemini) and capture a reusable artifact",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/autopilot",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/autopilot/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/autopilot/SKILL.md",
-      "name": "autopilot",
-      "topics": [
-        "agents"
-      ],
-      "description": "[OMX] Canonical autonomous orchestrator: $deep-interview -> $ralplan -> $ultragoal",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/autoresearch",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/autoresearch/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/autoresearch/SKILL.md",
-      "name": "autoresearch",
-      "topics": [
-        "research"
-      ],
-      "description": "Stateful validator-gated research loop with native-hook persistence",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
       "pathSlug": "yeachan-heo/autoresearch-goal",
       "user": "yeachan-heo",
       "repo": "oh-my-codex",
@@ -9691,113 +9014,6 @@
       "files": []
     },
     {
-      "pathSlug": "yeachan-heo/best-practice-research",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/best-practice-research/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/best-practice-research/SKILL.md",
-      "name": "best-practice-research",
-      "topics": [
-        "research"
-      ],
-      "description": "[OMX] Bounded best-practice research wrapper using official/upstream evidence first",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/cancel",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/cancel/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/cancel/SKILL.md",
-      "name": "cancel",
-      "topics": [
-        "agents"
-      ],
-      "description": "Cancel any active OMX mode (autopilot, ralph, ultrawork, ecomode, ultraqa, swarm, ultrapilot, pipeline, team)",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/code-review",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/code-review/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/code-review/SKILL.md",
-      "name": "code-review",
-      "topics": [
-        "code-quality"
-      ],
-      "description": "Run a comprehensive code review",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/configure-notifications",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/configure-notifications/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/configure-notifications/SKILL.md",
-      "name": "configure-notifications",
-      "topics": [
-        "automation"
-      ],
-      "description": "Configure OMX notifications - unified entry point for all platforms",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/deep-interview",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/deep-interview/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/deep-interview/SKILL.md",
-      "name": "deep-interview",
-      "topics": [
-        "agents"
-      ],
-      "description": "Socratic deep interview with mathematical ambiguity gating before execution",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/design",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/design/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/design/SKILL.md",
-      "name": "design",
-      "topics": [
-        "visual",
-        "frontend"
-      ],
-      "description": "Canonical repo-local DESIGN.md workflow for product, UI/UX, and frontend decision source of truth",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/doctor",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/doctor/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/doctor/SKILL.md",
-      "name": "doctor",
-      "topics": [
-        "debugging",
-        "agents"
-      ],
-      "description": "Diagnose and fix oh-my-codex installation issues",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
       "pathSlug": "yeachan-heo/git-master",
       "user": "yeachan-heo",
       "repo": "oh-my-codex",
@@ -9808,21 +9024,6 @@
         "devops"
       ],
       "description": "Git expert for atomic commits, rebasing, and history management",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/hud",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/hud/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/hud/SKILL.md",
-      "name": "hud",
-      "topics": [
-        "agents"
-      ],
-      "description": "Show or configure the OMX HUD (two-layer statusline)",
       "sourceKey": "yeachan-heo",
       "sourceLabel": "yeachan-heo",
       "files": []
@@ -10191,36 +9392,6 @@
       "files": []
     },
     {
-      "pathSlug": "yeachan-heo/omx-setup",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/omx-setup/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/omx-setup/SKILL.md",
-      "name": "omx-setup",
-      "topics": [
-        "agents"
-      ],
-      "description": "Setup and configure oh-my-codex using current CLI behavior",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/performance-goal",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/performance-goal/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/performance-goal/SKILL.md",
-      "name": "performance-goal",
-      "topics": [
-        "performance"
-      ],
-      "description": "Run an evaluator-gated performance optimization workflow over Codex goal mode with durable OMX artifacts and safe goal handoffs.",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
       "pathSlug": "yeachan-heo/pipeline",
       "user": "yeachan-heo",
       "repo": "oh-my-codex",
@@ -10231,21 +9402,6 @@
         "agents"
       ],
       "description": "Sunset stub — use $plan and $team directly instead",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/plan",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/plan/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/plan/SKILL.md",
-      "name": "plan",
-      "topics": [
-        "agents"
-      ],
-      "description": "Lightweight planning with optional interview",
       "sourceKey": "yeachan-heo",
       "sourceLabel": "yeachan-heo",
       "files": []
@@ -10266,81 +9422,6 @@
       "files": []
     },
     {
-      "pathSlug": "yeachan-heo/ralplan",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/ralplan/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/ralplan/SKILL.md",
-      "name": "ralplan",
-      "topics": [
-        "agents"
-      ],
-      "description": "Consensus planning stage for Planner -> Architect -> Critic handoff to $ultragoal",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/skill",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/skill/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/skill/SKILL.md",
-      "name": "skill",
-      "topics": [
-        "agents"
-      ],
-      "description": "Manage local skills - list, add, remove, search, edit, setup wizard",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/team",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/team/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/team/SKILL.md",
-      "name": "team",
-      "topics": [
-        "agents"
-      ],
-      "description": "N coordinated agents on shared task list using tmux-based orchestration",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/ultragoal",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/ultragoal/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/ultragoal/SKILL.md",
-      "name": "ultragoal",
-      "topics": [
-        "agents"
-      ],
-      "description": "Create and execute durable repo-native multi-goal plans over Codex goal mode artifacts.",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/ultraqa",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/ultraqa/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/ultraqa/SKILL.md",
-      "name": "ultraqa",
-      "topics": [
-        "testing"
-      ],
-      "description": "Adversarial dynamic e2e QA workflow - generate hostile scenarios, test, verify, fix, report, and clean up",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
       "pathSlug": "yeachan-heo/ultrawork",
       "user": "yeachan-heo",
       "repo": "oh-my-codex",
@@ -10356,52 +9437,6 @@
       "files": []
     },
     {
-      "pathSlug": "yeachan-heo/visual-ralph",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/visual-ralph/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/visual-ralph/SKILL.md",
-      "name": "visual-ralph",
-      "topics": [
-        "frontend",
-        "visual"
-      ],
-      "description": "Visual Ralph orchestration for frontend UI from generated references, static references, or live URL targets, using $ultragoal with built-in visual verdict and pixel-diff evidence until the implementation matches and leaves a reproducible design system.",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/wiki",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/wiki/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/wiki/SKILL.md",
-      "name": "wiki",
-      "topics": [
-        "research"
-      ],
-      "description": "Persistent markdown project wiki stored under repository omx_wiki with keyword search and lifecycle capture",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
-      "pathSlug": "yeachan-heo/worker",
-      "user": "yeachan-heo",
-      "repo": "oh-my-codex",
-      "rawUrl": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-codex/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/worker/SKILL.md",
-      "githubUrl": "https://github.com/Yeachan-Heo/oh-my-codex/blob/83858a5c892bdf2ae3838dd56c13234e9ea6d81b/plugins/oh-my-codex/skills/worker/SKILL.md",
-      "name": "worker",
-      "topics": [
-        "agents"
-      ],
-      "description": "Team worker protocol (ACK, mailbox, task lifecycle) for tmux-based OMX teams",
-      "sourceKey": "yeachan-heo",
-      "sourceLabel": "yeachan-heo",
-      "files": []
-    },
-    {
       "pathSlug": "yi1108/cinedance-seedance",
       "user": "yi1108",
       "repo": "printfilm",
@@ -10411,7 +9446,7 @@
       "topics": [
         "video"
       ],
-      "description": ">-",
+      "description": "面向 Seedance 生视频的镜头导演手册：约束分镜规划（shot_plan）与 视频提示词（video_prompt）的运镜、第一帧与空间站位写法。",
       "sourceKey": "yi1108",
       "sourceLabel": "yi1108",
       "files": []
