@@ -718,11 +718,21 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
     }),
   );
   // Trash that could not be restored is the only copy of the old files: keep it.
+  // Staging lives under `.tmp/`; when that path is a file, mkdir never creates stageRoot and rm would throw ENOTDIR.
+  const rmStage = async (target: string): Promise<void> => {
+    try {
+      await rm(target, { recursive: true, force: true });
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code === "ENOTDIR" || code === "ENOENT") return;
+      throw err;
+    }
+  };
   if (lostTrash.size === 0) {
-    await rm(stageRoot, { recursive: true, force: true });
+    await rmStage(stageRoot);
   } else {
     for (const name of await readdir(stageRoot).catch(() => [] as string[])) {
-      if (!lostTrash.has(path.join(stageRoot, name))) await rm(path.join(stageRoot, name), { recursive: true, force: true });
+      if (!lostTrash.has(path.join(stageRoot, name))) await rmStage(path.join(stageRoot, name));
     }
   }
 
