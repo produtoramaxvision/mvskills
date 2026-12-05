@@ -1,5 +1,7 @@
 node_modules/
 .tmp/
+.lane-inputs/
+.pnpm-store/
 *.log
 # writeAtomic leftovers, top level of the dirs sync writes to
 runtime/*.tmp-*

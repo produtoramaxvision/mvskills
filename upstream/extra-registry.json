@@ -1057,7 +1057,7 @@
         "frontend",
         "frameworks"
       ],
-      "description": "Svelte 5 runes, snippets, SvelteKit patterns, and modern best practices for TypeScript and component development. Use when writing, reviewing, or refactoring Svelte 5 components and SvelteKit applications. Triggers on: Svelte components, runes ($state, $derived, $effect, $props, $bindable, $inspect), snippets ({#snippet}, {@render}), event handling, SvelteKit data loading, form actions, Svelte 4 to Svelte 5 migration, store to rune migration, slots to snippets migration, TypeScript props typing,",
+      "description": "Svelte 5 runes, snippets, SvelteKit patterns, and modern best practices for TypeScript and component development. Use when writing, reviewing, or refactoring Svelte 5 components and SvelteKit applications. Triggers on: Svelte components, runes ($state, $derived, $effect, $props, $bindable, $inspect), snippets ({#snippet}, {@render}), event handling, SvelteKit data loading, form actions, Svelte 4 to Svelte 5 migration, store to rune migration, slots to snippets migration, TypeScript props typing, generic components, SSR state isolation, performance optimization, or component testing.",
       "sourceKey": "bretzel-app",
       "sourceLabel": "bretzel-app",
       "files": []
@@ -1119,7 +1119,7 @@
       "topics": [
         "video"
       ],
-      "description": "Make short hand-drawn 2D animations entirely in JavaScript — storybook / textured-editorial illustration (paper grain, hatching, blue construction guides, glossy insect characters, nest cross-sections) and brush-ink + watercolour explainers — rendered frame-exact with node canvas and ffmpeg, with synthesised sound. Use for \"bikin animasi\", \"animate this story\", \"hand-drawn animation\", \"storybook animation\", \"JS animation\", \"line drawing animation\", \"animasi semut\", kids' story or science explain",
+      "description": "Make short hand-drawn 2D animations entirely in JavaScript — storybook / textured-editorial illustration (paper grain, hatching, blue construction guides, glossy insect characters, nest cross-sections) and brush-ink + watercolour explainers — rendered frame-exact with node canvas and ffmpeg, with synthesised sound. Use for \"bikin animasi\", \"animate this story\", \"hand-drawn animation\", \"storybook animation\", \"JS animation\", \"line drawing animation\", \"animasi semut\", kids' story or science explainer animations. Not for UI micro-interactions, slide decks, or talking-head video editing.",
       "sourceKey": "buildwithhanif",
       "sourceLabel": "buildwithhanif",
       "files": []
@@ -1135,7 +1135,7 @@
         "agents",
         "frontend"
       ],
-      "description": "Turns an app's existing React components into a CopilotKit Gen UI 2.0 generative UI (A2UI 1.0, `createGenerativeUI` on top of `standardUI`), with fixed-schema templates for common asks and a streaming dynamic-schema sub-agent for everything else. Use when the user wants the agent to answer with their own components, asks to \"add A2UI\", \"build an A2UI catalog\", \"createGenerativeUI\", \"render_ui\", \"make the agent render our design system\", \"fixed vs dynamic schema\", \"generate_a2ui is slow\", \"migrat",
+      "description": "Turns an app's existing React components into a CopilotKit Gen UI 2.0 generative UI (A2UI 1.0, `createGenerativeUI` on top of `standardUI`), with fixed-schema templates for common asks and a streaming dynamic-schema sub-agent for everything else. Use when the user wants the agent to answer with their own components, asks to \"add A2UI\", \"build an A2UI catalog\", \"createGenerativeUI\", \"render_ui\", \"make the agent render our design system\", \"fixed vs dynamic schema\", \"generate_a2ui is slow\", \"migrate from A2UI v0.9\", or to debug \"Couldn't display this part\" / rejected operations / surfaces that never paint. Don't use for open-ended HTML generation (Open Generative UI), for useComponent/useRenderTool controlled gen UI only, or for MCP Apps.",
       "sourceKey": "copilotkit",
       "sourceLabel": "copilotkit",
       "files": []
@@ -1182,7 +1182,7 @@
       "topics": [
         "agents"
       ],
-      "description": "Use when a developer wants to build their first CopilotKit Channels agent and get it answering in Slack or Microsoft Teams: \"set up a channel\", \"connect my agent to Slack\", \"get my agent into Teams\", or starting from nothing and wanting a working channel end to end. Covers the whole path: inspecting or scaffolding the project, building the AG-UI agent, creating and reconciling the managed Channel with the public CopilotKit CLI, running the long-running host, and proving a real provider mention g",
+      "description": "Use when a developer wants to build their first CopilotKit Channels agent and get it answering in Slack or Microsoft Teams: \"set up a channel\", \"connect my agent to Slack\", \"get my agent into Teams\", or starting from nothing and wanting a working channel end to end. Covers the whole path: inspecting or scaffolding the project, building the AG-UI agent, creating and reconciling the managed Channel with the public CopilotKit CLI, running the long-running host, and proving a real provider mention gets a reply. The workflow is not in this file. Run `npx --yes copilotkit@latest onboard start` and follow the graph it prints.",
       "sourceKey": "copilotkit",
       "sourceLabel": "copilotkit",
       "files": []
@@ -1198,7 +1198,7 @@
         "agents",
         "frontend"
       ],
-      "description": "DEPRECATED: This skill has been replaced by `mcp-app-builder`. Check if `mcp-app-builder` is available in the skills folder. If not, install it: `npx skills install mcp-use/mcp-use --skill mcp-app-builder` Use `mcp-app-builder` instead of this skill. Build ChatGPT apps with interactive widgets using mcp-use and OpenAI Apps SDK. Use when creating ChatGPT apps, building MCP servers with widgets, defining React widgets, working with Apps SDK, or when user mentions ChatGPT widgets, mcp-use widgets, ",
+      "description": "DEPRECATED: This skill has been replaced by `mcp-app-builder`. Check if `mcp-app-builder` is available in the skills folder. If not, install it: `npx skills install mcp-use/mcp-use --skill mcp-app-builder` Use `mcp-app-builder` instead of this skill. Build ChatGPT apps with interactive widgets using mcp-use and OpenAI Apps SDK. Use when creating ChatGPT apps, building MCP servers with widgets, defining React widgets, working with Apps SDK, or when user mentions ChatGPT widgets, mcp-use widgets, or Apps SDK development.",
       "sourceKey": "copilotkit",
       "sourceLabel": "copilotkit",
       "files": []
@@ -1261,7 +1261,7 @@
       "topics": [
         "agents"
       ],
-      "description": "Use for the CODE half of a managed Intelligence Channel with Slack or Microsoft Teams: customising the Channel a CLI-scaffolded project already ships, or — for a project the CLI did not generate — writing the Channel declaration, the long-running host, and the awaited activation call. Teams provider setup is in scope, because the CLI or dashboard wizard performs it. Creating a Slack app for the first time is not: if no Slack app exists yet, use setup-slack-channel for the provider half and retur",
+      "description": "Use for the CODE half of a managed Intelligence Channel with Slack or Microsoft Teams: customising the Channel a CLI-scaffolded project already ships, or — for a project the CLI did not generate — writing the Channel declaration, the long-running host, and the awaited activation call. Teams provider setup is in scope, because the CLI or dashboard wizard performs it. Creating a Slack app for the first time is not: if no Slack app exists yet, use setup-slack-channel for the provider half and return here for the code.",
       "sourceKey": "copilotkit",
       "sourceLabel": "copilotkit",
       "files": []
@@ -1367,7 +1367,7 @@
       "topics": [
         "agents"
       ],
-      "description": "**MANDATORY for ALL MCP server work** - mcp-use framework best practices and patterns. **READ THIS FIRST** before any MCP server work, including: - Creating new MCP servers - Modifying existing MCP servers (adding/updating tools, resources, prompts, widgets) - Debugging MCP server issues or errors - Reviewing MCP server code for quality, security, or performance - Answering questions about MCP development or mcp-use patterns - Making ANY changes to server.tool(), server.resource(), server.prompt",
+      "description": "**MANDATORY for ALL MCP server work** - mcp-use framework best practices and patterns. **READ THIS FIRST** before any MCP server work, including: - Creating new MCP servers - Modifying existing MCP servers (adding/updating tools, resources, prompts, widgets) - Debugging MCP server issues or errors - Reviewing MCP server code for quality, security, or performance - Answering questions about MCP development or mcp-use patterns - Making ANY changes to server.tool(), server.resource(), server.prompt(), or widgets This skill contains critical architecture decisions, security patterns, and common pitfalls. Always consult the relevant reference files BEFORE implementing MCP features.",
       "sourceKey": "copilotkit",
       "sourceLabel": "copilotkit",
       "files": []
@@ -1383,7 +1383,7 @@
         "agents",
         "frontend"
       ],
-      "description": "DEPRECATED: This skill has been replaced by `mcp-app-builder`. Check if `mcp-app-builder` is available in the skills folder. If not, install it: `npx skills install mcp-use/mcp-use --skill mcp-app-builder` Use `mcp-app-builder` instead of this skill. Build Model Context Protocol (MCP) servers with mcp-use framework. Use when creating MCP servers, defining tools/resources/prompts, working with mcp-use, bootstrapping MCP projects, or when user mentions MCP development, tools, resources, or prompts",
+      "description": "DEPRECATED: This skill has been replaced by `mcp-app-builder`. Check if `mcp-app-builder` is available in the skills folder. If not, install it: `npx skills install mcp-use/mcp-use --skill mcp-app-builder` Use `mcp-app-builder` instead of this skill. Build Model Context Protocol (MCP) servers with mcp-use framework. Use when creating MCP servers, defining tools/resources/prompts, working with mcp-use, bootstrapping MCP projects, or when user mentions MCP development, tools, resources, or prompts.",
       "sourceKey": "copilotkit",
       "sourceLabel": "copilotkit",
       "files": []
@@ -1399,7 +1399,7 @@
         "frontend",
         "agents"
       ],
-      "description": "Author a NEW skin for the reskinnable-demo app. A skin is a self-contained domain plugin under src/skins/<id>/ that implements the frozen `Skin` contract (src/shell/skin-contract.ts) to swap the app's entire experience — brand, theme, layout, pages, tools, data, and agent — as a live sales demo. Use when the user says \"add a skin\", \"create a skin\", \"new skin\", \"reskin the app\", \"make a <domain> skin\", or wants the app re-themed as a new product. Do NOT use for editing the shell itself (src/shell",
+      "description": "Author a NEW skin for the reskinnable-demo app. A skin is a self-contained domain plugin under src/skins/<id>/ that implements the frozen `Skin` contract (src/shell/skin-contract.ts) to swap the app's entire experience — brand, theme, layout, pages, tools, data, and agent — as a live sales demo. Use when the user says \"add a skin\", \"create a skin\", \"new skin\", \"reskin the app\", \"make a <domain> skin\", or wants the app re-themed as a new product. Do NOT use for editing the shell itself (src/shell/**), the shared token vocabulary (src/app/globals.css), or the shipped skins unless explicitly asked.",
       "sourceKey": "copilotkit",
       "sourceLabel": "copilotkit",
       "files": []
@@ -1414,7 +1414,7 @@
       "topics": [
         "agents"
       ],
-      "description": "Use for the PROVIDER half of getting a locally running CopilotKit Channels agent to answer in Slack, when no Slack app exists yet — setting up a Channels bot in Slack for the first time, creating the Slack app and its tokens, attaching it to a managed Intelligence Channel, or when a Channel reports setup_required, sits at \"Waiting for runtime\", the Channel is Online but a Slack mention gets no reply, or a Slack app was built with Socket Mode instead of an Intelligence Request URL. Scoped to an O",
+      "description": "Use for the PROVIDER half of getting a locally running CopilotKit Channels agent to answer in Slack, when no Slack app exists yet — setting up a Channels bot in Slack for the first time, creating the Slack app and its tokens, attaching it to a managed Intelligence Channel, or when a Channel reports setup_required, sits at \"Waiting for runtime\", the Channel is Online but a Slack mention gets no reply, or a Slack app was built with Socket Mode instead of an Intelligence Request URL. Scoped to an OpenTag checkout, or the OpenTag example inside a channels-sdk clone — the phases assume those conventions (app/channel.tsx, app/env.ts, INTELLIGENCE_CHANNEL_NAME, a local agent on port 8123) and do not describe a project scaffolded by copilotkit init, which already ships its own channel host. If the Slack app and Channel already exist and the question is about declaring or customising the Channel in code, use the copilotkit-channels skill instead.",
       "sourceKey": "copilotkit",
       "sourceLabel": "copilotkit",
       "files": []
@@ -1429,7 +1429,7 @@
       "topics": [
         "copywriting"
       ],
-      "description": "Write or rewrite technical text with the rules of ASD-STE100 Simplified Technical English so it is clear, unambiguous, and free of AI slop. Use for documentation, READMEs, runbooks, procedures, error messages, release notes, incident reports, and API guides. Also use when the user says \"STE\", \"Simplified Technical English\", \"ASD-STE100\", \"de-slop\", \"make this readable\", \"write for non-native readers\", or asks for docs that translate well. Enforces the standard's 53 rules: 20/25-word sentence lim",
+      "description": "Write or rewrite technical text with the rules of ASD-STE100 Simplified Technical English so it is clear, unambiguous, and free of AI slop. Use for documentation, READMEs, runbooks, procedures, error messages, release notes, incident reports, and API guides. Also use when the user says \"STE\", \"Simplified Technical English\", \"ASD-STE100\", \"de-slop\", \"make this readable\", \"write for non-native readers\", or asks for docs that translate well. Enforces the standard's 53 rules: 20/25-word sentence limits, one word one meaning, simple tenses, active voice, condition before command.",
       "sourceKey": "copilotkit",
       "sourceLabel": "copilotkit",
       "files": []
@@ -3154,7 +3154,7 @@
       "topics": [
         "agents"
       ],
-      "description": "Use this skill when authoring or extending an Unreal Engine toolset, a class of static, AI-callable functions registered with `ToolsetRegistry` and exposed through the unreal-mcp server. Trigger when the user wants to add, expose, or register a new tool method, create a new toolset, or extend an existing one such as `BlueprintTools`, `StaticMeshTools`, `ObjectTools`, `LevelTools`, or `MaterialTools`. Concrete triggers: 'add a tool to X', 'expose this via MCP', 'register a function so Claude/the ",
+      "description": "Use this skill when authoring or extending an Unreal Engine toolset, a class of static, AI-callable functions registered with `ToolsetRegistry` and exposed through the unreal-mcp server. Trigger when the user wants to add, expose, or register a new tool method, create a new toolset, or extend an existing one such as `BlueprintTools`, `StaticMeshTools`, `ObjectTools`, `LevelTools`, or `MaterialTools`. Concrete triggers: 'add a tool to X', 'expose this via MCP', 'register a function so Claude/the agent can call it', 'wire this into the toolset registry', 'create a new toolset for Y', 'add a Python toolset', 'make this AI-callable'; adding a `static` method to a `*Tools.cpp/.h/.py` file; editing files under a `Toolsets/` folder; designing tool parameters, return types, or struct schemas for a toolset. SKIP for: invoking existing tools at runtime (use unreal-mcp instead), authoring an Agent Skill (use unreal-skill), generic refactors that happen to touch a toolset file but don't add or redesign a tool, or unrelated uses of the word 'toolset'.",
       "sourceKey": "epicgames",
       "sourceLabel": "epicgames",
       "files": []
@@ -3170,7 +3170,7 @@
         "agents",
         "3d"
       ],
-      "description": "Use this skill to perform actions inside an Unreal Engine project via a live-editor MCP connection. Trigger when the user wants to change, query, or run something in their Unreal Engine project, not for conceptual or docs questions. Concrete triggers: spawn/move/duplicate/transform actors in a level, open a `.uproject`, add things around a PlayerStart, create or edit a Blueprint/Widget/Material/Niagara/Control Rig/Sequencer/Behavior Tree/GAS ability, read or write properties on actors (e.g. `bIs",
+      "description": "Use this skill to perform actions inside an Unreal Engine project via a live-editor MCP connection. Trigger when the user wants to change, query, or run something in their Unreal Engine project, not for conceptual or docs questions. Concrete triggers: spawn/move/duplicate/transform actors in a level, open a `.uproject`, add things around a PlayerStart, create or edit a Blueprint/Widget/Material/Niagara/Control Rig/Sequencer/Behavior Tree/GAS ability, read or write properties on actors (e.g. `bIsLocked` on `BP_DoorActor`), Live Coding recompile after editing C++ (`AActor`, `UMyComponent::Method`, `UPROPERTY`), or modify Static/Skeletal Mesh assets. Treat as Unreal context even without the word \"Unreal\": asset prefixes `BP_`, `WBP_`, `M_`, `MI_`, `NS_`, `CR_`, `SK_`, `SM_`, `ABP_`; UE C++ types/macros; `.uproject`; Content Browser; Outliner; PlayerStart; \"in my game\" plus UE signals. Skip for: pure conceptual/docs questions, Unity, Godot, or unrelated uses of \"blueprint\"/\"sequencer\"/\"widget\".",
       "sourceKey": "epicgames",
       "sourceLabel": "epicgames",
       "files": []
@@ -3185,7 +3185,7 @@
       "topics": [
         "agents"
       ],
-      "description": "Use this skill when creating, editing, or reviewing an Unreal Engine Agent Skill, a named bundle of instructions registered with the unreal-mcp server (distinct from Claude Code's harness skills under `.claude/skills/`). Trigger when the user wants to add or change a skill that the in-editor agent will load. Concrete triggers: 'create a new Agent Skill', 'add a skill for X workflow', 'edit/update this skill', 'review my skill', 'make a Python skill class', 'create a skill UAsset', 'register a sk",
+      "description": "Use this skill when creating, editing, or reviewing an Unreal Engine Agent Skill, a named bundle of instructions registered with the unreal-mcp server (distinct from Claude Code's harness skills under `.claude/skills/`). Trigger when the user wants to add or change a skill that the in-editor agent will load. Concrete triggers: 'create a new Agent Skill', 'add a skill for X workflow', 'edit/update this skill', 'review my skill', 'make a Python skill class', 'create a skill UAsset', 'register a skill so Claude picks it up'; writing or editing a `SKILL.md` inside a UE plugin's `Skills/` or `Python/skills/` folder; defining a Python skill class registered with the skill registry; calling `CreateSkill`, `ListSkills`, or `GetSkills` MCP tools; designing a skill's name, description, or instruction body. SKIP for: authoring a toolset (use create-toolset), invoking an existing skill at runtime (use unreal-mcp), editing harness-level Claude Code skills under `.claude/skills/` or `~/.claude/skills/`, or generic uses of the word 'skill'.",
       "sourceKey": "epicgames",
       "sourceLabel": "epicgames",
       "files": []
@@ -3200,7 +3200,7 @@
       "topics": [
         "tooling"
       ],
-      "description": "Port or migrate TypeScript/JavaScript, Python, C, Go, Ruby, Java, Kotlin, PHP, C#, PowerShell and Swift to Rust with the rust-anything CLI, from one hot function up to a whole app rewritten as a pure Rust app - profile, plan, bridge one unit at a time, record the original's behavior, port, diff, bench, shadow and gate; batch hot loops so they run in Rust on all cores. Also writes a new CLI app in Rust spec first, checked against cases the user approved. Use when asked to rewrite, port or migrate",
+      "description": "Port or migrate TypeScript/JavaScript, Python, C, Go, Ruby, Java, Kotlin, PHP, C#, PowerShell and Swift to Rust with the rust-anything CLI, from one hot function up to a whole app rewritten as a pure Rust app - profile, plan, bridge one unit at a time, record the original's behavior, port, diff, bench, shadow and gate; batch hot loops so they run in Rust on all cores. Also writes a new CLI app in Rust spec first, checked against cases the user approved. Use when asked to rewrite, port or migrate code or an app to Rust, to plan such a migration, to make slow code faster with Rust, or to build a new command-line tool in Rust.",
       "sourceKey": "erkamyaman",
       "sourceLabel": "erkamyaman",
       "files": []
@@ -3215,7 +3215,7 @@
       "topics": [
         "tooling"
       ],
-      "description": "Port or migrate TypeScript/JavaScript, Python, C, Go, Ruby, Java, Kotlin, PHP, C#, PowerShell and Swift to Rust with the rust-anything CLI or MCP tools, from one hot function up to a whole app rewritten as a pure Rust app - profile, plan, bridge one unit at a time, record the original's behavior, port, diff, bench, shadow and gate; batch hot loops so they run in Rust on all cores. Also writes a new CLI app in Rust spec first, checked against cases the user approved. Use when asked to rewrite, po",
+      "description": "Port or migrate TypeScript/JavaScript, Python, C, Go, Ruby, Java, Kotlin, PHP, C#, PowerShell and Swift to Rust with the rust-anything CLI or MCP tools, from one hot function up to a whole app rewritten as a pure Rust app - profile, plan, bridge one unit at a time, record the original's behavior, port, diff, bench, shadow and gate; batch hot loops so they run in Rust on all cores. Also writes a new CLI app in Rust spec first, checked against cases the user approved. Use when asked to rewrite, port or migrate code or an app to Rust, to plan such a migration, to make slow code faster with Rust, or to build a new command-line tool in Rust.",
       "sourceKey": "erkamyaman",
       "sourceLabel": "erkamyaman",
       "files": []
@@ -3461,7 +3461,7 @@
       "topics": [
         "code-quality"
       ],
-      "description": "Log genuine, recurring repository friction to .agents/PAPERCUTS.md — confusing setup, a flaky repo command or script, a misleading in-repo error, stale generated files, or a non-obvious gotcha that will cost the next contributor time. Also use to review, deduplicate, and resolve existing entries. Gate hard before logging: only friction the repository itself can fix counts. Never log the agent's own sandbox/permission errors, shell-scripting mistakes, transient flakiness, or third-party tool quir",
+      "description": "Log genuine, recurring repository friction to .agents/PAPERCUTS.md — confusing setup, a flaky repo command or script, a misleading in-repo error, stale generated files, or a non-obvious gotcha that will cost the next contributor time. Also use to review, deduplicate, and resolve existing entries. Gate hard before logging: only friction the repository itself can fix counts. Never log the agent's own sandbox/permission errors, shell-scripting mistakes, transient flakiness, or third-party tool quirks the repo can't change.",
       "sourceKey": "every-app",
       "sourceLabel": "every-app",
       "files": []
@@ -3675,7 +3675,7 @@
       "topics": [
         "video"
       ],
-      "description": "Gets a clean, repeatable take for an OpenScreen video. Covers staging the window, choosing between a real recording (startRecording) and a scripted take, logging the pointer for setPointerTrack, and a bundled headless recipe that captures a web page frame by frame at twice the display scale, encodes it and turns it into an OpenScreen project with its cursor and click zooms, with no window opening on the user's desktop. Use when the user asks to record, film, capture or re-take a screen, to recor",
+      "description": "Gets a clean, repeatable take for an OpenScreen video. Covers staging the window, choosing between a real recording (startRecording) and a scripted take, logging the pointer for setPointerTrack, and a bundled headless recipe that captures a web page frame by frame at twice the display scale, encodes it and turns it into an OpenScreen project with its cursor and click zooms, with no window opening on the user's desktop. Use when the user asks to record, film, capture or re-take a screen, to record a web app without a window, to script or automate a take with Playwright, to get a take with no hesitation, when a take has no cursor or no zooms, or when a take came out blurry once zoomed. Not for editing, effects, sound, reviewing or exporting a video.",
       "sourceKey": "getopenscreen",
       "sourceLabel": "getopenscreen",
       "files": []
@@ -3690,7 +3690,7 @@
       "topics": [
         "video"
       ],
-      "description": "Exports a finished OpenScreen video for where it is going and hands it over. Covers the shape, length, format and size budget per destination (pull request, README, X, LinkedIn, Discord, vertical shorts), what to lower first when a file is too big, GIFs for a README, attaching a video to a GitHub pull request with gh, and drafting a post for X or another network, with nothing ever posted, published or sent without the user's explicit yes for that one action. Use when the user asks to export, com",
+      "description": "Exports a finished OpenScreen video for where it is going and hands it over. Covers the shape, length, format and size budget per destination (pull request, README, X, LinkedIn, Discord, vertical shorts), what to lower first when a file is too big, GIFs for a README, attaching a video to a GitHub pull request with gh, and drafting a post for X or another network, with nothing ever posted, published or sent without the user's explicit yes for that one action. Use when the user asks to export, compress, shrink, convert to GIF, make a vertical or square version, attach a video to a pull request, comment with a video, share a demo, or draft or publish a post with it, or when a file is over a size limit (\"too big for GitHub\", \"under 10 MB\", \"for Discord\"). Not for recording, editing, effects or the quality review.",
       "sourceKey": "getopenscreen",
       "sourceLabel": "getopenscreen",
       "files": []
@@ -3705,7 +3705,7 @@
       "topics": [
         "video"
       ],
-      "description": "Make a polished video of an app or a feature with OpenScreen's MCP tools, from storyboard to recording, editing and export, then either attach it to a pull request or draft a post on X. Use when the user asks for a demo, a demo video, a screen recording, a product video, a launch clip, a video for X/Twitter, LinkedIn or a README, or to show a change in a pull request (\"add a video to the PR\", \"show the feature to reviewers\"). Also use to set OpenScreen up for an agent, and to continue an OpenScr",
+      "description": "Make a polished video of an app or a feature with OpenScreen's MCP tools, from storyboard to recording, editing and export, then either attach it to a pull request or draft a post on X. Use when the user asks for a demo, a demo video, a screen recording, a product video, a launch clip, a video for X/Twitter, LinkedIn or a README, or to show a change in a pull request (\"add a video to the PR\", \"show the feature to reviewers\"). Also use to set OpenScreen up for an agent, and to continue an OpenScreen demo in a new session.",
       "sourceKey": "getopenscreen",
       "sourceLabel": "getopenscreen",
       "files": []
@@ -3738,7 +3738,7 @@
         "video",
         "visual"
       ],
-      "description": "Writes Off-Menu effects for OpenScreen, custom WGSL shaders that the native compositor draws on the real recording, in the preview and in every export, through addEffect, setEffect, setEffectDefinition and getEffect. Covers the write, compile, look, re-tune loop, what an effect can read (the composed frame, the recording at full resolution, time, the pointer, recent clicks, the recording's and the webcam's rectangles, typed parameters), cost tiers and how to stay light, the pitfalls that waste i",
+      "description": "Writes Off-Menu effects for OpenScreen, custom WGSL shaders that the native compositor draws on the real recording, in the preview and in every export, through addEffect, setEffect, setEffectDefinition and getEffect. Covers the write, compile, look, re-tune loop, what an effect can read (the composed frame, the recording at full resolution, time, the pointer, recent clicks, the recording's and the webcam's rectangles, typed parameters), cost tiers and how to stay light, the pitfalls that waste iterations, and a cookbook of validated effects (a soft ring on each click, a glass loupe, a spotlight on an interface block). Use when the user asks for a visual effect no OpenScreen setting offers, a click effect, a ripple, a glow, a highlight, a loupe or magnifier, a lens, a spotlight, a colour grade, a glitch or a transition look, or says shader, WGSL or Off-Menu. Not for placing zooms and callouts (openscreen-motion) or for making a whole demo (openscreen-demo).",
       "sourceKey": "getopenscreen",
       "sourceLabel": "getopenscreen",
       "files": []
@@ -3755,7 +3755,7 @@
         "video",
         "taste"
       ],
-      "description": "Applies motion-design taste to an OpenScreen screen recording when placing zooms, callouts, speed changes and the 3D camera, and maps each rule to the tool and argument that implements it (addZooms depth and focus, setZoom, addAnnotation animations, addSpeed, rotationPreset, setEditorSettings). Covers one focus per shot, merging clicks close in time and on screen into one zoom, holding a zoom long enough to read, zooming less when an action and its result sit apart, timing and easing grammar wit",
+      "description": "Applies motion-design taste to an OpenScreen screen recording when placing zooms, callouts, speed changes and the 3D camera, and maps each rule to the tool and argument that implements it (addZooms depth and focus, setZoom, addAnnotation animations, addSpeed, rotationPreset, setEditorSettings). Covers one focus per shot, merging clicks close in time and on screen into one zoom, holding a zoom long enough to read, zooming less when an action and its result sit apart, timing and easing grammar with concrete durations, staging and stagger, text limits on screen, pacing by destination, and the tells of amateur or machine-made motion to avoid. Use when zooms feel too many, too fast, dizzying or yo-yo, when callouts or titles feel cluttered or generic, when asked to make an edit look polished or better paced, or before laying out zooms and callouts on any take. Not for writing shader effects (openscreen-effects), sound (openscreen-sound) or the end-to-end demo workflow (openscreen-demo).",
       "sourceKey": "getopenscreen",
       "sourceLabel": "getopenscreen",
       "files": []
@@ -3771,7 +3771,7 @@
         "video",
         "visual"
       ],
-      "description": "Runs the quality gate on an OpenScreen video before it is delivered, as a fixed protocol. It looks at the whole film on one contact sheet, then at each title, callout, zoom, cut and effect at the right moments and at full resolution, measures the sound, and inspects the real exported, compressed file, against a checklist of defects (late or unreadable title, a callout that is false to the screen, a zoom off the action, a pointer over a label, private data, browser chrome, black frames, cut-off t",
+      "description": "Runs the quality gate on an OpenScreen video before it is delivered, as a fixed protocol. It looks at the whole film on one contact sheet, then at each title, callout, zoom, cut and effect at the right moments and at full resolution, measures the sound, and inspects the real exported, compressed file, against a checklist of defects (late or unreadable title, a callout that is false to the screen, a zoom off the action, a pointer over a label, private data, browser chrome, black frames, cut-off text, banding), then fixes and looks again. Use before any OpenScreen video is attached, posted or handed over, and when the user asks to review, check, QA, proof or polish a video, asks \"is it good?\", \"does it look right?\", or reports something off in a cut, a zoom, the sound or the sharpness. Not for recording, editing from scratch, effects, sound design or export settings.",
       "sourceKey": "getopenscreen",
       "sourceLabel": "getopenscreen",
       "files": []
@@ -3787,7 +3787,7 @@
         "audio",
         "video"
       ],
-      "description": "Gives an OpenScreen film its sound, narration and music, and checks it by measurement. Covers recorded narration or narration synthesised by a text-to-speech tool the user already has (local, or a service with their own key), music imported or composed in code so its beat grid is known and cuts land on it, keeping the mix simple rather than layered, bringing files in with importMedia and placing them with addAudio and setAudio (lane, gain, fades, offset), ducking music 6 to 12 dB under a voice, ",
+      "description": "Gives an OpenScreen film its sound, narration and music, and checks it by measurement. Covers recorded narration or narration synthesised by a text-to-speech tool the user already has (local, or a service with their own key), music imported or composed in code so its beat grid is known and cuts land on it, keeping the mix simple rather than layered, bringing files in with importMedia and placing them with addAudio and setAudio (lane, gain, fades, offset), ducking music 6 to 12 dB under a voice, loudness targets per destination (about -14 LUFS integrated, -1 dBTP), and measuring loudness, true peak and unintended silences with getAudioReport after every change of timing. Use when the user asks for a voiceover, narration, music, a soundtrack, background music, sound design, click sounds, ducking, a mix that sounds wrong, LUFS or loudness, or a film that should not be silent. Not for captions (openscreen-demo), visual motion (openscreen-motion) or shader effects (openscreen-effects).",
       "sourceKey": "getopenscreen",
       "sourceLabel": "getopenscreen",
       "files": []
@@ -3957,7 +3957,7 @@
         "video",
         "audio"
       ],
-      "description": "Build a GENERATIVE-pixels vertical short (1080×1920, ~35-40s) end-to-end — a recurring locked character animated by a fal video model (Seedance 1.5 Pro default) under a philosophical/story VO, composited in Remotion with word-synced captions, SFX audition, seamless frame-0==last-frame loop. Use when the user wants to \"make an AI video short\", \"make an ai short\", \"make a blue-man video\", or any short where the pixels come from a VIDEO MODEL — not TSX animation (that is make-short) and not layered",
+      "description": "Build a GENERATIVE-pixels vertical short (1080×1920, ~35-40s) end-to-end — a recurring locked character animated by a fal video model (Seedance 1.5 Pro default) under a philosophical/story VO, composited in Remotion with word-synced captions, SFX audition, seamless frame-0==last-frame loop. Use when the user wants to \"make an AI video short\", \"make an ai short\", \"make a blue-man video\", or any short where the pixels come from a VIDEO MODEL — not TSX animation (that is make-short) and not layered collage (that is make-vox). Defers model choice re-litigating to ai-shorts/IDEAS.md, TSX crash rules to vidtsx-2d-generator, SFX taste to suggest-sfx + brand §7.",
       "sourceKey": "hassancs91",
       "sourceLabel": "hassancs91",
       "files": []
@@ -3974,7 +3974,7 @@
         "video",
         "audio"
       ],
-      "description": "Build a fully-synthetic vertical short (1080×1920, ~40s) end-to-end from a topic — script + beats.json, linked TSX beats over a persistent canvas, phone-scale QA, render, ElevenLabs voice with exact word-synced captions, SFX audition, optional music bed. Use when the user wants to \"make a short\", \"create a shorts video\", build a TSX short for a niche (chess, math, algorithms, dev tips, Excel…), add voice/captions to a short, or continue the short-N series in this repo. This is the 100%-TSX track",
+      "description": "Build a fully-synthetic vertical short (1080×1920, ~40s) end-to-end from a topic — script + beats.json, linked TSX beats over a persistent canvas, phone-scale QA, render, ElevenLabs voice with exact word-synced captions, SFX audition, optional music bed. Use when the user wants to \"make a short\", \"create a shorts video\", build a TSX short for a niche (chess, math, algorithms, dev tips, Excel…), add voice/captions to a short, or continue the short-N series in this repo. This is the 100%-TSX track — for video-model pixels use make-ai-short, for the paper-collage documentary look use make-vox. Defers raw TSX crash rules to vidtsx-2d-generator and SFX taste to suggest-sfx + brand §7.",
       "sourceKey": "hassancs91",
       "sourceLabel": "hassancs91",
       "files": []
@@ -3991,7 +3991,7 @@
         "video",
         "audio"
       ],
-      "description": "Build a Vox-style LAYERED-COLLAGE vertical short end-to-end — script + scene dissection into image layers, layer production (AI images via gen_image.py + cutout.py, HTML→PNG, SVG-in-TSX), choreographed TSX assembly on the collage kit (CollageBoard camera, parallax, cutouts, chips, routes), frame QA, render, then voice/SFX via the shared machinery. Use when the user wants a \"vox style\", documentary, or explainer-collage short, a map-travel or archival-history sequence, or to continue the vox-N se",
+      "description": "Build a Vox-style LAYERED-COLLAGE vertical short end-to-end — script + scene dissection into image layers, layer production (AI images via gen_image.py + cutout.py, HTML→PNG, SVG-in-TSX), choreographed TSX assembly on the collage kit (CollageBoard camera, parallax, cutouts, chips, routes), frame QA, render, then voice/SFX via the shared machinery. Use when the user wants a \"vox style\", documentary, or explainer-collage short, a map-travel or archival-history sequence, or to continue the vox-N series — the paper-collage look, not plain TSX animation (that is make-short) and not video-model pixels (that is make-ai-short). Defers raw TSX crash rules to vidtsx-2d-generator and SFX taste to suggest-sfx.",
       "sourceKey": "hassancs91",
       "sourceLabel": "hassancs91",
       "files": []
@@ -4006,7 +4006,7 @@
       "topics": [
         "audio"
       ],
-      "description": "The SFX pass. Analyze a short's beats + narration and propose tasteful sound effects synced to them, drawing from (and growing) a shared, reusable SFX library, then render an SFX-mixed audition preview. Use when the user wants to \"add SFX / sound effects\", \"suggest sfx\", \"score the transitions\", \"sound-design this beat\", generate/source sound effects, build or extend the sfx library/catalog, author or audit a sfx-plan, or mix SFX over a rendered short in this repo. Covers reading beats + word ti",
+      "description": "The SFX pass. Analyze a short's beats + narration and propose tasteful sound effects synced to them, drawing from (and growing) a shared, reusable SFX library, then render an SFX-mixed audition preview. Use when the user wants to \"add SFX / sound effects\", \"suggest sfx\", \"score the transitions\", \"sound-design this beat\", generate/source sound effects, build or extend the sfx library/catalog, author or audit a sfx-plan, or mix SFX over a rendered short in this repo. Covers reading beats + word times + brand §7, the library-first flow, generating misses with the ElevenLabs Sound Effects API, the per-video sfx-plan.json, the hard user-audit gate, and mixing with tools/mix_sfx.py (light voice ducking).",
       "sourceKey": "hassancs91",
       "sourceLabel": "hassancs91",
       "files": []
@@ -4022,7 +4022,7 @@
         "remotion",
         "motion"
       ],
-      "description": "Generate production-ready 2D TSX video files for VidTSX (Remotion-based) from a shot, scene, or video description. Use whenever the user wants to create or generate a VidTSX video, a 2D TSX shot or scene, an animated clip, title card, or rendered motion graphic — including when they describe a visual animation they want built, or say \"make a shot\", \"build this scene\", \"generate the TSX\", or \"turn this into a video\". Covers the mandatory file structure and composition config, dimension presets (h",
+      "description": "Generate production-ready 2D TSX video files for VidTSX (Remotion-based) from a shot, scene, or video description. Use whenever the user wants to create or generate a VidTSX video, a 2D TSX shot or scene, an animated clip, title card, or rendered motion graphic — including when they describe a visual animation they want built, or say \"make a shot\", \"build this scene\", \"generate the TSX\", or \"turn this into a video\". Covers the mandatory file structure and composition config, dimension presets (horizontal/vertical/square), six style presets (minimalist, memphis, neo-brutalism, glassmorphism, neon, corporate), and the hard rules that keep renders from crashing, covering frame-based animation only (no useState/useEffect/setTimeout), strictly monotonic interpolate ranges, Easing.bezier not wrapper syntax, and the chroma-js and @remotion/paths import gotchas. Not for 3D/three.js compositions, general React work, or editing video files.",
       "sourceKey": "hassancs91",
       "sourceLabel": "hassancs91",
       "files": []
@@ -4038,7 +4038,7 @@
         "motion",
         "video"
       ],
-      "description": "This skill should be used when the user asks anything about Adobe After Effects — to \"write an After Effects expression\", \"make a wiggle / loopOut / inertial bounce\", \"rig a control with a slider / null\", \"build a MOGRT / Essential Graphics template\", \"export AE to Lottie or Media Encoder\"; OR to \"export from After Effects\", \"export with transparency / an alpha channel\", \"fix a black background on export\", \"choose ProRes vs H.264\", \"which codec / what bitrate for 1080p / 4K\", \"stop H.264 disappe",
+      "description": "This skill should be used when the user asks anything about Adobe After Effects — to \"write an After Effects expression\", \"make a wiggle / loopOut / inertial bounce\", \"rig a control with a slider / null\", \"build a MOGRT / Essential Graphics template\", \"export AE to Lottie or Media Encoder\"; OR to \"export from After Effects\", \"export with transparency / an alpha channel\", \"fix a black background on export\", \"choose ProRes vs H.264\", \"which codec / what bitrate for 1080p / 4K\", \"stop H.264 disappearing from the Render Queue\"; OR when \"After Effects is slow / laggy / crashing / froze\", \"RAM preview won't play in real time\", \"AE is using all my memory / render takes forever\", \"how do I speed up After Effects\"; OR to \"organize my After Effects project\", \"relink missing footage\", \"fix broken links after moving files\", \"set a folder structure / naming conventions\", \"batch rename layers\", or \"write an ExtendScript / .jsx script\". Covers expressions & rigging, export recipes, performance triage, and project hygiene.",
       "sourceKey": "iart-ai",
       "sourceLabel": "iart-ai",
       "files": []
@@ -4086,7 +4086,7 @@
         "motion",
         "video"
       ],
-      "description": "This skill should be used when the user asks to \"build a color palette for a motion piece\", \"make a gradient background\", \"animate a color transition\", \"interpolate colors smoothly\", \"fix muddy/gray gradients\", \"convert colors to OKLCH\", \"color-grade a video for mood\", \"fix washed-out After Effects renders\", \"gamma shift\", \"Rec.709 vs sRGB\", \"colors shifted after rendering\", or \"match preview to final video\". Covers palette construction, gradients, perceptual interpolation (OKLCH/Lab), grading o",
+      "description": "This skill should be used when the user asks to \"build a color palette for a motion piece\", \"make a gradient background\", \"animate a color transition\", \"interpolate colors smoothly\", \"fix muddy/gray gradients\", \"convert colors to OKLCH\", \"color-grade a video for mood\", \"fix washed-out After Effects renders\", \"gamma shift\", \"Rec.709 vs sRGB\", \"colors shifted after rendering\", or \"match preview to final video\". Covers palette construction, gradients, perceptual interpolation (OKLCH/Lab), grading order, and video/render color management.",
       "sourceKey": "iart-ai",
       "sourceLabel": "iart-ai",
       "files": []
@@ -4118,7 +4118,7 @@
         "motion",
         "taste"
       ],
-      "description": "This skill should be used when the user asks to \"direct a motion graphics video\", \"do creative/art direction for a video\", \"define a motion language\", \"set the tone and pacing\", \"make the animation feel consistent\", \"decide what to animate (and what not to)\", \"turn a brief/brand into motion choices\", or needs the senior creative judgment that sits above specific techniques (gsap/lottie/shader). Covers motion language, tone & energy, pacing/rhythm, motion hierarchy, restraint, and cross-shot cons",
+      "description": "This skill should be used when the user asks to \"direct a motion graphics video\", \"do creative/art direction for a video\", \"define a motion language\", \"set the tone and pacing\", \"make the animation feel consistent\", \"decide what to animate (and what not to)\", \"turn a brief/brand into motion choices\", or needs the senior creative judgment that sits above specific techniques (gsap/lottie/shader). Covers motion language, tone & energy, pacing/rhythm, motion hierarchy, restraint, and cross-shot consistency.",
       "sourceKey": "iart-ai",
       "sourceLabel": "iart-ai",
       "files": []
@@ -4182,7 +4182,7 @@
       "topics": [
         "business"
       ],
-      "description": "Your board of directors. Puts a business idea in front of a three-member board, each a sub-agent reading the idea through one published framework: the Offers lens (from Alex Hormozi's $100M Offers), the Monopoly lens (from Peter Thiel's Zero to One) and the Product lens (from Walter Isaacson's biography of Steve Jobs). Each member scores the idea, names the risks that would kill it and votes fund, fund with conditions, or pass. Use when the user says \"test my business idea\", \"would this work\", \"",
+      "description": "Your board of directors. Puts a business idea in front of a three-member board, each a sub-agent reading the idea through one published framework: the Offers lens (from Alex Hormozi's $100M Offers), the Monopoly lens (from Peter Thiel's Zero to One) and the Product lens (from Walter Isaacson's biography of Steve Jobs). Each member scores the idea, names the risks that would kill it and votes fund, fund with conditions, or pass. Use when the user says \"test my business idea\", \"would this work\", \"pressure-test this\", \"what would a board say\", \"is this a good business\", or starts the founder pack on a new idea.",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4212,7 +4212,7 @@
       "topics": [
         "business"
       ],
-      "description": "Your CFO. Builds the unit economics of a business before money is spent: what one unit earns after its direct costs, the real profit margin at the planned volume, the break-even point in units a day, year 1 month by month, the cash needed before it pays for itself, how long the startup spend takes to earn back, and what happens if the price drops, sales come in low or costs rise. Every number traces to an input the user can check. Use when the user says \"find the profit margins\", \"do the numbers",
+      "description": "Your CFO. Builds the unit economics of a business before money is spent: what one unit earns after its direct costs, the real profit margin at the planned volume, the break-even point in units a day, year 1 month by month, the cash needed before it pays for itself, how long the startup spend takes to earn back, and what happens if the price drops, sales come in low or costs rise. Every number traces to an input the user can check. Use when the user says \"find the profit margins\", \"do the numbers\", \"is this profitable\", \"break-even\", \"unit economics\", \"how much do I need to start\", or \"run the CFO\".",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": [
@@ -4230,7 +4230,7 @@
         "business",
         "research"
       ],
-      "description": "Maps every competitor and the gap they leave. Finds the direct competitors, indirect ones and the substitutes a buyer would use instead, from public sources only, and records what each sells, at what price, how they position themselves and what their customers complain about in public reviews, every fact with a link. Ends with a positioning map and the gap the new business can own. Use when the user says \"who are my competitors\", \"is this market crowded\", \"what else is out there\", \"competitor an",
+      "description": "Maps every competitor and the gap they leave. Finds the direct competitors, indirect ones and the substitutes a buyer would use instead, from public sources only, and records what each sells, at what price, how they position themselves and what their customers complain about in public reviews, every fact with a link. Ends with a positioning map and the gap the new business can own. Use when the user says \"who are my competitors\", \"is this market crowded\", \"what else is out there\", \"competitor analysis\", \"find the gap\", or \"who am I up against\".",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4246,7 +4246,7 @@
         "business",
         "research"
       ],
-      "description": "The consumer panel. Spins up a swarm of buyer sub-agents (default 100, --quick for 20) trained on the user's target customer, each with a different income, age, buying behaviour and objection, shows every one the same pitch, and runs the business through 100 buyer scenarios to see who buys, who doesn't, and why. Tallies the answers into buy rates by segment, the reasons people pass in their own words, what would flip a no, and price answers for founder-pricing. Use when the user says \"would peop",
+      "description": "The consumer panel. Spins up a swarm of buyer sub-agents (default 100, --quick for 20) trained on the user's target customer, each with a different income, age, buying behaviour and objection, shows every one the same pitch, and runs the business through 100 buyer scenarios to see who buys, who doesn't, and why. Tallies the answers into buy rates by segment, the reasons people pass in their own words, what would flip a no, and price answers for founder-pricing. Use when the user says \"would people buy this\", \"test it on customers\", \"run the consumer panel\", \"simulate buyers\", \"who is my customer\", or \"validate demand\".",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": [
@@ -4295,7 +4295,7 @@
         "marketing",
         "business"
       ],
-      "description": "Builds an offer too good to refuse. Lists every problem the buyer hits on the way to the result they want, turns each into a solution, trims to what is cheap to deliver and valuable to the buyer, and stacks it with honest bonuses, a guarantee the CFO can afford, real urgency and a clear name. Scores it on the value equation (outcome, likelihood, time, effort) and re-tests it on a quick buyer panel. Use when the user says \"make my offer better\", \"why won't people buy\", \"what should I include\", \"g",
+      "description": "Builds an offer too good to refuse. Lists every problem the buyer hits on the way to the result they want, turns each into a solution, trims to what is cheap to deliver and valuable to the buyer, and stacks it with honest bonuses, a guarantee the CFO can afford, real urgency and a clear name. Scores it on the value equation (outcome, likelihood, time, effort) and re-tests it on a quick buyer panel. Use when the user says \"make my offer better\", \"why won't people buy\", \"what should I include\", \"guarantee\", \"bonuses\", \"grand slam offer\", or after the panel shows people passing.",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4325,7 +4325,7 @@
       "topics": [
         "business"
       ],
-      "description": "Your business planner. Compiles everything the other founder skills wrote (the board's verdict, the competitors, the buyer panel, pricing, the offer, the CFO's numbers, marketing, brand, operations and the launch plan) into one business plan with a verdict at the top that is computed from the numbers, never written by hand: Profitable, Not yet (with the failing numbers) or Incomplete. Adds an executive summary and a one-page version for a partner, lender or investor. Use when the user says \"writ",
+      "description": "Your business planner. Compiles everything the other founder skills wrote (the board's verdict, the competitors, the buyer panel, pricing, the offer, the CFO's numbers, marketing, brand, operations and the launch plan) into one business plan with a verdict at the top that is computed from the numbers, never written by hand: Profitable, Not yet (with the failing numbers) or Incomplete. Adds an executive summary and a one-page version for a partner, lender or investor. Use when the user says \"write my business plan\", \"put it all together\", \"is it profitable\", \"give me the plan\", or at the end of the founder pack.",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4341,7 +4341,7 @@
         "marketing",
         "business"
       ],
-      "description": "Finds the price buyers will actually pay. Reads the consumer panel's four price answers per buyer into a Van Westendorp price-sensitivity range (too cheap, a bargain, getting expensive, too expensive), sets it against what competitors really charge and against the CFO's margin, and recommends a price, a price ladder (good / better / best) and an opening offer to test. Use when the user says \"how much should I charge\", \"price this\", \"is $X too expensive\", \"pricing strategy\", \"what price\", or afte",
+      "description": "Finds the price buyers will actually pay. Reads the consumer panel's four price answers per buyer into a Van Westendorp price-sensitivity range (too cheap, a bargain, getting expensive, too expensive), sets it against what competitors really charge and against the CFO's margin, and recommends a price, a price ladder (good / better / best) and an opening offer to test. Use when the user says \"how much should I charge\", \"price this\", \"is $X too expensive\", \"pricing strategy\", \"what price\", or after the consumer panel.",
       "sourceKey": "jakeschincariol",
       "sourceLabel": "jakeschincariol",
       "files": []
@@ -4467,7 +4467,7 @@
         "motion",
         "visual"
       ],
-      "description": "Turn topics, requirements, articles or scripts into stickman (stick figure) animated videos: explainers, short stories and faceless YouTube, Shorts or TikTok content, in styles from minimal line art and retro TV to pixel art, rubber hose and meme animation. Model Engine (A) delivers storyboards and standalone prompts, or uses available authorized tools to generate and finish videos; Code Engine (B, formerly Autopilot) produces narrated, captioned illustration-and-micro-animation videos through c",
+      "description": "Turn topics, requirements, articles or scripts into stickman (stick figure) animated videos: explainers, short stories and faceless YouTube, Shorts or TikTok content, in styles from minimal line art and retro TV to pixel art, rubber hose and meme animation. Model Engine (A) delivers storyboards and standalone prompts, or uses available authorized tools to generate and finish videos; Code Engine (B, formerly Autopilot) produces narrated, captioned illustration-and-micro-animation videos through configured generation tools and a local renderer. Also use for 火柴人视频 requests, and to guide installation handoff, first use and setup of this specific Skill.",
       "sourceKey": "kaomei",
       "sourceLabel": "kaomei",
       "files": []
@@ -4927,7 +4927,7 @@
       "githubUrl": "https://github.com/kirodotdev/KiroCrew/blob/8052590679196625821a0762c9a2dfd1a8fd13b8/src/kiro_crew/builtin_skills/ios-simulator-preview/SKILL.md",
       "name": "ios-simulator-preview",
       "topics": [
-        "swiftui"
+        "tooling"
       ],
       "description": "Show a live iOS Simulator in the dashboard's Preview side tab while building or testing an iOS app. Use when the user asks to preview an iOS/SwiftUI app, run an app in the simulator, \"show me the app\", test in the iOS simulator, or watch you drive an iOS app. macOS + Xcode only.",
       "sourceKey": "kirodotdev",
@@ -5115,7 +5115,7 @@
       "topics": [
         "testing"
       ],
-      "description": "ONLY for developing Kiro Crew itself -- if the project you are working on is anything else, ignore this skill: it drives Kiro Crew's own pod tooling, which does not exist in another repository. Boots a Kiro Crew feature worktree's full stack as an ISOLATED throwaway pod and proves it boots, authenticates and renders (headless Playwright), without touching the live gateway. It does NOT run the worktree's test suite -- run the tests your change touches yourself and let CI own the full suite. Use w",
+      "description": "ONLY for developing Kiro Crew itself -- if the project you are working on is anything else, ignore this skill: it drives Kiro Crew's own pod tooling, which does not exist in another repository. Boots a Kiro Crew feature worktree's full stack as an ISOLATED throwaway pod and proves it boots, authenticates and renders (headless Playwright), without touching the live gateway. It does NOT run the worktree's test suite -- run the tests your change touches yourself and let CI own the full suite. Use when asked to e2e-test / smoke-test / verify a Kiro Crew worktree's feature hands-off, drive browser checks on a pod, or prove a new backend route + UI work together. NOT for testing the live instance, and NOT a general-purpose e2e or smoke-test skill.",
       "sourceKey": "kirodotdev",
       "sourceLabel": "kirodotdev",
       "files": []
@@ -5161,7 +5161,7 @@
       "topics": [
         "agents"
       ],
-      "description": "Adversarial \"rubber duck\" review that turns explaining-out-loud into a hallucination check. The main session is the PRESENTER (it did the work — a design doc, investigation, or analysis — and holds the real reasoning) and reconstructs the topic to a LISTENER — a spawned subagent pinned to a DIFFERENT-vendor model that has NOT seen the reasoning and interrogates it adversarially, hunting inconsistencies, gaps, unsupported magnitudes, and claims stated as fact but actually inferred. Goal — artifac",
+      "description": "Adversarial \"rubber duck\" review that turns explaining-out-loud into a hallucination check. The main session is the PRESENTER (it did the work — a design doc, investigation, or analysis — and holds the real reasoning) and reconstructs the topic to a LISTENER — a spawned subagent pinned to a DIFFERENT-vendor model that has NOT seen the reasoning and interrogates it adversarially, hunting inconsistencies, gaps, unsupported magnitudes, and claims stated as fact but actually inferred. Goal — artifacts that are complete, gaps that are honest, findings that are truthful. Triggers include \"rubber duck this\", \"rubber duck review\", \"explain this to a skeptic\", \"reconcile my findings\", \"is my doc honest\".",
       "sourceKey": "kirodotdev",
       "sourceLabel": "kirodotdev",
       "files": []
@@ -5194,7 +5194,7 @@
       "topics": [
         "agents"
       ],
-      "description": "Build a deadline-preserving same-session autonomy loop using Kiro Crew's AutoNudgeService. One long-lived session keeps working toward a goal; each completed loop turn schedules the next nudge, while user turns defer but do not reset that deadline. Survives tab close, logout, and gateway restart. Use when user says \"continuous improvement session\", \"keep going on its own\", \"same session loop\", \"self-nudge\", or \"north star loop\". NOT for fresh-session crons, parallel work, or external-system call",
+      "description": "Build a deadline-preserving same-session autonomy loop using Kiro Crew's AutoNudgeService. One long-lived session keeps working toward a goal; each completed loop turn schedules the next nudge, while user turns defer but do not reset that deadline. Survives tab close, logout, and gateway restart. Use when user says \"continuous improvement session\", \"keep going on its own\", \"same session loop\", \"self-nudge\", or \"north star loop\". NOT for fresh-session crons, parallel work, or external-system callbacks.",
       "sourceKey": "kirodotdev",
       "sourceLabel": "kirodotdev",
       "files": []
@@ -5532,7 +5532,7 @@
       "topics": [
         "agents"
       ],
-      "description": "Use for LoopX project lifecycle work: connect or configure a project/Goal, repair project-local state or stale dashboard status, sync registry entries, or diagnose CLI/PATH/status/history routing. In a bound Goal, also use for material direct-user changes to the objective or cumulative outcome requirements. Ordinary task execution and routine refresh-state settlement already directed by a current interaction_contract do not require this skill. For registering durable project materials, prefer lo",
+      "description": "Use for LoopX project lifecycle work: connect or configure a project/Goal, repair project-local state or stale dashboard status, sync registry entries, or diagnose CLI/PATH/status/history routing. In a bound Goal, also use for material direct-user changes to the objective or cumulative outcome requirements. Ordinary task execution and routine refresh-state settlement already directed by a current interaction_contract do not require this skill. For registering durable project materials, prefer loopx-doc-registry.",
       "sourceKey": "loopx-project",
       "sourceLabel": "loopx-project",
       "files": []
@@ -5548,7 +5548,7 @@
         "agents",
         "debugging"
       ],
-      "description": "Diagnose and repair LoopX control-plane drift or agent behavior drift. Use when a LoopX task makes unexpectedly small progress, follows a stale or contradictory recommended_action, ignores a higher-priority blocked item while doing fallback work, reports vague owner/user gates, loses todo projection, misaligns benchmark treatment with the real product path, mixes temporary artifacts into commits, or when the user asks for root-cause analysis, self-repair, or why the harness/agent behaved unexpec",
+      "description": "Diagnose and repair LoopX control-plane drift or agent behavior drift. Use when a LoopX task makes unexpectedly small progress, follows a stale or contradictory recommended_action, ignores a higher-priority blocked item while doing fallback work, reports vague owner/user gates, loses todo projection, misaligns benchmark treatment with the real product path, mixes temporary artifacts into commits, or when the user asks for root-cause analysis, self-repair, or why the harness/agent behaved unexpectedly.",
       "sourceKey": "loopx-project",
       "sourceLabel": "loopx-project",
       "files": []
@@ -5920,7 +5920,7 @@
       "topics": [
         "tooling"
       ],
-      "description": "Migrate Python apps from Azure OpenAI Chat Completions to the Responses API. Covers AzureOpenAI/AsyncAzureOpenAI client migration to the v1 endpoint, streaming, tools, structured output, multi-turn, EntraID auth, and model compatibility checks. Python-focused, Azure OpenAI-specific. USE FOR: migrate to responses API, switch from chat completions, openai responses, upgrade openai SDK, responses API migration, move from completions to responses, gpt-5 migration, azure openai python migration, chat",
+      "description": "Migrate Python apps from Azure OpenAI Chat Completions to the Responses API. Covers AzureOpenAI/AsyncAzureOpenAI client migration to the v1 endpoint, streaming, tools, structured output, multi-turn, EntraID auth, and model compatibility checks. Python-focused, Azure OpenAI-specific. USE FOR: migrate to responses API, switch from chat completions, openai responses, upgrade openai SDK, responses API migration, move from completions to responses, gpt-5 migration, azure openai python migration, chat completions to responses, AzureOpenAI to OpenAI client, python azure openai upgrade. DO NOT USE FOR: building new apps from scratch (start with responses directly), Node/TypeScript/C#/Java/Go migrations (this skill is Python-only), Azure infrastructure setup (use azure-prepare), deploying models (use microsoft-foundry).",
       "sourceKey": "microsoft",
       "sourceLabel": "microsoft",
       "files": []
@@ -6165,7 +6165,7 @@
         "remotion",
         "threejs"
       ],
-      "description": "Make a ~55-70 s vertical cartoon story short in the \"2D characters in a colourful 3D world\" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Proven on \"The Bridge That Fell for a Song\" (2026-10-31). Use when the user asks for another video \"like the bridge video\", \"like the soldiers/bridge shor",
+      "description": "Make a ~55-70 s vertical cartoon story short in the \"2D characters in a colourful 3D world\" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Proven on \"The Bridge That Fell for a Song\" (2026-10-31). Use when the user asks for another video \"like the bridge video\", \"like the soldiers/bridge short\", \"in that cartoon 3D style\", a history/science story short with cartoon characters in 3D, or says \"use the cartoon short skill\".",
       "sourceKey": "mromidev",
       "sourceLabel": "mromidev",
       "files": []
@@ -6216,7 +6216,7 @@
         "motion",
         "interaction"
       ],
-      "description": "Build premium scroll-driven landing pages for service, product, food, and drink brands. Plan the visitor journey, page grammar, emotional peak, and bespoke signature move. Create dimensional heroes with independent visual planes, restrained motion, and separate mobile composition. Use supplied photos and footage or generate photoreal assets through kie.ai, write semantic HTML, and verify desktop, mobile, and reduced-motion scroll states visually. Use for \"scrollcraft\", \"scroll craft\", \"layered h",
+      "description": "Build premium scroll-driven landing pages for service, product, food, and drink brands. Plan the visitor journey, page grammar, emotional peak, and bespoke signature move. Create dimensional heroes with independent visual planes, restrained motion, and separate mobile composition. Use supplied photos and footage or generate photoreal assets through kie.ai, write semantic HTML, and verify desktop, mobile, and reduced-motion scroll states visually. Use for \"scrollcraft\", \"scroll craft\", \"layered hero\", \"premium hero\", \"cinematic hero\", \"scrollytelling\", \"scroll animation site\", \"a site where scrolling plays a video\", \"Apple-style landing page\", \"3D scroll world\", \"interactive landing page\", \"make my brand a scroll experience\", \"this looks like a template\", or requests for a distinctive website that feels like an experience rather than a document.",
       "sourceKey": "nateherkai",
       "sourceLabel": "nateherkai",
       "files": []
@@ -6233,7 +6233,7 @@
         "interaction",
         "visual"
       ],
-      "description": "Put a cursor-tracking mascot on a page -- a chibi character that turns its head toward the pointer and reacts when clicked. Picks one of the fifty-two drawn characters and wires up the React component, or draws a new one (with your own image tool, the OpenAI images API, or from a photo of the user), builds its two sprite sheets into aligned atlases and verifies they do not jump. Use when the user asks for a mascot, a character that watches the cursor, a portfolio head, wants one of the existing ",
+      "description": "Put a cursor-tracking mascot on a page -- a chibi character that turns its head toward the pointer and reacts when clicked. Picks one of the fifty-two drawn characters and wires up the React component, or draws a new one (with your own image tool, the OpenAI images API, or from a photo of the user), builds its two sprite sheets into aligned atlases and verifies they do not jump. Use when the user asks for a mascot, a character that watches the cursor, a portfolio head, wants one of the existing characters on their page, or wants a new character drawn.",
       "sourceKey": "nilbuild",
       "sourceLabel": "nilbuild",
       "files": []
@@ -6280,7 +6280,7 @@
         "color",
         "typography"
       ],
-      "description": "Check brand colors, logo, and type on a generated image. Triggers:",
+      "description": "Check brand colors, logo, and type on a generated image. Triggers: brand check, logo, font, marca.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6295,7 +6295,7 @@
       "topics": [
         "marketing"
       ],
-      "description": "A coordinated campaign set. Triggers: campaign, ad campaign,",
+      "description": "A coordinated campaign set. Triggers: campaign, ad campaign, multi-asset, batch, campanha.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6311,7 +6311,7 @@
         "video",
         "visual"
       ],
-      "description": "When the user asks what media-forge can generate. Triggers:",
+      "description": "When the user asks what media-forge can generate. Triggers: capabilities, models, o que dá para gerar.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6326,7 +6326,7 @@
       "topics": [
         "visual"
       ],
-      "description": "A consistent character from one reference. Triggers: character",
+      "description": "A consistent character from one reference. Triggers: character sheet, turnaround, consistency, personagem.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6341,7 +6341,7 @@
       "topics": [
         "video"
       ],
-      "description": "A short film or music video. Triggers: narrative video, short",
+      "description": "A short film or music video. Triggers: narrative video, short film, music video, curta, clipe.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6357,7 +6357,7 @@
         "video",
         "visual"
       ],
-      "description": "Create an image or video from a brief. Triggers: create, generate,",
+      "description": "Create an image or video from a brief. Triggers: create, generate, make, produce, criar, gerar.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6372,7 +6372,7 @@
       "topics": [
         "video"
       ],
-      "description": "Extend or continue an existing video. Triggers: extend video,",
+      "description": "Extend or continue an existing video. Triggers: extend video, longer video, continuation, estender, continuar, Veo.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6387,7 +6387,7 @@
       "topics": [
         "video"
       ],
-      "description": "When the user is planning a Kling video. Triggers: kling,",
+      "description": "When the user is planning a Kling video. Triggers: kling, multi-shot, omni, prompt.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6403,7 +6403,7 @@
         "video",
         "visual"
       ],
-      "description": "When the user is planning a Higgsfield image or video. Triggers:",
+      "description": "When the user is planning a Higgsfield image or video. Triggers: higgsfield, soul id, cinema studio, marketing studio.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6418,7 +6418,7 @@
       "topics": [
         "video"
       ],
-      "description": "When a video prompt sounds generic and the user wants clearer",
+      "description": "When a video prompt sounds generic and the user wants clearer wording. Triggers: generic prompt, vague prompt, sharper wording, prompt fraco, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6434,7 +6434,7 @@
         "audio",
         "video"
       ],
-      "description": "Dialogue, lip-sync, music, or ambience on a video. Triggers:",
+      "description": "Dialogue, lip-sync, music, or ambience on a video. Triggers: audio, dialogue, lip-sync, music, sound effects, ambience, áudio, diálogo, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6449,7 +6449,7 @@
       "topics": [
         "video"
       ],
-      "description": "When the user wants their own recurring on-camera presenter.",
+      "description": "When the user wants their own recurring on-camera presenter. Triggers: avatar, presenter, soul id, apresentador, Higgsfield.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6464,7 +6464,7 @@
       "topics": [
         "video"
       ],
-      "description": "Camera movement or framing. Triggers: camera, shot, lens, dolly,",
+      "description": "Camera movement or framing. Triggers: camera, shot, lens, dolly, pan, tilt, push-in, handheld, aerial, macro, truck, pedestal, whip pan, câmera, enquadramento, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6480,7 +6480,7 @@
         "video",
         "visual"
       ],
-      "description": "When the frame should look like a phone, webcam, ring light, or",
+      "description": "When the frame should look like a phone, webcam, ring light, or DSLR capture. Triggers: phone, webcam, ring light, DSLR, UGC, celular.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6495,7 +6495,7 @@
       "topics": [
         "video"
       ],
-      "description": "When a source video should drive another person. Triggers:",
+      "description": "When a source video should drive another person. Triggers: character swap, motion, replace, trocar personagem.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6511,7 +6511,7 @@
         "visual",
         "video"
       ],
-      "description": "A character that stays consistent. Triggers: character",
+      "description": "A character that stays consistent. Triggers: character consistency, identity, wardrobe, expression, personagem, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6526,7 +6526,7 @@
       "topics": [
         "video"
       ],
-      "description": "When the user wants a cinematic shot. Triggers: cinematic, cinema",
+      "description": "When the user wants a cinematic shot. Triggers: cinematic, cinema studio, Higgsfield.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6541,7 +6541,7 @@
       "topics": [
         "video"
       ],
-      "description": "Continue or extend a video. Triggers: continue, extend, next part,",
+      "description": "Continue or extend a video. Triggers: continue, extend, next part, continuation, continuar, estender, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6556,7 +6556,7 @@
       "topics": [
         "business"
       ],
-      "description": "Before publishing AI-generated people in ads or social posts.",
+      "description": "Before publishing AI-generated people in ads or social posts. Triggers: disclosure, AI label, publish, divulgação, anúncio, Brasil.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6571,7 +6571,7 @@
       "topics": [
         "video"
       ],
-      "description": "Japanese video-prompt examples. Triggers: Japanese, prompt",
+      "description": "Japanese video-prompt examples. Triggers: Japanese, prompt example, exemplo, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6586,7 +6586,7 @@
       "topics": [
         "video"
       ],
-      "description": "Korean video-prompt examples. Triggers: Korean, prompt example,",
+      "description": "Korean video-prompt examples. Triggers: Korean, prompt example, exemplo, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6601,7 +6601,7 @@
       "topics": [
         "video"
       ],
-      "description": "Chinese video-prompt examples. Triggers: Chinese, prompt example,",
+      "description": "Chinese video-prompt examples. Triggers: Chinese, prompt example, exemplo, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6617,7 +6617,7 @@
         "video",
         "visual"
       ],
-      "description": "When a person on camera should look real. Triggers: real person,",
+      "description": "When a person on camera should look real. Triggers: real person, skin, hands, face, pessoa real, Veo, Kling, Higgsfield, Seedance, Grok.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6633,7 +6633,7 @@
         "video",
         "visual"
       ],
-      "description": "When the same person must match across shots. Triggers: identity,",
+      "description": "When the same person must match across shots. Triggers: identity, same person, soul id, mesma pessoa, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6649,7 +6649,7 @@
         "visual",
         "video"
       ],
-      "description": "When one creator should stay consistent across posts. Triggers:",
+      "description": "When one creator should stay consistent across posts. Triggers: influencer, creator, persona, influenciador.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6664,7 +6664,7 @@
       "topics": [
         "video"
       ],
-      "description": "Help turning a video idea into a request. Triggers: interview,",
+      "description": "Help turning a video idea into a request. Triggers: interview, story, scene, briefing, ideia, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6679,7 +6679,7 @@
       "topics": [
         "video"
       ],
-      "description": "A short creative brief. Triggers: brief, short interview, intake,",
+      "description": "A short creative brief. Triggers: brief, short interview, intake, briefing, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6694,7 +6694,7 @@
       "topics": [
         "visual"
       ],
-      "description": "Lighting, time of day, or mood. Triggers: lighting, atmosphere,",
+      "description": "Lighting, time of day, or mood. Triggers: lighting, atmosphere, time of day, shadow, mood, iluminação, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6710,7 +6710,7 @@
         "visual",
         "marketing"
       ],
-      "description": "Marketplace listing images. Triggers: marketplace, Amazon,",
+      "description": "Marketplace listing images. Triggers: marketplace, Amazon, listing, product images, anúncio.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6725,7 +6725,7 @@
       "topics": [
         "video"
       ],
-      "description": "Body action or object movement. Triggers: motion, action,",
+      "description": "Body action or object movement. Triggers: motion, action, choreography, physics, movimento, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6740,7 +6740,7 @@
       "topics": [
         "video"
       ],
-      "description": "A video workflow, batch, or post-production. Triggers: workflow,",
+      "description": "A video workflow, batch, or post-production. Triggers: workflow, pipeline, batch, stitching, post-production, fluxo.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6755,7 +6755,7 @@
       "topics": [
         "visual"
       ],
-      "description": "Product images. Triggers: product photo, hero shot, lifestyle,",
+      "description": "Product images. Triggers: product photo, hero shot, lifestyle, try-on, moodboard, foto de produto, Higgsfield.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6770,7 +6770,7 @@
       "topics": [
         "video"
       ],
-      "description": "A video template or a familiar format. Triggers: template, recipe,",
+      "description": "A video template or a familiar format. Triggers: template, recipe, product ad, lifestyle, drama, music video, commercial, animation, modelo de vídeo, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6785,7 +6785,7 @@
       "topics": [
         "security"
       ],
-      "description": "Rephrase a prompt that names a real person, a brand, or a",
+      "description": "Rephrase a prompt that names a real person, a brand, or a franchise. Triggers: rephrase, celebrity, franchise, brand, likeness, reescrever, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6800,7 +6800,7 @@
       "topics": [
         "video"
       ],
-      "description": "A long story or several connected clips. Triggers: sequence,",
+      "description": "A long story or several connected clips. Triggers: sequence, storyboard, multi-clip, long story, sequência, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6815,7 +6815,7 @@
       "topics": [
         "visual"
       ],
-      "description": "Visual style or art direction. Triggers: style, art direction,",
+      "description": "Visual style or art direction. Triggers: style, art direction, texture, animation style, estilo, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6830,7 +6830,7 @@
       "topics": [
         "video"
       ],
-      "description": "When a generated video looks wrong. Triggers: blurry, jittery,",
+      "description": "When a generated video looks wrong. Triggers: blurry, jittery, off-prompt, morphing, unstable, tremido, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6846,7 +6846,7 @@
         "marketing",
         "video"
       ],
-      "description": "UGC from scratch: a creator-style ad, testimonial, unboxing, or",
+      "description": "UGC from scratch: a creator-style ad, testimonial, unboxing, or product demo. Triggers: ugc, testimonial, unboxing, depoimento.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6862,7 +6862,7 @@
         "marketing",
         "video"
       ],
-      "description": "Remake a reference UGC video for another product. Triggers:",
+      "description": "Remake a reference UGC video for another product. Triggers: reference video, remake, ugc, referência.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6879,7 +6879,7 @@
         "marketing",
         "video"
       ],
-      "description": "An opening hook for a short video. Triggers: hook, scroll, reel,",
+      "description": "An opening hook for a short video. Triggers: hook, scroll, reel, TikTok, gancho.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6895,7 +6895,7 @@
         "video",
         "marketing"
       ],
-      "description": "Make the video once a UGC brief or script is ready. Triggers:",
+      "description": "Make the video once a UGC brief or script is ready. Triggers: produce ugc, gerar ugc, marketing studio, Higgsfield.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6928,7 +6928,7 @@
         "video",
         "visual"
       ],
-      "description": "Visual effects on a video. Triggers: vfx, particles, explosion,",
+      "description": "Visual effects on a video. Triggers: vfx, particles, explosion, smoke, fire, water, efeitos, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6943,7 +6943,7 @@
       "topics": [
         "video"
       ],
-      "description": "When the user asks to write or improve a video prompt. Triggers:",
+      "description": "When the user asks to write or improve a video prompt. Triggers: video prompt, write prompt, translate prompt, prompt de vídeo, T2V, I2V, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6958,7 +6958,7 @@
       "topics": [
         "video"
       ],
-      "description": "A short video prompt. Triggers: short prompt, compact prompt,",
+      "description": "A short video prompt. Triggers: short prompt, compact prompt, prompt curto, Chinese, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6973,7 +6973,7 @@
       "topics": [
         "video"
       ],
-      "description": "English wording for a video prompt. Triggers: English, vocabulary,",
+      "description": "English wording for a video prompt. Triggers: English, vocabulary, prompt, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -6988,7 +6988,7 @@
       "topics": [
         "video"
       ],
-      "description": "Spanish wording for a video prompt. Triggers: Spanish, espanhol,",
+      "description": "Spanish wording for a video prompt. Triggers: Spanish, espanhol, vocabulary, prompt, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -7003,7 +7003,7 @@
       "topics": [
         "video"
       ],
-      "description": "Japanese wording for a video prompt. Triggers: Japanese,",
+      "description": "Japanese wording for a video prompt. Triggers: Japanese, vocabulary, prompt, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -7018,7 +7018,7 @@
       "topics": [
         "video"
       ],
-      "description": "Korean wording for a video prompt. Triggers: Korean, vocabulary,",
+      "description": "Korean wording for a video prompt. Triggers: Korean, vocabulary, prompt, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -7033,7 +7033,7 @@
       "topics": [
         "video"
       ],
-      "description": "Russian wording for a video prompt. Triggers: Russian, vocabulary,",
+      "description": "Russian wording for a video prompt. Triggers: Russian, vocabulary, prompt, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -7048,7 +7048,7 @@
       "topics": [
         "video"
       ],
-      "description": "Chinese wording for a video prompt. Triggers: Chinese, Mandarin,",
+      "description": "Chinese wording for a video prompt. Triggers: Chinese, Mandarin, vocabulary, prompt, Veo, Kling, Higgsfield, Seedance.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -7063,7 +7063,7 @@
       "topics": [
         "visual"
       ],
-      "description": "Check text that appears in a generated image. Triggers: ocr, text",
+      "description": "Check text that appears in a generated image. Triggers: ocr, text in image, texto na imagem.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -7078,7 +7078,7 @@
       "topics": [
         "visual"
       ],
-      "description": "Compose a scene from reference images. Triggers: scene compose,",
+      "description": "Compose a scene from reference images. Triggers: scene compose, composition, multi-image scene, compor cena.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -7093,7 +7093,7 @@
       "topics": [
         "tooling"
       ],
-      "description": "First-time setup. Triggers: setup, API key, MEDIA_FORGE_API_KEY,",
+      "description": "First-time setup. Triggers: setup, API key, MEDIA_FORGE_API_KEY, onboarding, configurar.",
       "sourceKey": "produtoramaxvision",
       "sourceLabel": "produtoramaxvision",
       "files": []
@@ -7305,7 +7305,7 @@
       "topics": [
         "security"
       ],
-      "description": "Use when hardening, defending, or auditing software against AI reverse-engineering agents (REA / WorkBuddy-class): Agent-led source-level surgical decoy weaving, autonomous packaging-gate refactoring, one-click project harden, Counter-REA audit/protect/verify, or agent setup/doctor for BLA (Blind LLM Agents). Prefer this skill as the playbook; combine host Agent code refactoring with existing MCP tools / CLI — do not invent new MCP tools. Default verb: bla_harden. Refuse crack/RE of third-party ",
+      "description": "Use when hardening, defending, or auditing software against AI reverse-engineering agents (REA / WorkBuddy-class): Agent-led source-level surgical decoy weaving, autonomous packaging-gate refactoring, one-click project harden, Counter-REA audit/protect/verify, or agent setup/doctor for BLA (Blind LLM Agents). Prefer this skill as the playbook; combine host Agent code refactoring with existing MCP tools / CLI — do not invent new MCP tools. Default verb: bla_harden. Refuse crack/RE of third-party software.",
       "sourceKey": "qybaihe",
       "sourceLabel": "qybaihe",
       "files": []
@@ -7662,7 +7662,7 @@
         "visual",
         "video"
       ],
-      "description": "Turn a novel or short story into a production-ready character bible - structured characters.json with quoted evidence, per-character design sheets, a self-contained HTML report, and image/video generation prompts for every character. Optionally generates portraits and Seedance character videos through fal or Replicate, always behind an itemized cost estimate. Use for \"extract the characters from this book\", \"build a character bible\", \"character sheets from my manuscript\", \"make character referen",
+      "description": "Turn a novel or short story into a production-ready character bible - structured characters.json with quoted evidence, per-character design sheets, a self-contained HTML report, and image/video generation prompts for every character. Optionally generates portraits and Seedance character videos through fal or Replicate, always behind an itemized cost estimate. Use for \"extract the characters from this book\", \"build a character bible\", \"character sheets from my manuscript\", \"make character references for AI video\", \"who are the characters in this novel\", \"character continuity reference\", \"cast list with descriptions\", \"prep this story for adaptation\". NOT for writing or editing fiction itself, NOT for general video generation unrelated to book characters, NOT for summarizing plot.",
       "sourceKey": "smkrv",
       "sourceLabel": "smkrv",
       "files": []
@@ -7983,7 +7983,7 @@
       "topics": [
         "agents"
       ],
-      "description": "Which optional skill pack the kit has for the work at hand, and how to offer it. Read it when starting work the kit pins a pack for and that pack may not be installed yet — program development and formal verification, landing pages and UI design, motion and animation, NFTs, DeFi SDKs, Unity games, mobile, RPC and indexing, pitch and go-to-market, data visualization — or when the user asks what packs exist. Covers the pinned extensions and also the unpinned add-ons that only skill-registry.json r",
+      "description": "Which optional skill pack the kit has for the work at hand, and how to offer it. Read it when starting work the kit pins a pack for and that pack may not be installed yet — program development and formal verification, landing pages and UI design, motion and animation, NFTs, DeFi SDKs, Unity games, mobile, RPC and indexing, pitch and go-to-market, data visualization — or when the user asks what packs exist. Covers the pinned extensions and also the unpinned add-ons that only skill-registry.json records.",
       "sourceKey": "solanabr",
       "sourceLabel": "solanabr",
       "files": []
@@ -8181,7 +8181,7 @@
         "copywriting",
         "marketing"
       ],
-      "description": "Escreve e revisa copy persuasiva de alta conversão para páginas de vendas (landing pages), advertoriais/pre-sell e VSLs, com foco em tráfego frio vindo de Ads (Meta e Google) para produtos e serviços digitais. Use quando o pedido envolver: escrever ou revisar uma página de vendas, landing page, sales letter, carta de vendas, copy de oferta, VSL, advertorial, pré-venda, headline, CTA, ou \"vender no tráfego frio\". O workflow é sempre diagnóstico → estrutura aprovada pelo usuário → copy. Idioma de ",
+      "description": "Escreve e revisa copy persuasiva de alta conversão para páginas de vendas (landing pages), advertoriais/pre-sell e VSLs, com foco em tráfego frio vindo de Ads (Meta e Google) para produtos e serviços digitais. Use quando o pedido envolver: escrever ou revisar uma página de vendas, landing page, sales letter, carta de vendas, copy de oferta, VSL, advertorial, pré-venda, headline, CTA, ou \"vender no tráfego frio\". O workflow é sempre diagnóstico → estrutura aprovada pelo usuário → copy. Idioma de saída padrão: PT-BR (mercado brasileiro).",
       "sourceKey": "thalesholleben",
       "sourceLabel": "thalesholleben",
       "files": []
@@ -8257,7 +8257,7 @@
       "topics": [
         "agents"
       ],
-      "description": "Run the CCS Align seat's hourly breathing cycle — prove the local claude-mem worker is healthy, pull needle observations through search → timeline → get_observations, land them in a seat-owned middle cache via atomic grab → append → filter exclude-marks → replace, manage exclude marks, and walk house → project → seat rules to detect conflicts (SHADOW_HOUSE, DENY_ALLOW, DRIFT, CLOCK_HEADER) with an append-only rules-report.md. Use when asked to run CCS Align, breathe the alignment seat, refresh t",
+      "description": "Run the CCS Align seat's hourly breathing cycle — prove the local claude-mem worker is healthy, pull needle observations through search → timeline → get_observations, land them in a seat-owned middle cache via atomic grab → append → filter exclude-marks → replace, manage exclude marks, and walk house → project → seat rules to detect conflicts (SHADOW_HOUSE, DENY_ALLOW, DRIFT, CLOCK_HEADER) with an append-only rules-report.md. Use when asked to run CCS Align, breathe the alignment seat, refresh the middle cache, exclude or restore an observation, walk rules, check rules conflicts, or check the Worker Watch board.",
       "sourceKey": "thedotmack",
       "sourceLabel": "thedotmack",
       "files": []
@@ -8377,7 +8377,7 @@
       "topics": [
         "devops"
       ],
-      "description": "Land community pull requests as the contributor and answer community issues on thedotmack/claude-mem. Takes stock of every open PR (the owner's own included, except the ones the owner marked experimental) and community issue, triages each against the owner's merge philosophy and the cmem.ai hosted-service boundary, finishes somewhat-aligned PRs on the contributor's own branch, squash-merges so the contributor stays the commit author on main, thanks them by name, closes fixed issues with credit t",
+      "description": "Land community pull requests as the contributor and answer community issues on thedotmack/claude-mem. Takes stock of every open PR (the owner's own included, except the ones the owner marked experimental) and community issue, triages each against the owner's merge philosophy and the cmem.ai hosted-service boundary, finishes somewhat-aligned PRs on the contributor's own branch, squash-merges so the contributor stays the commit author on main, thanks them by name, closes fixed issues with credit to reporter and fixer, keeps the private ledger and contributor roster current, and reports what it decided. Use when asked to \"go through the PRs\", \"merge contributor PRs\", \"help contributors with their PRs\", \"land the new community PRs\", \"triage new issues and PRs\", \"run the community sweep\", \"keep the momentum\", or \"grow the community\".",
       "sourceKey": "thedotmack",
       "sourceLabel": "thedotmack",
       "files": []
@@ -8856,7 +8856,7 @@
       "topics": [
         "security"
       ],
-      "description": "Security-test a REST, GraphQL, or gRPC API with Strix — autonomous agents that enumerate endpoints from an OpenAPI/GraphQL schema (or by crawling), then actually exploit the API-specific vulnerability classes in the OWASP API Security Top 10 (2023) — broken object-level authorization (BOLA/IDOR), broken object property level authorization (excessive data exposure and mass assignment), broken function-level authorization, unrestricted resource consumption, SSRF, injection, and auth/token flaws. E",
+      "description": "Security-test a REST, GraphQL, or gRPC API with Strix — autonomous agents that enumerate endpoints from an OpenAPI/GraphQL schema (or by crawling), then actually exploit the API-specific vulnerability classes in the OWASP API Security Top 10 (2023) — broken object-level authorization (BOLA/IDOR), broken object property level authorization (excessive data exposure and mass assignment), broken function-level authorization, unrestricted resource consumption, SSRF, injection, and auth/token flaws. Every finding comes with a working proof-of-concept request. Use when the user asks to pentest, security-test, audit, or find vulnerabilities in an API, endpoint, or backend service.",
       "sourceKey": "usestrix",
       "sourceLabel": "usestrix",
       "files": []
@@ -8871,7 +8871,7 @@
       "topics": [
         "security"
       ],
-      "description": "Application security testing (AppSec) across a whole product with Strix — decide which asset needs which test (source code, running web app, API, CI pipeline), run it, and turn the results into a ranked remediation plan. Autonomous agents exploit and prove each issue instead of emitting static-analysis alerts, so the plan is ordered by what is actually reachable. Use when the user asks for an application security review or audit, an appsec assessment, vulnerability scanning across their stack, a",
+      "description": "Application security testing (AppSec) across a whole product with Strix — decide which asset needs which test (source code, running web app, API, CI pipeline), run it, and turn the results into a ranked remediation plan. Autonomous agents exploit and prove each issue instead of emitting static-analysis alerts, so the plan is ordered by what is actually reachable. Use when the user asks for an application security review or audit, an appsec assessment, vulnerability scanning across their stack, a security review before a launch or a customer security questionnaire, or does not yet know which kind of security test they need.",
       "sourceKey": "usestrix",
       "sourceLabel": "usestrix",
       "files": []
@@ -8887,7 +8887,7 @@
         "security",
         "devops"
       ],
-      "description": "Add security scanning to CI/CD with Strix — GitHub Actions, GitLab CI, or any pipeline — so every pull request gets a diff-scoped AI pentest that blocks vulnerable code before it merges, with results as PR comments and SARIF uploaded to code scanning. Covers both the self-hosted open-source CLI (runs in your runner) and the managed app.strix.ai platform (GitHub/GitLab app or API, no runner infra). Use when the user asks to add security scanning, SAST/DAST, pentesting, vulnerability checks, or au",
+      "description": "Add security scanning to CI/CD with Strix — GitHub Actions, GitLab CI, or any pipeline — so every pull request gets a diff-scoped AI pentest that blocks vulnerable code before it merges, with results as PR comments and SARIF uploaded to code scanning. Covers both the self-hosted open-source CLI (runs in your runner) and the managed app.strix.ai platform (GitHub/GitLab app or API, no runner infra). Use when the user asks to add security scanning, SAST/DAST, pentesting, vulnerability checks, or automated security review to their CI pipeline, pre-merge gate, or PR workflow.",
       "sourceKey": "usestrix",
       "sourceLabel": "usestrix",
       "files": []
@@ -8902,7 +8902,7 @@
       "topics": [
         "security"
       ],
-      "description": "Find security vulnerabilities in a codebase or repository with Strix — a white-box AI security review that reads your source, reasons about the actual data flow and authorization model, then exploits what it finds in a live sandbox so every reported issue has a working proof-of-concept instead of a noisy static-analysis alert. Covers injection, XSS, SSRF, broken access control and IDOR, insecure deserialization, secrets in code, unsafe dependencies, and business-logic flaws. Use when the user as",
+      "description": "Find security vulnerabilities in a codebase or repository with Strix — a white-box AI security review that reads your source, reasons about the actual data flow and authorization model, then exploits what it finds in a live sandbox so every reported issue has a working proof-of-concept instead of a noisy static-analysis alert. Covers injection, XSS, SSRF, broken access control and IDOR, insecure deserialization, secrets in code, unsafe dependencies, and business-logic flaws. Use when the user asks to security-scan, security-review, or audit their code, repo, or pull request for vulnerabilities.",
       "sourceKey": "usestrix",
       "sourceLabel": "usestrix",
       "files": []
@@ -8917,7 +8917,7 @@
       "topics": [
         "security"
       ],
-      "description": "Fix security vulnerabilities found by a Strix pentest (open-source CLI or app.strix.ai cloud) — triage by severity, patch the root cause rather than the symptom, and re-run Strix to prove each fix actually closes the exploit. Handles injection, XSS, SSRF, broken access control, IDOR, and other validated findings. Use after a Strix scan reports findings, or when the user asks to remediate, patch, or fix security issues from a strix_runs report, vulnerabilities.json, findings.sarif, or a cloud sca",
+      "description": "Fix security vulnerabilities found by a Strix pentest (open-source CLI or app.strix.ai cloud) — triage by severity, patch the root cause rather than the symptom, and re-run Strix to prove each fix actually closes the exploit. Handles injection, XSS, SSRF, broken access control, IDOR, and other validated findings. Use after a Strix scan reports findings, or when the user asks to remediate, patch, or fix security issues from a strix_runs report, vulnerabilities.json, findings.sarif, or a cloud scan.",
       "sourceKey": "usestrix",
       "sourceLabel": "usestrix",
       "files": []
@@ -8947,7 +8947,7 @@
       "topics": [
         "security"
       ],
-      "description": "Test an application against the OWASP Top 10 with Strix — autonomous AI agents that attempt real exploits for each category of the current OWASP Top 10:2025 (broken access control including SSRF, security misconfiguration, software supply chain failures, cryptographic failures, injection, insecure design, authentication failures, integrity failures, logging and alerting failures, mishandling of exceptional conditions) and report only what they could actually prove, mapped back to the category wi",
+      "description": "Test an application against the OWASP Top 10 with Strix — autonomous AI agents that attempt real exploits for each category of the current OWASP Top 10:2025 (broken access control including SSRF, security misconfiguration, software supply chain failures, cryptographic failures, injection, insecure design, authentication failures, integrity failures, logging and alerting failures, mishandling of exceptional conditions) and report only what they could actually prove, mapped back to the category with a proof-of-concept. Also covers the OWASP API Security Top 10 (2023). Use when the user asks for an OWASP Top 10 assessment, OWASP compliance testing, or a security review mapped to OWASP categories.",
       "sourceKey": "usestrix",
       "sourceLabel": "usestrix",
       "files": []
@@ -8962,7 +8962,7 @@
       "topics": [
         "security"
       ],
-      "description": "Pentest a web app, API, codebase, repository, URL, domain, or IP with Strix — autonomous AI penetration testing that exploits and proves vulnerabilities (OWASP Top 10 and beyond — injection, XSS, SSRF, auth/access-control flaws, IDOR, business logic) instead of just flagging them. Runs self-hosted with the open-source CLI or via the managed app.strix.ai cloud, and returns validated findings with proof-of-concept exploits (Markdown, JSON, CSV, SARIF). Use when the user asks to pentest, hack, secu",
+      "description": "Pentest a web app, API, codebase, repository, URL, domain, or IP with Strix — autonomous AI penetration testing that exploits and proves vulnerabilities (OWASP Top 10 and beyond — injection, XSS, SSRF, auth/access-control flaws, IDOR, business logic) instead of just flagging them. Runs self-hosted with the open-source CLI or via the managed app.strix.ai cloud, and returns validated findings with proof-of-concept exploits (Markdown, JSON, CSV, SARIF). Use when the user asks to pentest, hack, security-scan, security-audit, or find vulnerabilities in an app, API, website, or repo.",
       "sourceKey": "usestrix",
       "sourceLabel": "usestrix",
       "files": []
@@ -8977,7 +8977,7 @@
       "topics": [
         "security"
       ],
-      "description": "Pentest a web app or website end to end — black-box testing of a live URL, staging environment, or local dev server that finds and exploits real vulnerabilities (auth bypass, broken access control, IDOR, injection, XSS, SSRF, business logic) and proves each one with a working proof-of-concept instead of a signature match. Runs with Strix, either the self-hosted open-source CLI or the managed app.strix.ai cloud. Use when the user asks to pentest, hack, security-test, or audit their web app, websi",
+      "description": "Pentest a web app or website end to end — black-box testing of a live URL, staging environment, or local dev server that finds and exploits real vulnerabilities (auth bypass, broken access control, IDOR, injection, XSS, SSRF, business logic) and proves each one with a working proof-of-concept instead of a signature match. Runs with Strix, either the self-hosted open-source CLI or the managed app.strix.ai cloud. Use when the user asks to pentest, hack, security-test, or audit their web app, website, web application, or staging site.",
       "sourceKey": "usestrix",
       "sourceLabel": "usestrix",
       "files": []
