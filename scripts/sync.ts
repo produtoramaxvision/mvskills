@@ -356,14 +356,22 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
   }
 
   await assertNoLinks(root, ["upstream", "extra-registry.json"]);
-  const extraRaw = await readJson(path.join(root, "upstream", "extra-registry.json"));
+  let extraRaw: unknown;
+  try {
+    extraRaw = await readJson(path.join(root, "upstream", "extra-registry.json"));
+  } catch (err) {
+    if (!(err instanceof SyntaxError)) throw err;
+    throw new Error(`upstream/extra-registry.json is not valid JSON: ${msg(err)}`);
+  }
   let extraEntries: unknown[] = [];
   if (extraRaw !== null) {
     if (typeof extraRaw !== "object" || extraRaw === null || !("registry" in extraRaw)) {
       throw new Error("upstream/extra-registry.json must be { registry: [...] }");
     }
     const reg = (extraRaw as { registry: unknown }).registry;
-    if (!Array.isArray(reg)) throw new Error("upstream/extra-registry.json must be { registry: [...] }");
+    if (!Array.isArray(reg)) {
+      throw new Error("upstream/extra-registry.json is not valid JSON: registry must be an array");
+    }
     extraEntries = reg;
   }
 

@@ -1450,6 +1450,46 @@ describe("extra registry", () => {
     await writeExtra([]);
     await expect(env.run()).rejects.toThrow(/would remove 3 of 13 skills/);
   });
+
+  it("names upstream/extra-registry.json when the file is not valid JSON or registry is not an array", async () => {
+    await mkdir(path.join(env.root, "upstream"), { recursive: true });
+    const file = path.join(env.root, "upstream", "extra-registry.json");
+    await writeFile(file, "{");
+    await expect(env.run()).rejects.toThrow(/^upstream\/extra-registry\.json is not valid JSON: /);
+    await writeFile(file, '{ "registry": "no" }');
+    await expect(env.run()).rejects.toThrow(
+      "upstream/extra-registry.json is not valid JSON: registry must be an array",
+    );
+  });
+
+  it("reports extra entries in report.removed when they are dropped with allowMassRemoval", async () => {
+    env.infos[`Bob/Pack@${C2}`] = { commit: C2, license: "MIT", licenseFiles: {} };
+    await writeExtra(
+      [0, 1, 2].map((i) => {
+        const rel = `skills/extra-${i}/SKILL.md`;
+        const bobUrl = `${RAW}/Bob/Pack/${C2}/${rel}`;
+        env.web.set(bobUrl, `# e${i}\n`);
+        return {
+          pathSlug: `bob/extra-${i}`,
+          user: "bob",
+          repo: "Pack",
+          name: `extra-${i}`,
+          description: "x",
+          topics: ["tooling"],
+          files: [],
+          rawUrl: bobUrl,
+          githubUrl: `https://github.com/Bob/Pack/blob/${C2}/${rel}`,
+          sourceKey: "bob",
+          sourceLabel: "bob",
+        };
+      }),
+    );
+    await env.run();
+    await writeExtra([]);
+    env.allowMassRemoval = true;
+    const report = await env.run();
+    expect(report.removed).toEqual(["bob/extra-0", "bob/extra-1", "bob/extra-2"]);
+  });
 });
 
 describe("mass removal guard", () => {
