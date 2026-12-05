@@ -346,13 +346,25 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
   // 1. Registry. Unreadable -> throw.
   const registryText = await opts.fetchText(opts.registryUrl);
   if (registryText === null) throw new Error(`registry not found: ${opts.registryUrl}`);
-  let rawEntries: unknown[];
+  let fetchedEntries: unknown[];
   try {
     const parsed = JSON.parse(registryText) as { registry?: unknown };
     if (!Array.isArray(parsed.registry)) throw new Error("no registry array");
-    rawEntries = parsed.registry;
+    fetchedEntries = parsed.registry;
   } catch (err) {
     throw new Error(`registry unreadable: ${msg(err)}`);
+  }
+
+  await assertNoLinks(root, ["upstream", "extra-registry.json"]);
+  const extraRaw = await readJson(path.join(root, "upstream", "extra-registry.json"));
+  let extraEntries: unknown[] = [];
+  if (extraRaw !== null) {
+    if (typeof extraRaw !== "object" || extraRaw === null || !("registry" in extraRaw)) {
+      throw new Error("upstream/extra-registry.json must be { registry: [...] }");
+    }
+    const reg = (extraRaw as { registry: unknown }).registry;
+    if (!Array.isArray(reg)) throw new Error("upstream/extra-registry.json must be { registry: [...] }");
+    extraEntries = reg;
   }
 
   const previousRaw = await readJson(path.join(root, "runtime", "manifest.json"));
@@ -363,11 +375,28 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
 
   const entries: Entry[] = [];
   const registryKeys = new Set<string>();
-  for (const raw of rawEntries) {
+  const fetchedSlugs = new Set<string>();
+  for (const raw of fetchedEntries) {
     const parsed = parseEntry(raw);
     if ("reason" in parsed) {
       report.rejected.push(`${parsed.slug} (${parsed.reason})`);
       registryKeys.add(parsed.slug.toLowerCase());
+    } else if (registryKeys.has(parsed.entry.pathSlug.toLowerCase())) {
+      report.rejected.push(`${parsed.entry.pathSlug} (duplicate pathSlug)`);
+    } else {
+      registryKeys.add(parsed.entry.pathSlug.toLowerCase());
+      fetchedSlugs.add(parsed.entry.pathSlug.toLowerCase());
+      entries.push(parsed.entry);
+    }
+  }
+  for (const raw of extraEntries) {
+    const parsed = parseEntry(raw);
+    if ("reason" in parsed) {
+      report.rejected.push(`${parsed.slug} (${parsed.reason})`);
+      registryKeys.add(parsed.slug.toLowerCase());
+    } else if (fetchedSlugs.has(parsed.entry.pathSlug.toLowerCase())) {
+      report.rejected.push(`${parsed.entry.pathSlug} (pathSlug in UI Skills registry)`);
+      registryKeys.add(parsed.entry.pathSlug.toLowerCase());
     } else if (registryKeys.has(parsed.entry.pathSlug.toLowerCase())) {
       report.rejected.push(`${parsed.entry.pathSlug} (duplicate pathSlug)`);
     } else {
@@ -843,7 +872,7 @@ export async function runSync(opts: SyncOptions): Promise<SyncReport> {
   for (const k of Object.keys(report) as Array<keyof SyncReport>) report[k].sort(byText);
   recovered.sort(byText);
   await writeAtomic(root, ["runtime", "manifest.json"], `${JSON.stringify(sorted, null, 2)}\n`);
-  await writeAtomic(root, ["runtime", "ATTRIBUTION.md"], attribution(sorted));
+  await writeAtomic(root, ["runtime", "ATTRIBUTION.md"], attribution(sorted, extraEntries.length > 0));
   await writeAtomic(root, ["reports", `${today}-sync.md`], renderReport(today, sorted, report, details, recovered));
   await writeAtomic(root, ["upstream", "registry.json"], registryText);
   return report;
@@ -861,7 +890,7 @@ function upstreamChange(prev: ManifestEntry, rec: ManifestEntry): string | null 
 const revLabel = (r: ManifestEntry): string =>
   r.upstream === "external" ? r.source.fetchedAt.slice(0, 10) : r.source.commit.slice(0, 7) || "none";
 
-function attribution(records: ManifestEntry[]): string {
+function attribution(records: ManifestEntry[], listsExtraRegistry: boolean): string {
   const repos = new Map<string, { license: string; skills: number }>();
   const hosts = new Map<string, number>();
   for (const r of records) {
@@ -873,10 +902,13 @@ function attribution(records: ManifestEntry[]): string {
     cur.skills += 1;
     repos.set(r.source.repo, cur);
   }
+  const sources = listsExtraRegistry
+    ? "the UI Skills registry (https://www.ui-skills.com, MIT, ibelick/ui-skills) and from repositories listed in `upstream/extra-registry.json`"
+    : "the UI Skills registry (https://www.ui-skills.com, MIT, ibelick/ui-skills)";
   const lines = [
     "# Attribution",
     "",
-    "Skills are third-party works collected from the UI Skills registry (https://www.ui-skills.com, MIT, ibelick/ui-skills).",
+    `Skills are third-party works collected from ${sources}.`,
     "Each source repository keeps its own license. License texts found at the pinned commit are in `licenses/<user>__<repo>/`.",
     "",
     "## Source repositories",

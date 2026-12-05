@@ -1364,6 +1364,94 @@ describe("canonical repository spelling", () => {
   });
 });
 
+describe("extra registry", () => {
+  const writeExtra = async (registry: RegistryEntry[]): Promise<void> => {
+    await mkdir(path.join(env.root, "upstream"), { recursive: true });
+    await writeFile(
+      path.join(env.root, "upstream", "extra-registry.json"),
+      `${JSON.stringify({ registry }, null, 2)}\n`,
+    );
+  };
+
+  it("runs unchanged when upstream/extra-registry.json is absent", async () => {
+    const report = await env.run();
+    expect(report.added).toEqual(["alice/clean-skill", "alice/with-extras"]);
+    expect(report.missing).toEqual(["carol/gone-skill"]);
+    expect(await env.read("runtime/ATTRIBUTION.md")).not.toContain("extra-registry.json");
+  });
+
+  it("merges valid extra entries", async () => {
+    const bobUrl = `${RAW}/Bob/Pack/${C2}/skills/extra-only/SKILL.md`;
+    env.web.set(bobUrl, "# extra\n");
+    env.infos[`Bob/Pack@${C2}`] = { commit: C2, license: "MIT", licenseFiles: {} };
+    await writeExtra([
+      {
+        pathSlug: "bob/extra-only",
+        user: "bob",
+        repo: "Pack",
+        name: "extra-only",
+        description: "From extra registry.",
+        topics: ["tooling"],
+        files: [],
+        rawUrl: bobUrl,
+        githubUrl: `https://github.com/Bob/Pack/blob/${C2}/skills/extra-only/SKILL.md`,
+        sourceKey: "bob",
+        sourceLabel: "bob",
+      },
+    ]);
+    const report = await env.run();
+    expect(report.added).toContain("bob/extra-only");
+    expect((await env.manifest()).map((m) => m.pathSlug)).toContain("bob/extra-only");
+    expect(await env.read("runtime/ATTRIBUTION.md")).toContain("upstream/extra-registry.json");
+  });
+
+  it("rejects an extra entry shadowed by the fetched registry", async () => {
+    await writeExtra([env.entry("alice/clean-skill")]);
+    const report = await env.run();
+    expect(report.rejected).toEqual([
+      expect.stringContaining("alice/clean-skill (pathSlug in UI Skills registry)"),
+    ]);
+    expect((await env.manifest()).filter((m) => m.pathSlug === "alice/clean-skill")).toHaveLength(1);
+  });
+
+  it("rejects a malformed extra entry", async () => {
+    await writeExtra([{ pathSlug: "bad/slug", name: 1 }]);
+    const report = await env.run();
+    expect(report.rejected).toEqual([expect.stringContaining("bad/slug (malformed entry)")]);
+  });
+
+  it("counts extra-only skills in the mass-removal guard", async () => {
+    for (let i = 0; i < 7; i++) {
+      env.registry.registry.push({ ...env.entry("alice/clean-skill"), pathSlug: `alice/copy-${i}`, name: `copy-${i}` });
+    }
+    env.infos[`Bob/Pack@${C2}`] = { commit: C2, license: "MIT", licenseFiles: {} };
+    await writeExtra(
+      [0, 1, 2].map((i) => {
+        const rel = `skills/extra-${i}/SKILL.md`;
+        const bobUrl = `${RAW}/Bob/Pack/${C2}/${rel}`;
+        env.web.set(bobUrl, `# e${i}\n`);
+        return {
+          pathSlug: `bob/extra-${i}`,
+          user: "bob",
+          repo: "Pack",
+          name: `extra-${i}`,
+          description: "x",
+          topics: ["tooling"],
+          files: [],
+          rawUrl: bobUrl,
+          githubUrl: `https://github.com/Bob/Pack/blob/${C2}/${rel}`,
+          sourceKey: "bob",
+          sourceLabel: "bob",
+        };
+      }),
+    );
+    await env.run();
+    expect((await env.manifest())).toHaveLength(13);
+    await writeExtra([]);
+    await expect(env.run()).rejects.toThrow(/would remove 3 of 13 skills/);
+  });
+});
+
 describe("mass removal guard", () => {
   const many = (n: number): void => {
     for (let i = 0; i < n; i++) {
