@@ -1,5 +1,5 @@
 ---
-name: humane-functionalism
+name: dxe-humane-functionalism
 description: "Improve UI and UX through Danish functionalism. Use for a Danish functionalist design pass on a screen or flow, grounding hierarchy, interaction, human fit, and craft in actual use."
 license: MIT
 ---

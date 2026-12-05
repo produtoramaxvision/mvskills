@@ -1,5 +1,5 @@
 ---
-name: design-system-evolution
+name: dxe-design-system-evolution
 description: "Decide how an existing design system should evolve: reuse a component, add a variant, change its API, or introduce a new pattern. Use when real design or code consumers expose a mismatch and a bounded compatibility or migration decision is needed."
 license: MIT
 ---
@@ -37,6 +37,10 @@ Map the design model to its code counterpart when both are available: variant me
 For each consequential change, account for default behaviour, existing content, interaction and accessibility contracts, themes, and platform-specific uses where affected. Distinguish source compatibility from unchanged visual or runtime behaviour. A retained property name does not guarantee the same result.
 
 Keep migration proportional. Identify consumers to update, the old-to-new mapping, any temporary compatibility path, and the condition for removing it. Do not add indefinite aliases or deprecations when an atomic change to a small internal system is clearer. Do not promise atomic migration of consumers outside the available scope.
+
+## Tokens and themes
+
+Name tokens by role (`text-muted`, `surface-raised`, `action-primary`), not by value (`grey-500`). Keep a primitive tier for raw values and a semantic tier that components consume. Themes such as dark mode or high contrast remap the semantic tier; components should not need theme-specific code. When adding a theme, check every semantic pair for contrast in that theme, and check states (hover, focus, disabled, selected) as well as resting colours.
 
 ## Example: project cards
 

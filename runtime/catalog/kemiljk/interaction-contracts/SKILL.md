@@ -1,5 +1,5 @@
 ---
-name: interaction-contracts
+name: dxe-interaction-contracts
 description: "Define or review the behaviour promised by an interaction before or during implementation: triggers, state changes, persistence, interruption, recovery, and acceptance checks. Use when a mockup or component leaves consequential behaviour unresolved."
 license: MIT
 ---

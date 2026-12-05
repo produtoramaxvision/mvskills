@@ -1,5 +1,5 @@
 ---
-name: design-engineering
+name: dxe-design-engineering
 description: "Translate design intent into production components or improve collaboration between design and engineering."
 license: MIT
 ---

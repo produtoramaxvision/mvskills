@@ -1,5 +1,5 @@
 ---
-name: prototype-to-production
+name: dxe-prototype-to-production
 description: "Harden an existing prototype for real use, including failure states, accessibility, security boundaries, and maintainability."
 license: MIT
 ---

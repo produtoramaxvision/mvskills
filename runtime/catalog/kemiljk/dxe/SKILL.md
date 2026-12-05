@@ -23,7 +23,7 @@ A path after `dxe` scopes any mode to that path. Treat “apply all skills” as
 
 | Mode | Scope | Mutation |
 | --- | --- | --- |
-| `dxe quick` | Shared rubric on one representative surface; load no sibling unless essential | No |
+| `dxe quick` | Shared rubric on one representative surface or named change; skip the full evidence matrix and verification recipe; load no sibling unless essential | No |
 | `dxe` / `dxe review` | Full evidence matrix and representative repo sampling; progressively load triggered siblings | No |
 | `dxe fix` | Review, then implement and verify bounded high-confidence fixes | Yes, within the requested scope |
 | `dxe exhaustive` | Inspect every available surface and read the full sibling suite | No unless the user also asks to fix |
@@ -90,6 +90,7 @@ Consider every phase, but do not manufacture a finding for each one.
 - State what the interface helps the user accomplish.
 - Mark duplicate actions, unexplained chrome, and generated residue for removal.
 - Preserve elements whose purpose is clear and useful.
+- Check that the primary action is obvious at rest and that labels say what controls do.
 
 ### Platform
 
@@ -101,7 +102,9 @@ Consider every phase, but do not manufacture a finding for each one.
 
 - Check input discoverability across keyboard, touch, and fine pointers.
 - Motion should be responsive, interruptible where needed, and have a reduced-motion path.
+- Frequency, easing, and duration should not make standard UI feel laggy or cheap.
 - Delight should improve anticipation, reliability, or care—not add novelty without purpose.
+- Every input gets prompt feedback; waits are honest and do not blank the page.
 
 ### Bridge
 
@@ -120,23 +123,30 @@ Load a sibling `SKILL.md` only when the materials map, initial evidence, or requ
 
 | Trigger | Read |
 | --- | --- |
-| Product intent is unclear or decisions need rationale | `write-first-design` |
-| Decorative, redundant, or cognitively heavy UI | `subtractive-design` |
-| A Danish functionalist design lens is requested | `humane-functionalism` |
-| Web forms, menus, dialogs, custom controls, or semantic failures | `semantic-html-first` |
-| Web responsive layout or CSS/HTML implementation questions | `modern-css-html` |
-| SwiftUI, UIKit, AppKit, Xcode, or Apple-platform UI | `apple-native-ui` |
-| Kotlin, Android Gradle, Jetpack Compose, Android Views, or Compose Multiplatform | `android-native-ui` |
-| Gestures, springs, interruption, or shared-element motion | `fluid-design` |
-| Weak discoverability, hover-only actions, or input mismatch | `interface-affordances` |
-| A specific opportunity for useful polish | `product-delight` |
-| Design/code structure or token translation is breaking down | `design-engineering` |
-| Consequential interaction behaviour is unspecified or inconsistent | `interaction-contracts` |
-| A shared component or token model needs a compatibility or migration decision | `design-system-evolution` |
-| Recurring setup, waiting, or interruption makes repeated work costly | `design-for-repetition` |
-| Placeholder or uniform content obscures hierarchy or layout decisions | `real-content-design` |
-| Template-like or AI-generated residue needs judgement | `ai-output-judgement` |
-| Auth, validation, state, resilience, or release concerns | `prototype-to-production` |
+| Product intent is unclear or decisions need rationale | `dxe-write-first-design` |
+| Decorative, redundant, or cognitively heavy UI | `dxe-subtractive-design` |
+| Unclear scanning order, competing emphasis, or a type or image treatment that loses the intended focal point | `dxe-visual-hierarchy` |
+| Vague, inconsistent, or misleading labels, errors, empty states, or confirmations | `dxe-interface-copy` |
+| An experience-led direction or the Intention film lens is requested | `dxe-intentional-craft` |
+| A Danish functionalist design lens is requested | `dxe-humane-functionalism` |
+| A Maslow-inspired needs lens or needs-based prioritisation is requested | `dxe-software-needs-hierarchy` |
+| Web forms, menus, dialogs, custom controls, or semantic failures | `dxe-semantic-html-first` |
+| Web responsive layout or CSS/HTML implementation questions | `dxe-modern-css-html` |
+| SwiftUI, UIKit, AppKit, Xcode, or Apple-platform UI | `dxe-apple-native-ui` |
+| Kotlin, Android Gradle, Jetpack Compose, Android Views, or Compose Multiplatform | `dxe-android-native-ui` |
+| Gestures, springs, interruption, or shared-element motion | `dxe-fluid-design` |
+| A specific transition flashes, clips, ghosts, or jumps | `dxe-interrogate-animation` for recording and frame inspection. In read-only modes, stop after diagnosis. |
+| Motion feels cheap, laggy, decorative, or uses ease-in or default CSS curves | `dxe-ui-motion-polish` |
+| Weak discoverability, hover-only actions, or input mismatch | `dxe-interface-affordances` |
+| A specific opportunity for useful polish | `dxe-product-delight` |
+| Design/code structure or token translation is breaking down | `dxe-design-engineering` |
+| Consequential interaction behaviour is unspecified or inconsistent | `dxe-interaction-contracts` |
+| A shared component or token model needs a compatibility or migration decision | `dxe-design-system-evolution` |
+| Recurring setup, waiting, or interruption makes repeated work costly | `dxe-design-for-repetition` |
+| Placeholder or uniform content obscures hierarchy or layout decisions | `dxe-real-content-design` |
+| Template-like or AI-generated residue needs judgement | `dxe-ai-output-judgement` |
+| Slow-feeling input, blocking or jumping loading states, or unclear progress | `dxe-perceived-performance` |
+| Auth, validation, state, resilience, or release concerns | `dxe-prototype-to-production` |
 
 `dxe exhaustive` is the only mode that requires reading every sibling skill in the routing table.
 
@@ -174,7 +184,7 @@ Verified strengths are evidence, not consolation: record systems that work and s
 
 ## Verification recipe
 
-When tools and repository scripts permit:
+Use this for `review`, `fix`, and `exhaustive`. In `quick` mode, verify only the named surface or change. When tools and repository scripts permit:
 
 1. Run the existing typecheck, tests, and production build.
 2. Render the primary target and one contrasting viewport, window, device, or form factor.

@@ -1,5 +1,5 @@
 ---
-name: intentional-craft
+name: dxe-intentional-craft
 description: "Develop or refine design and engineering ideas through Apple's Intention film: connect a human outcome to focused scope, implementation choices, and evidence of craft. Use when this lens is requested or a substantial idea needs an experience-led direction."
 license: MIT
 ---

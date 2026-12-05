@@ -1,5 +1,5 @@
 ---
-name: modern-css-html
+name: dxe-modern-css-html
 description: "Choose native CSS and HTML features, assess browser support, or replace legacy workarounds with progressive enhancement."
 license: MIT
 ---
@@ -11,8 +11,8 @@ Write CSS and HTML with current platform features. Prefer native materials over 
 ## Composition with other skills
 
 - This skill owns **native implementation choices**.
-- `fluid-design` owns **interaction feel** when physics, interruption, or gestures exceed CSS.
-- `semantic-html-first` owns **element and ARIA boundaries**.
+- `dxe-fluid-design` owns **interaction feel** when physics, interruption, or gestures exceed CSS.
+- `dxe-semantic-html-first` owns **element and ARIA boundaries**.
 - If a native CSS/HTML feature can meet the requirement with acceptable support, use it.
 
 ## Browser support policy
@@ -51,7 +51,7 @@ Do not hardcode volatile global percentage figures in recommendations. Re-check 
 - Animate `translate`, `rotate`, `scale`, and `opacity` preferentially.
 - Use `@starting-style` and `transition-behavior: allow-discrete` for entry/exit where supported.
 - Prefer CSS scroll-driven timelines over Intersection Observer class toggles when support allows.
-- Defer to `fluid-design` for springs, gestures, and interruptible physics.
+- Defer to `dxe-fluid-design` for springs, gestures, and interruptible physics.
 
 ## Review checklist
 
